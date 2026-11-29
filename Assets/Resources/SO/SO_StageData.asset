@@ -35,7 +35,7 @@ MonoBehaviour:
   - stageIndex: 1
     stageTime: 45
     blockColumns: 8
-    blockHpRate: 2.5
+    blockHpRate: 4
     blockSpeedRate: 1
     blockResourceRate: 2
     bossIndex: 7
@@ -54,9 +54,9 @@ MonoBehaviour:
   - stageIndex: 2
     stageTime: 50
     blockColumns: 9
-    blockHpRate: 12
+    blockHpRate: 15
     blockSpeedRate: 1.2
-    blockResourceRate: 3
+    blockResourceRate: 4
     bossIndex: 5
     weightSquare: 50
     weightWide: 20
@@ -73,16 +73,16 @@ MonoBehaviour:
   - stageIndex: 3
     stageTime: 55
     blockColumns: 10
-    blockHpRate: 30
+    blockHpRate: 35
     blockSpeedRate: 1.2
-    blockResourceRate: 4
+    blockResourceRate: 5.5
     bossIndex: 1
     weightSquare: 50
     weightWide: 20
     weightTall: 15
     weightSolid: 3
     weightArmor: 5
-    weightRegen: 2
+    weightRegen: 3
     weightBloat: 0
     weightSplit: 0
     weightGhost: 0
@@ -92,9 +92,9 @@ MonoBehaviour:
   - stageIndex: 4
     stageTime: 55
     blockColumns: 10
-    blockHpRate: 75
+    blockHpRate: 115
     blockSpeedRate: 1.2
-    blockResourceRate: 4.5
+    blockResourceRate: 7.5
     bossIndex: 8
     weightSquare: 45
     weightWide: 20
@@ -111,9 +111,9 @@ MonoBehaviour:
   - stageIndex: 5
     stageTime: 60
     blockColumns: 11
-    blockHpRate: 150
+    blockHpRate: 250
     blockSpeedRate: 1.25
-    blockResourceRate: 5
+    blockResourceRate: 10
     bossIndex: 9
     weightSquare: 36
     weightWide: 22
@@ -132,7 +132,7 @@ MonoBehaviour:
     blockColumns: 11
     blockHpRate: 400
     blockSpeedRate: 1.25
-    blockResourceRate: 5.5
+    blockResourceRate: 12
     bossIndex: 2
     weightSquare: 30
     weightWide: 15
@@ -151,7 +151,7 @@ MonoBehaviour:
     blockColumns: 12
     blockHpRate: 1000
     blockSpeedRate: 1.25
-    blockResourceRate: 6
+    blockResourceRate: 14
     bossIndex: 12
     weightSquare: 34
     weightWide: 14
@@ -170,7 +170,7 @@ MonoBehaviour:
     blockColumns: 12
     blockHpRate: 2500
     blockSpeedRate: 1.3
-    blockResourceRate: 7
+    blockResourceRate: 16
     bossIndex: 13
     weightSquare: 35
     weightWide: 14
@@ -189,7 +189,7 @@ MonoBehaviour:
     blockColumns: 12
     blockHpRate: 5000
     blockSpeedRate: 1.3
-    blockResourceRate: 7
+    blockResourceRate: 17.5
     bossIndex: 10
     weightSquare: 35
     weightWide: 18
@@ -208,7 +208,7 @@ MonoBehaviour:
     blockColumns: 13
     blockHpRate: 7500
     blockSpeedRate: 1.3
-    blockResourceRate: 7
+    blockResourceRate: 19
     bossIndex: 6
     weightSquare: 28
     weightWide: 14
@@ -227,7 +227,7 @@ MonoBehaviour:
     blockColumns: 13
     blockHpRate: 11000
     blockSpeedRate: 1.3
-    blockResourceRate: 7
+    blockResourceRate: 20.5
     bossIndex: 11
     weightSquare: 24
     weightWide: 14
@@ -246,7 +246,7 @@ MonoBehaviour:
     blockColumns: 13
     blockHpRate: 20000
     blockSpeedRate: 1.3
-    blockResourceRate: 7
+    blockResourceRate: 21
     bossIndex: 14
     weightSquare: 25
     weightWide: 12

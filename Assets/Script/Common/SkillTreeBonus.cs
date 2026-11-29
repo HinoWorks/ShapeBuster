@@ -302,6 +302,18 @@ public static class SkillTreeBonus
         return total >= 1f;
     }
 
+    /// <summary>その攻撃手段を使えるか。特殊ボールのほか、タレットとオートビームも調べる。ノーマルは最初から使える。</summary>
+    public static bool OwnsAttack(BlockBallKind kind)
+    {
+        switch (kind)
+        {
+            case BlockBallKind.Normal: return true;
+            case BlockBallKind.Turret: return OwnsTurret;
+            case BlockBallKind.AutoBeam: return OwnsRowBeam;
+            default: return OwnsBall(kind);
+        }
+    }
+
     /// <summary>どれか 1 つでもスキルを覚えている（Lv 1 以上）。</summary>
     public static bool AnyLearned => bySkill.Count > 0;
 

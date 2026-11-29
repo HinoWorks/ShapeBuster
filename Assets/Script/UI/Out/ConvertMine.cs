@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Globalization;
 using BigInteger = System.Numerics.BigInteger;
 using UnityEngine;
@@ -5,6 +7,7 @@ using UnityEngine;
 /// <summary>
 /// AAを時間をかけてDへ換える。Dはここ以外では増えない。
 /// レートは固定で、EE を払うと速度が1段上がる（値段は段ごとに増える）。変換中は速度を上げられない。
+/// SaveLoader が起動時に読み込む。保存するときは、途中経過と資源の増減（AA・DD・EE）を必ず1回の書き込みにまとめる。
 /// </summary>
 public static class ConvertMine
 {
@@ -29,13 +32,12 @@ public static class ConvertMine
     const int UpgradeCostBase = 3;
     const double UpgradeCostGrowth = 1.18;
 
-    const string KeyDeposited = "shapebuster.convert.deposited";
-    const string KeyCredit = "shapebuster.convert.credit";
-    const string KeyLevel = "shapebuster.convert.speed";
     const float SaveInterval = 2f;
 
-    static bool loaded;
+    static readonly List<(ResourceType type, BigInteger delta)> changes = new();
     static bool dirty;
+    /// <summary>直前の保存に失敗した。毎フレーム書き直さないように、SaveInterval 秒待ってから書く。</summary>
+    static bool saveFailed;
     static BigInteger deposited;
     static long credit;
     static int speedLevel;
@@ -47,7 +49,6 @@ public static class ConvertMine
     {
         get
         {
-            EnsureLoaded();
             return deposited;
         }
     }
@@ -56,7 +57,6 @@ public static class ConvertMine
     {
         get
         {
-            EnsureLoaded();
             return speedLevel;
         }
     }
@@ -65,7 +65,6 @@ public static class ConvertMine
     {
         get
         {
-            EnsureLoaded();
             int index = Mathf.Clamp(speedLevel, 0, SpeedByLevel.Length - 1);
             return SpeedByLevel[index];
         }
@@ -73,19 +72,14 @@ public static class ConvertMine
 
     public static bool TryDeposit(int amount)
     {
-        EnsureLoaded();
         if (amount <= 0 || SaveLoader.Inst == null) return false;
         if (SaveLoader.Inst.Get_ResourceCount(ResourceType.AA) < amount) return false;
 
-        SaveLoader.Inst.Request_SaveResource(ResourceType.AA, -amount);
-        deposited += amount;
-        Save();
-        return true;
+        return Commit(deposited + amount, credit, speedLevel, ResourceType.AA, -amount);
     }
 
     public static bool CanUpgradeSpeed()
     {
-        EnsureLoaded();
         if (speedLevel >= MaxLevel || deposited > 0) return false;
         return SaveLoader.Inst != null && SaveLoader.Inst.Get_ResourceCount(UpgradeResource) >= UpgradeCost;
     }
@@ -95,7 +89,6 @@ public static class ConvertMine
     {
         get
         {
-            EnsureLoaded();
             return CostOfLevel(speedLevel);
         }
     }
@@ -110,42 +103,28 @@ public static class ConvertMine
     public static bool TryUpgradeSpeed()
     {
         if (!CanUpgradeSpeed() || SaveLoader.Inst == null) return false;
-        SaveLoader.Inst.Request_SaveResource(UpgradeResource, -UpgradeCost);
-        speedLevel++;
-        Save();
-        return true;
+        return Commit(deposited, credit, speedLevel + 1, UpgradeResource, -UpgradeCost);
     }
 
     public static void DebugSetSpeedLevel(int level)
     {
-        EnsureLoaded();
-        speedLevel = Mathf.Clamp(level, 0, MaxLevel);
-        Save();
+        Commit(deposited, credit, Mathf.Clamp(level, 0, MaxLevel));
     }
 
     /// <summary>預けているAAと端数を、待たずにDへ換える。</summary>
     public static void DebugFinishDeposit()
     {
-        EnsureLoaded();
         if (SaveLoader.Inst == null) return;
 
         BigInteger total = deposited + credit;
-        deposited = BigInteger.Zero;
-        credit = 0;
-        bitCarry = 0d;
-
         BigInteger units = total / BitsPerUnit;
-        BigInteger rest = total % BitsPerUnit;
-        if (rest > long.MaxValue) rest = long.MaxValue;
-        credit = (long)rest;
-        if (units > 0)
-            SaveLoader.Inst.Request_SaveResource(ResourceType.DD, units);
-        Save();
+        long rest = (long)(total % BitsPerUnit);
+        if (Commit(BigInteger.Zero, rest, speedLevel, ResourceType.DD, units))
+            bitCarry = 0d;
     }
 
     public static void Tick(float deltaTime)
     {
-        EnsureLoaded();
         float step = Mathf.Clamp(deltaTime, 0f, 1f);
         if (step <= 0f) return;
         saveWait += step;
@@ -181,7 +160,7 @@ public static class ConvertMine
             }
         }
 
-        if (dirty && (deposited == 0 || saveWait >= SaveInterval))
+        if (dirty && ((deposited == 0 && !saveFailed) || saveWait >= SaveInterval))
             Flush();
     }
 
@@ -190,7 +169,6 @@ public static class ConvertMine
     {
         get
         {
-            EnsureLoaded();
             return deposited > 0 || credit > 0 || unsavedWhole > 0;
         }
     }
@@ -200,26 +178,57 @@ public static class ConvertMine
     {
         get
         {
-            EnsureLoaded();
             return unsavedWhole;
         }
     }
 
-    /// <summary>溜まった整数Dと変換の途中経過を、まとめて一度だけ書く。</summary>
+    /// <summary>溜まった整数Dと変換の途中経過を、まとめて一度だけ書く。失敗したときは、溜めたまま次の機会に書く。</summary>
     public static void Flush()
     {
-        EnsureLoaded();
-        if (unsavedWhole > 0 && SaveLoader.Inst != null)
+        saveWait = 0f;
+        if (dirty)
+            Commit(deposited, credit, speedLevel);
+    }
+
+    /// <summary>
+    /// 途中経過を次の値にして、資源の増減と一緒に1回で保存する。まだ書いていない整数Dも、必ず一緒に所持へ足す。
+    /// 端数（credit）は整数Dを引いたあとの値なので、途中経過だけを書くとその D が消えるため。
+    /// 保存できなかったときは、途中経過も資源も元のままにして false を返す。
+    /// </summary>
+    static bool Commit(BigInteger nextDeposited, long nextCredit, int nextLevel,
+        ResourceType type = ResourceType.DD, BigInteger delta = default)
+    {
+        if (SaveLoader.Inst == null) return false;
+
+        var oldDeposited = deposited;
+        long oldCredit = credit;
+        int oldLevel = speedLevel;
+        int grant = unsavedWhole;
+
+        changes.Clear();
+        if (grant > 0) changes.Add((ResourceType.DD, grant));
+        if (!delta.IsZero) changes.Add((type, delta));
+
+        // 保存が終わると資源の通知が飛び、表示や購入判定がここの値を読む。D を二重に数えないよう、先に次の値にしておく。
+        deposited = nextDeposited;
+        credit = nextCredit;
+        speedLevel = nextLevel;
+        unsavedWhole = 0;
+        saveWait = 0f;
+
+        if (SaveLoader.Inst.SaveConvert(Capture(), changes))
         {
-            int grant = unsavedWhole;
-            unsavedWhole = 0;
-            SaveLoader.Inst.Request_SaveResource(ResourceType.DD, grant);
+            dirty = false;
+            saveFailed = false;
+            return true;
         }
 
-        if (dirty)
-            Save();
-        dirty = false;
-        saveWait = 0f;
+        deposited = oldDeposited;
+        credit = oldCredit;
+        speedLevel = oldLevel;
+        unsavedWhole = grant;
+        saveFailed = true;
+        return false;
     }
 
     public static string RateText()
@@ -230,7 +239,6 @@ public static class ConvertMine
     /// <summary>所持Dに、まだ書いていない整数と1未満の端数を足した表示。</summary>
     public static string OwnedText()
     {
-        EnsureLoaded();
         BigInteger whole = SaveLoader.Inst != null ? SaveLoader.Inst.Get_ResourceCount(ResourceType.DD) : BigInteger.Zero;
         if (whole < 0) whole = BigInteger.Zero;
         whole += unsavedWhole;
@@ -260,7 +268,6 @@ public static class ConvertMine
 
     public static string TimeText()
     {
-        EnsureLoaded();
         if (deposited <= 0 || Speed <= 0) return "00:00";
 
         BigInteger seconds = deposited / Speed;
@@ -274,39 +281,51 @@ public static class ConvertMine
         return $"{minute:00}:{second:00}";
     }
 
-    static void EnsureLoaded()
+    #region -- セーブ（SaveLoader から使う） --
+    /// <summary>セーブの中身に置き換える。null なら最初の状態。読めない値があれば、何も変えずに false を返す。</summary>
+    public static bool TryReplace(ConvertSave save)
     {
-        if (loaded) return;
-        loaded = true;
-        deposited = ReadBig(KeyDeposited);
-        credit = (long)ReadBig(KeyCredit);
-        if (credit < 0) credit = 0;
-        speedLevel = Mathf.Clamp(PlayerPrefs.GetInt(KeyLevel, 0), 0, MaxLevel);
+        var nextDeposited = BigInteger.Zero;
+        if (save != null)
+        {
+            if (!BigInteger.TryParse(save.deposited, out nextDeposited)) return false;
+            if (nextDeposited < 0 || save.credit < 0) return false;
+        }
+
+        deposited = nextDeposited;
+        credit = save != null ? save.credit : 0;
+        speedLevel = save != null ? Mathf.Clamp(save.speedLevel, 0, MaxLevel) : 0;
+        ResetPending();
+        return true;
     }
 
-    static BigInteger ReadBig(string key)
+    public static ConvertSave Capture()
     {
-        string text = PlayerPrefs.GetString(key, "0");
-        if (BigInteger.TryParse(text, out var value) && value > 0)
-            return value;
-        return BigInteger.Zero;
+        return new ConvertSave { deposited = deposited.ToString(), credit = credit, speedLevel = speedLevel };
+    }
+    #endregion
+
+    static void ResetPending()
+    {
+        unsavedWhole = 0;
+        bitCarry = 0d;
+        saveWait = 0f;
+        dirty = false;
+        saveFailed = false;
     }
 
-    /// <summary>変換のセーブ（PlayerPrefs）を消す。データを全部消すときに SaveLoader から呼ぶ。</summary>
-    public static void DeleteSave()
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetOnPlay()
     {
-        PlayerPrefs.DeleteKey(KeyDeposited);
-        PlayerPrefs.DeleteKey(KeyCredit);
-        PlayerPrefs.DeleteKey(KeyLevel);
-        PlayerPrefs.Save();
+        TryReplace(null);
     }
+}
 
-    static void Save()
-    {
-        if (SaveLoader.SaveBlocked) return;
-        PlayerPrefs.SetString(KeyDeposited, deposited.ToString());
-        PlayerPrefs.SetString(KeyCredit, credit.ToString());
-        PlayerPrefs.SetInt(KeyLevel, speedLevel);
-        PlayerPrefs.Save();
-    }
+/// <summary>変換の途中経過のセーブ。Easy Save 3 で書く。</summary>
+[Serializable]
+public class ConvertSave
+{
+    public string deposited; //預けている AA。大きくなるので文字列
+    public long credit; //1 D に満たない端数（AA の数）
+    public int speedLevel; //速度の段
 }

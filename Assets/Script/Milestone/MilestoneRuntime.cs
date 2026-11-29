@@ -198,7 +198,8 @@ public static class MilestoneRuntime
         int claimed = AppliedTier(def);
         int maxTier = def.thresholds != null ? def.thresholds.Length : 0;
         bool complete = maxTier > 0 && claimed >= maxTier;
-        bool canClaim = claimed < tier && claimed < maxTier;
+        bool locked = IsLocked(def);
+        bool canClaim = !locked && claimed < tier && claimed < maxTier;
 
         var segmentStart = BigInteger.Zero;
         var next = BigInteger.Zero;
@@ -233,8 +234,15 @@ public static class MilestoneRuntime
             nextThreshold = next,
             canClaim = canClaim,
             isComplete = complete,
+            isLocked = locked,
             ratioToNext = ratio,
         };
+    }
+
+    /// <summary>ボールごとの与ダメージの項目は、そのボールをスキルで手に入れるまでロックする。</summary>
+    static bool IsLocked(MilestoneDef def)
+    {
+        return def.track == MilestoneTrack.BallDamage && !SkillTreeBonus.OwnsAttack((BlockBallKind)def.trackKey);
     }
 
     static float Ratio(BigInteger progress, BigInteger start, BigInteger end)

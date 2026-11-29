@@ -78,7 +78,7 @@ public class BlockPiece : MonoBehaviour
     [SerializeField] float burstRadius;
     [Tooltip("爆発のダメージ。出現したときの自分の総 HP に掛ける倍率。")]
     [SerializeField] float burstDamageRate = 1f;
-    [Tooltip("通常の資源（AA）の数に掛ける倍率。")]
+    [Tooltip("落とす資源の数に掛ける倍率。通常の AA と、overrideDrop の資源に掛かる。0 なら落とさない。分裂は親が 0、子が 0.5。")]
     [SerializeField] float rewardScale = 1f;
     [Tooltip("分裂。倒すと、このプレハブを splitCount 体その場に出す。空なら分裂しない。")]
     [SerializeField] BlockPiece splitInto;
@@ -88,7 +88,7 @@ public class BlockPiece : MonoBehaviour
     [SerializeField] float splitHpRate = 0.4f;
     [Tooltip("1 マスに対する大きさ。分裂で出る小さいゾンビは 0.5。")]
     [SerializeField] float sizeScale = 1f;
-    [Tooltip("オンなら、AA の代わりに dropResource を 1 個落とす。")]
+    [Tooltip("オンなら、AA の代わりに dropResource を 1 個 × rewardScale 落とす。")]
     [SerializeField] bool overrideDrop;
     [SerializeField] ResourceType dropResource = ResourceType.EE;
     [Tooltip("0 より大きいと幽霊。実体でいる秒数。")]
@@ -101,7 +101,7 @@ public class BlockPiece : MonoBehaviour
     [SerializeField] bool noDrop;
     [Tooltip("宝箱。顔を描かず、揺れずに下りてくる。資源は通常の AA を、その段の 1 マスのゾンビの rewardScale 倍だけ落とす（大きさに関係なく 1 マスとして数える）。スキル（ChestSpawn）の割合で出し、中身はスキル（ChestReward）で増える")]
     [SerializeField] bool chest;
-    [Tooltip("0 より大きいと甲羅ボス。殻の開いた面（下→右→上→左）が、この秒数ごとに回る。殻の面に当たったボールは弾かれる。爆発・レーザー・毒は殻を通る")]
+    [Tooltip("0 より大きいと甲羅ボス。殻の開いた面（下→右→上→左）が、この秒数ごとに回る。殻の面に当たったボールは弾かれる（ヘビーは貫通して、一部のダメージを与える）。爆発・レーザー・毒は殻を通る")]
     [SerializeField] float shellTurnTime;
     [Tooltip("0 より大きいと再生ボス。額の種が溜まるまでの秒数。溜まると HP を回復する。HP が減っていないときは溜めない")]
     [SerializeField] float bossHealTime;
@@ -604,6 +604,9 @@ public class BlockPiece : MonoBehaviour
             PlayPlateDeflect(worldPoint);
             // ゾンビ図鑑の研究：殻に当たっても、ダメージの一部が本体に通る。
             float pierce = BestiaryBonus.ArmorPierce;
+            // ヘビーは装甲ゾンビと甲羅ボスの殻を貫通し、決まった割合のダメージを与える。研究の分はそれに足す。
+            if (PiercesShell(ballKind) && SOLoader.BlockSession != null)
+                pierce = Mathf.Clamp01(pierce + SOLoader.BlockSession.heavyShellDamageRate);
             if (pierce > 0f)
                 ApplyHit(Mathf.Max(1, Mathf.RoundToInt(damage * pierce)), ballKind, critical, worldPoint, fullStack);
             return false;
@@ -611,6 +614,12 @@ public class BlockPiece : MonoBehaviour
 
         ApplyHit(damage, ballKind, critical, worldPoint, fullStack);
         return true;
+    }
+
+    /// <summary>このボールが殻（装甲ゾンビ・甲羅ボス）に当たっても、跳ね返らずに通り抜けるか。ヘビーだけ。</summary>
+    public static bool PiercesShell(int ballKind)
+    {
+        return ballKind == (int)BlockBallKind.Heavy;
     }
 
     public void Hit(int damage, int ballKind = -1, bool critical = false, bool fullStack = false)

@@ -374,7 +374,8 @@ public class BlockSession : MonoBehaviour
 
         if (piece.OverridesDrop)
         {
-            DropResources(point, 1, piece.DropResource);
+            // 分裂は親が 0、子が 0.5。端数は段の倍率を掛けたあとに確率で丸める。
+            DropResources(point, 1, piece.DropResource, false, piece.RewardScale);
             return;
         }
 
@@ -404,18 +405,21 @@ public class BlockSession : MonoBehaviour
             DropResources(point, reward, ResourceType.AA, piece.IsChest);
     }
 
-    int ScaleBreakCount(int count, ResourceType type)
+    /// <summary>落とす数にマイルストーンとステージの倍率を掛ける。rate はブロックごとの倍率で、ステージの倍率と掛け合わせてから 1 回だけ丸める。</summary>
+    int ScaleBreakCount(int count, ResourceType type, float rate = 1f)
     {
-        if (count <= 0) return 0;
+        if (count <= 0 || rate <= 0f) return 0;
 
         int stage = StageTimeManager.Inst != null ? StageTimeManager.Inst.activeStageIndex : -1;
         count = MilestoneBonus.ScaleDropCount(count, type, stage);
         // ステージの倍率は AA・BB・CC・EE に掛ける。ボスの FF だけは、どの段でも同じ数。
-        if (type == ResourceType.FF) return count;
-        var row = SOLoader.StageData != null ? SOLoader.StageData.FindStage(stage) : null;
-        if (row != null && row.blockResourceRate > 0f)
-            count = StageEnemyScale.ScaleResourceCount(count, row.blockResourceRate);
-        return count;
+        if (type != ResourceType.FF)
+        {
+            var row = SOLoader.StageData != null ? SOLoader.StageData.FindStage(stage) : null;
+            if (row != null && row.blockResourceRate > 0f)
+                rate *= row.blockResourceRate;
+        }
+        return StageEnemyScale.ScaleResourceCount(count, rate);
     }
 
     /// <summary>
@@ -423,13 +427,14 @@ public class BlockSession : MonoBehaviour
     /// 資源は壊した位置から、散らばる先へ弧を描いて弾け飛ぶ。
     /// - 普通：弧は低く、0.2〜0.35 秒で着地する。飛んでいる間も拾える。
     /// - chest（宝箱）：広く・高く・ゆっくり飛ばす。飛び終わるまでは拾えない。
+    /// rate は数に掛けるブロックごとの倍率。0 なら落とさない。
     /// </summary>
-    public void DropResources(Vector3 point, int count, ResourceType type = ResourceType.AA, bool chest = false)
+    public void DropResources(Vector3 point, int count, ResourceType type = ResourceType.AA, bool chest = false, float rate = 1f)
     {
         var manager = EnemyGenerateManager.Inst;
         if (manager == null) return;
 
-        count = ScaleBreakCount(count, type);
+        count = ScaleBreakCount(count, type, rate);
         if (count <= 0) return;
 
         // 数が多いほど広く散らす。ひまわりの種の並び（黄金角）で置き、固まらないようにする。

@@ -73,6 +73,8 @@ public class SO_BlockSession : ScriptableObject
     public float endlessHpRate = 1.2f;
     [Tooltip("1マス増えるごとに足すHP倍率。各ブロックプレハブの hpScale もさらに掛ける。")]
     public float sizeHpScale = 1f;
+    [Tooltip("ヘビーボールが殻（装甲ゾンビ・甲羅ボス）を貫通したとき、本体に通るダメージの割合。図鑑の研究（装甲の貫通）を足す。0.3 なら 30%。")]
+    [Range(0f, 1f)] public float heavyShellDamageRate = 0.3f;
 
     [Space(10)]
     [Header("盤面")]

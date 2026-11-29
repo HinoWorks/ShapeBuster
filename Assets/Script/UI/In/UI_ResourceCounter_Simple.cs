@@ -17,8 +17,8 @@ public class UI_ResourceCounter_Simple : MonoBehaviour
 
     void Awake()
     {
+        // 親が非表示のまま SetCount されると、Awake は表示した瞬間に後から動く。ここで数字を初期化すると上書きしてしまうので、アイコンだけ入れる。
         icon.sprite = SOLoader.ResourceData.GetResourceData(resourceType).icon;
-        tmp_resourceCount.text = "0";
     }
 
 

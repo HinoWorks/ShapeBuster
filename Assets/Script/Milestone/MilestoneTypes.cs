@@ -123,6 +123,7 @@ public struct MilestoneState
     public BigInteger nextThreshold;
     public bool canClaim;
     public bool isComplete;
+    public bool isLocked; //まだ持っていないボール（タレット・オートビームを含む）の項目。中身を見せず、受け取りもできない
     public float ratioToNext;
 
     public string FormatPerTier()
@@ -146,7 +147,8 @@ public static class MilestoneText
         if (Math.Abs(value - Math.Round(value)) < 0.001f)
             return $"{value:+0;-0;0}";
 
-        return $"{value:+0.##;-0.##;0}";
+        // 発射間隔は 1 段階 0.005 秒なので、小数第 3 位まで出す。
+        return $"{value:+0.###;-0.###;0}";
     }
 }
 

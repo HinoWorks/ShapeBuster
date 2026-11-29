@@ -170,6 +170,8 @@ public class SaveLoader : MonoBehaviour
     private const string KEY_VACCINE = "key_vaccine"; // ゾンビワクチン
     private bool vaccineLoadFailed;
     private bool vaccineSaveQueued;
+    private const string KEY_CONVERT = "key_convert"; // 変換の途中経過
+    private bool convertLoadFailed = true; // 読み終えるまでは、空の状態で上書きしないように書かせない
     private const string KEY_PLAY_TIME = "key_playTime"; // 総プレイ時間
     private bool playTimeLoadFailed;
     private bool playTimeSaveQueued;
@@ -261,6 +263,7 @@ public class SaveLoader : MonoBehaviour
     /// </summary>
     void OnDestroy()
     {
+        ConvertMine.Flush();
         MilestoneRuntime.Flush();
         BestiaryRuntime.Flush();
         VaccineRuntime.Flush();
@@ -276,6 +279,7 @@ public class SaveLoader : MonoBehaviour
     {
         if (pause)
         {
+            ConvertMine.Flush();
             MilestoneRuntime.Flush();
             BestiaryRuntime.Flush();
             VaccineRuntime.Flush();
@@ -288,6 +292,7 @@ public class SaveLoader : MonoBehaviour
     /// </summary>
     void OnApplicationQuit()
     {
+        ConvertMine.Flush();
         MilestoneRuntime.Flush();
         BestiaryRuntime.Flush();
         VaccineRuntime.Flush();
@@ -330,6 +335,7 @@ public class SaveLoader : MonoBehaviour
         LoadBestiary();
         BestiaryRuntime.Bind();
         LoadVaccine();
+        LoadConvert();
         LoadPlayTime();
         SteamAchievements.Bind();
     }
@@ -1196,6 +1202,93 @@ public class SaveLoader : MonoBehaviour
     #endregion
 
 
+    #region -- Convert --
+    /// <summary>
+    /// 変換の途中経過を読む。壊れているときは上書きしない。
+    /// </summary>
+    private void LoadConvert()
+    {
+        convertLoadFailed = true;
+        try
+        {
+            if (!ES3.KeyExists(KEY_CONVERT))
+            {
+                ConvertMine.TryReplace(null);
+                convertLoadFailed = false;
+                return;
+            }
+
+            var save = ES3.Load<ConvertSave>(KEY_CONVERT);
+            if (save == null || !ConvertMine.TryReplace(save))
+            {
+                Debug.LogError("Convert save is corrupt.");
+                return;
+            }
+            convertLoadFailed = false;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogException(exception);
+        }
+    }
+
+    /// <summary>
+    /// 変換の途中経過と、それに伴う資源の増減を、1回の書き込みで保存する。途中で落ちても、どちらか片方だけが残ることはない。
+    /// 書けたら true。書けなかったときは、資源の所持数も変えない。
+    /// </summary>
+    public bool SaveConvert(ConvertSave save, List<(ResourceType type, BigInteger delta)> changes)
+    {
+        bool saved = false;
+        EnqueueMethod(() =>
+        {
+            var updated = WriteConvert(save, changes);
+            if (updated == null) return;
+
+            // 通知先で例外が出ても、書けたことは変わらない。先に結果を決めておく。
+            saved = true;
+            foreach (var pair in updated)
+                GetResourceRef(pair.Key) = pair.Value;
+            foreach (var pair in updated)
+                GameEvent.UI.PublishResourceMod(pair.Key, pair.Value);
+        });
+        return saved;
+    }
+
+    /// <summary>1つの ES3Writer で全部のキーを書く（ES3.Save はキーごとにファイルを書き直す）。書かなかったときは null を返す。</summary>
+    private Dictionary<ResourceType, BigInteger> WriteConvert(ConvertSave save, List<(ResourceType type, BigInteger delta)> changes)
+    {
+        if (convertLoadFailed)
+        {
+            Debug.LogError("Skip convert save because loaded data is corrupt.");
+            return null;
+        }
+
+        var updated = new Dictionary<ResourceType, BigInteger>();
+        for (int i = 0; i < changes.Count; i++)
+        {
+            var (type, delta) = changes[i];
+            if (corruptResources.Contains(type))
+            {
+                Debug.LogError($"Skip convert save because loaded resource is corrupt: {type}");
+                return null;
+            }
+            if (!updated.TryGetValue(type, out var current))
+                current = Get_ResourceCount(type);
+            updated[type] = current + delta;
+        }
+
+        using (var writer = ES3Writer.Create(new ES3Settings()))
+        {
+            writer.Write<ConvertSave>(KEY_CONVERT, save);
+            foreach (var pair in updated)
+                writer.Write<string>(GetResourceKey(pair.Key), pair.Value.ToString());
+            writer.Save();
+        }
+        return updated;
+    }
+    #endregion
+
+
     #region -- PlayTime --
     /// <summary>
     /// 総プレイ時間を読む。壊れているときは上書きしない（数えた分は保存しない）。
@@ -1417,7 +1510,6 @@ public class SaveLoader : MonoBehaviour
         {
             Debug.LogException(exception);
         }
-        ConvertMine.DeleteSave();
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

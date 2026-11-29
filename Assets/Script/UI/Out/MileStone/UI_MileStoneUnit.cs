@@ -6,7 +6,9 @@ using UnityEngine.UI;
 
 /// <summary>
 /// マイルストーン1件。mission に内容と進捗、reward に受け取るボーナスを出す。
+/// 報酬欄は、受け取り済みの合計（tmp_paramNow）と、次に受け取ると増える量（tmp_delta）を出す。
 /// claim は、いま表示している目標へ到達しているときだけ押せる。
+/// まだ持っていないボールの項目は obj_locked で覆い、中身も書かない。
 /// </summary>
 public class UI_MileStoneUnit : MonoBehaviour
 {
@@ -17,8 +19,13 @@ public class UI_MileStoneUnit : MonoBehaviour
     [SerializeField] Image image_fill;
     [SerializeField] Image image_icon; //何を数えるかの絵。SO_MilestoneData の icon
     [SerializeField] TextMeshProUGUI tmp_bonusName;
-    [SerializeField] TextMeshProUGUI tmp_bonusValue;
+    [Tooltip("受け取り済みの段階の合計")]
+    [SerializeField] TextMeshProUGUI tmp_paramNow;
+    [Tooltip("次の段階を受け取ると増える量。全部受け取ったら MAX")]
+    [SerializeField] TextMeshProUGUI tmp_delta;
     [SerializeField] HButton button_claim;
+    [Tooltip("まだ持っていないボールの項目を覆う板")]
+    [SerializeField] GameObject obj_locked;
 
     CompositeDisposable disposable;
 
@@ -96,6 +103,14 @@ public class UI_MileStoneUnit : MonoBehaviour
 
     void Apply(MilestoneState state)
     {
+        SetLocked(state.isLocked);
+        if (state.isLocked)
+        {
+            // 板の下にも、名前や効果を残さない。
+            ClearContents();
+            return;
+        }
+
         Loc.UseFont(tmp_description);
         Loc.UseFont(tmp_bonusName);
         tmp_description.SetText(Loc.Content(Loc.MilestoneTitle(state.id), state.title));
@@ -103,7 +118,10 @@ public class UI_MileStoneUnit : MonoBehaviour
         tmp_target.SetText(FormatAmount(state.unit, state.nextThreshold));
         image_fill.fillAmount = state.ratioToNext;
         tmp_bonusName.SetText(Loc.Content(Loc.MilestoneBonus(state.id), state.bonusLabel));
-        tmp_bonusValue.SetText(state.FormatPerTier());
+        if (tmp_paramNow != null)
+            tmp_paramNow.SetText(state.FormatCurrent());
+        if (tmp_delta != null)
+            tmp_delta.SetText(state.isComplete ? "MAX" : state.FormatPerTier());
         button_claim.Set_Interactable(state.canClaim);
         ApplyIcon(state.id);
     }
@@ -116,14 +134,29 @@ public class UI_MileStoneUnit : MonoBehaviour
         image_icon.enabled = icon != null;
     }
 
+    void SetLocked(bool locked)
+    {
+        if (obj_locked != null)
+            obj_locked.SetActive(locked);
+    }
+
     void ApplyEmpty()
+    {
+        SetLocked(false);
+        ClearContents();
+    }
+
+    void ClearContents()
     {
         tmp_description.SetText(string.Empty);
         tmp_now.SetText(string.Empty);
         tmp_target.SetText(string.Empty);
         image_fill.fillAmount = 0f;
         tmp_bonusName.SetText(string.Empty);
-        tmp_bonusValue.SetText(string.Empty);
+        if (tmp_paramNow != null)
+            tmp_paramNow.SetText(string.Empty);
+        if (tmp_delta != null)
+            tmp_delta.SetText(string.Empty);
         button_claim.Set_Interactable(false);
         ApplyIcon(-1);
     }
@@ -142,10 +175,6 @@ public class UI_MileStoneUnit : MonoBehaviour
             if (fill != null)
                 image_fill = fill.GetComponent<Image>();
         }
-        if (tmp_bonusName == null)
-            tmp_bonusName = FindText("reward/tmp_description");
-        if (tmp_bonusValue == null)
-            tmp_bonusValue = FindText("reward/tmp_description (1)");
         if (button_claim == null)
             button_claim = GetComponentInChildren<HButton>(true);
     }

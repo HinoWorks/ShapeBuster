@@ -307,7 +307,11 @@ public class BlockBall : MonoBehaviour
             damage = direct.damage;
             if (!piece.HitFrom(damage, hitPoint, (int)Kind, direct.critical, fullStack))
             {
-                KeepSpeed(launchDirection);
+                // ヘビーは殻（装甲ゾンビ・甲羅ボス）も通り抜ける。
+                if (BlockPiece.PiercesShell((int)Kind))
+                    Pierce(collision.collider);
+                else
+                    KeepSpeed(launchDirection);
                 return;
             }
 

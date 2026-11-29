@@ -115,7 +115,7 @@ MonoBehaviour:
   regenDelay: 0
   burstRadius: 0
   burstDamageRate: 1
-  rewardScale: 1
+  rewardScale: 0
   splitInto: {fileID: 100003, guid: 2db9089ecab5b48d0ac64f91e3ed13e3, type: 3}
   splitCount: 2
   splitHpRate: 0.4
