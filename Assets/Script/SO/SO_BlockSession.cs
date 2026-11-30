@@ -1,8 +1,8 @@
 using UnityEngine;
 
-/// <summary>石の形 1 つと、出始める段。</summary>
+/// <summary>ブロックの形 1 つと、出始める段。石・装甲・再生で使う。</summary>
 [System.Serializable]
-public class SolidShape
+public class BlockShape
 {
     public BlockPiece prefab;
     [Tooltip("出始める段（stageIndex）。6 なら段 6 以降に出る。0 なら最初から")]
@@ -27,6 +27,10 @@ public class SO_BlockSession : ScriptableObject
     public GameObject bombBlast;
     [Tooltip("膨張ゾンビの爆発。ボムボールと同じ作りの色違い（BlockBombBlast）")]
     public GameObject bloatBlast;
+    [Tooltip("自動回収機。スキル（CollectorUnlock）を取ると 1 体出て、落ちている資源を拾う。速さや拾う範囲はプレハブで決める")]
+    public BlockCollector collector;
+    [Tooltip("パワーアップエリア。スキル（PowerAreaUnlock）を取ると 1 つ出て、中から撃ったボールの攻撃力が上がる。大きさや移る間隔はプレハブで決める")]
+    public BlockPowerArea powerArea;
 
     [Space(10)]
     [Header("ブロック")]
@@ -35,15 +39,23 @@ public class SO_BlockSession : ScriptableObject
     public BlockPiece tall;
     public BlockPiece solid;
     [Tooltip("石の形（四角も含めて全部並べる）。石を出すときに、その段で出られる形から、各プレハブの weight で選ぶ。増やしても石の出やすさは変わらない。出られる形がなければ solid を出す")]
-    public SolidShape[] solidShapes;
+    public BlockShape[] solidShapes;
     public BlockPiece armor;
+    [Tooltip("装甲の形（1×1 も含めて全部並べる）。選び方は石の形と同じ。増やしても装甲の出やすさは変わらない。出られる形がなければ armor を出す")]
+    public BlockShape[] armorShapes;
     public BlockPiece regen;
+    [Tooltip("再生の形（1×1 も含めて全部並べる）。選び方は石の形と同じ。増やしても再生の出やすさは変わらない。出られる形がなければ regen を出す")]
+    public BlockShape[] regenShapes;
     [Tooltip("膨張。倒すと周りを巻き込んで爆発する")]
     public BlockPiece bloat;
     [Tooltip("分裂。倒すと小さいゾンビ 2 体に分かれる。小さいゾンビはこのプレハブの splitInto")]
     public BlockPiece split;
     [Tooltip("幽霊。ときどき半透明になり、その間はボールがすり抜ける。レーザーだけが当たる")]
     public BlockPiece ghost;
+    [Tooltip("せっかち。下がとがった五角形。すぐ下が空いていると、予告してから 1 マス下りる")]
+    public BlockPiece hasty;
+    [Tooltip("くるり。三角。予告してから 90° ずつ向きを変える（左・上・右を行き来する）")]
+    public BlockPiece spin;
     [Tooltip("ガラス。2×2 マスで、割れると中のゾンビが出る。資源は落とさない")]
     public BlockPiece glass;
     [Tooltip("宝箱。HP が高く、壊すと AA を多く落とす")]

@@ -31,6 +31,8 @@ MonoBehaviour:
     weightSplit: 0
     weightGhost: 0
     weightGlass: 0
+    weightHasty: 0
+    weightSpin: 0
     wallSlowStart: 0
     wallSlowChance: 0
   - stageIndex: 1
@@ -51,6 +53,8 @@ MonoBehaviour:
     weightSplit: 0
     weightGhost: 0
     weightGlass: 0
+    weightHasty: 0
+    weightSpin: 0
     wallSlowStart: 0
     wallSlowChance: 0
   - stageIndex: 2
@@ -71,6 +75,8 @@ MonoBehaviour:
     weightSplit: 0
     weightGhost: 0
     weightGlass: 15
+    weightHasty: 0
+    weightSpin: 0
     wallSlowStart: 0
     wallSlowChance: 0
   - stageIndex: 3
@@ -91,6 +97,8 @@ MonoBehaviour:
     weightSplit: 0
     weightGhost: 0
     weightGlass: 15
+    weightHasty: 0
+    weightSpin: 0
     wallSlowStart: 0
     wallSlowChance: 0
   - stageIndex: 4
@@ -111,6 +119,8 @@ MonoBehaviour:
     weightSplit: 0
     weightGhost: 0
     weightGlass: 15
+    weightHasty: 0
+    weightSpin: 0
     wallSlowStart: 15
     wallSlowChance: 25
   - stageIndex: 5
@@ -131,6 +141,8 @@ MonoBehaviour:
     weightSplit: 0
     weightGhost: 0
     weightGlass: 10
+    weightHasty: 0
+    weightSpin: 0
     wallSlowStart: 15
     wallSlowChance: 25
   - stageIndex: 6
@@ -151,6 +163,8 @@ MonoBehaviour:
     weightSplit: 0
     weightGhost: 0
     weightGlass: 10
+    weightHasty: 0
+    weightSpin: 5
     wallSlowStart: 15
     wallSlowChance: 25
   - stageIndex: 7
@@ -171,6 +185,8 @@ MonoBehaviour:
     weightSplit: 10
     weightGhost: 0
     weightGlass: 10
+    weightHasty: 0
+    weightSpin: 4
     wallSlowStart: 15
     wallSlowChance: 25
   - stageIndex: 8
@@ -191,6 +207,8 @@ MonoBehaviour:
     weightSplit: 10
     weightGhost: 0
     weightGlass: 10
+    weightHasty: 0
+    weightSpin: 4
     wallSlowStart: 15
     wallSlowChance: 25
   - stageIndex: 9
@@ -211,6 +229,8 @@ MonoBehaviour:
     weightSplit: 8
     weightGhost: 0
     weightGlass: 10
+    weightHasty: 5
+    weightSpin: 4
     wallSlowStart: 15
     wallSlowChance: 25
   - stageIndex: 10
@@ -231,6 +251,8 @@ MonoBehaviour:
     weightSplit: 8
     weightGhost: 10
     weightGlass: 10
+    weightHasty: 5
+    weightSpin: 4
     wallSlowStart: 15
     wallSlowChance: 25
   - stageIndex: 11
@@ -251,6 +273,8 @@ MonoBehaviour:
     weightSplit: 8
     weightGhost: 8
     weightGlass: 10
+    weightHasty: 5
+    weightSpin: 4
     wallSlowStart: 15
     wallSlowChance: 25
   - stageIndex: 12
@@ -271,5 +295,7 @@ MonoBehaviour:
     weightSplit: 8
     weightGhost: 8
     weightGlass: 10
+    weightHasty: 5
+    weightSpin: 4
     wallSlowStart: 15
     wallSlowChance: 25

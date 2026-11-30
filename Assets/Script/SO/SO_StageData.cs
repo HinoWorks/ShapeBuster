@@ -23,7 +23,7 @@ public class StageData
     public int bossIndex;
     /// <summary>ボスの HP への倍率。プレハブの hpScale と blockHpRate に、さらに掛ける。0以下は1。</summary>
     public float bossHpRate = 1f;
-    /// <summary>正方形ブロックの出現重み。8種の合計が0なら、各プレハブの重みで出す。</summary>
+    /// <summary>正方形ブロックの出現重み。全種類の合計が0なら、各プレハブの重みで出す。</summary>
     public int weightSquare;
     /// <summary>横長ブロックの出現重み。</summary>
     public int weightWide;
@@ -43,6 +43,10 @@ public class StageData
     public int weightGhost;
     /// <summary>ガラス（割ると中のゾンビが出る）の出現重み。</summary>
     public int weightGlass;
+    /// <summary>せっかち（すぐ下が空くと 1 マス下りる）の出現重み。</summary>
+    public int weightHasty;
+    /// <summary>くるり（90° ずつ向きを変える）の出現重み。</summary>
+    public int weightSpin;
     // 宝箱と壁の加速帯は、ステージではなくスキルツリーで出す（SkillParamStat.ChestSpawn・WallBoostInterval）。
     /// <summary>壁の減速帯が出始める秒数（ステージ開始から）。</summary>
     public int wallSlowStart;
@@ -50,7 +54,7 @@ public class StageData
     public int wallSlowChance;
 
     public bool HasBlockWeights =>
-        weightSquare + weightWide + weightTall + weightSolid + weightArmor + weightRegen + weightBloat + weightSplit + weightGhost + weightGlass > 0;
+        weightSquare + weightWide + weightTall + weightSolid + weightArmor + weightRegen + weightBloat + weightSplit + weightGhost + weightGlass + weightHasty + weightSpin > 0;
 
     public int WeightOf(BlockPiece prefab)
     {
@@ -60,6 +64,8 @@ public class StageData
         if (prefab.Bursts) return weightBloat;
         if (prefab.Splits) return weightSplit;
         if (prefab.Ghosts) return weightGhost;
+        if (prefab.StepsDown) return weightHasty;
+        if (prefab.Spins) return weightSpin;
         if (prefab.ReleasesContents) return weightGlass;
         // 宝箱はステージの重みでは出さない（BlockSession.SpawnWeight がスキルの割合で出す）。
         if (prefab.IsChest) return 0;

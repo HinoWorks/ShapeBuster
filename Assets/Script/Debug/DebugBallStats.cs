@@ -88,6 +88,8 @@ public class DebugBallStats : MonoBehaviour
         Add("無傷の敵へ", "+" + Percent(SkillTreeBonus.FirstAttackRate));
         Add("残りHP 25%以下へ", "+" + Percent(SkillTreeBonus.LastAttackRate));
         Add("全弾発射のとき", "+" + Percent(SkillTreeBonus.FullStackRate));
+        Add("エリアから発射のとき", "+" + Percent(SkillTreeBonus.PowerAreaRate));
+        Add("加速帯で加速中のとき", "+" + Percent(SkillTreeBonus.WallBoostDamageRate));
         Add("発射間隔", MilestoneBonus.ShotInterval.ToString("0.###") + " 秒");
         Add("ノーマルの数", SkillTreeBonus.NormalBallCount.ToString());
     }

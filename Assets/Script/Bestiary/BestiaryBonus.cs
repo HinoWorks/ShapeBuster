@@ -43,6 +43,11 @@ public static class BestiaryBonus
     /// <summary>全ボールの攻撃力の増え分（石）。</summary>
     public static float AllDamage => Mathf.Max(0f, Get(BestiaryEffect.AllDamage));
 
+    /// <summary>せっかちゾンビが下りるまでの時間の増え分。</summary>
+    public static float StepDelay => Mathf.Max(0f, Get(BestiaryEffect.StepDelay));
+    /// <summary>くるりゾンビが向きを変えるまでの時間の増え分。</summary>
+    public static float SpinDelay => Mathf.Max(0f, Get(BestiaryEffect.SpinDelay));
+
     static void Rebuild()
     {
         if (!dirty) return;

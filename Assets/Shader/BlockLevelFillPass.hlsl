@@ -56,7 +56,14 @@ CBUFFER_START(UnityPerMaterial)
     half4 _ChestMetal;
     half4 _ChestLight;
     float _ChestDamage;
+    float4 _FaceRect;
+    float _Sweat;
+    half4 _SweatColor;
+    float _TurnAngle;
 CBUFFER_END
+
+// 顔の位置と大きさを変える _FaceRect と、汗の _Sweat は、このシェーダーだけが使う（ボスは使わない）。
+#define BLOCK_FACE_RECT
 
 #include "BlockZombie.hlsl"
 
@@ -214,9 +221,23 @@ half4 ChestFragment(float2 uv, float2 grid, float2 cells, float scale, float isO
     return ComposeBlock(uv, body, 1.0, _OutlineColor, isOutline, _Flash);
 }
 
+/// 絵だけを真ん中で反時計回りに回す（せっかちとくるり）。当たり判定は回らない。
+/// 角がスプライトの四角からはみ出して欠けないよう、斜めのときほど少し縮める。
+float2 TurnUV(float2 uv)
+{
+#ifdef BLOCK_NO_ZOMBIE
+    return uv;
+#endif
+    if (abs(_TurnAngle) < 0.0001) return uv;
+    float s, c;
+    sincos(_TurnAngle, s, c);
+    float2 p = (uv - 0.5) * (abs(s) + abs(c));
+    return float2(c * p.x + s * p.y, c * p.y - s * p.x) + 0.5;
+}
+
 half4 UnlitFragment(Varyings input) : SV_Target
 {
-    float2 uv = input.uv;
+    float2 uv = TurnUV(input.uv);
     float isOutline = OutlineMask(uv, _OutlineWidth, _OutlineWidthXY.xy);
     float isFilled = FillMask(uv, input.fillRatio);
 
@@ -237,6 +258,9 @@ half4 UnlitFragment(Varyings input) : SV_Target
     half bodyA = lerp(under.a, fill.a, isFilled);
 
     half4 color = ComposeBlock(uv, body, bodyA, _OutlineColor, isOutline, _Flash);
+    // 回した絵の枠の外は描かない（端の色が引き伸ばされて見えるため）。
+    float2 inFrame = step(-0.0001, uv) * step(uv, 1.0001);
+    color.a *= inFrame.x * inFrame.y;
 
     // 幽霊：裾へ向かって薄くなる。すり抜けている間（_GhostFade）は全体が透け、ドットの段がちらつく。
     if (_Ghost > 0.5)

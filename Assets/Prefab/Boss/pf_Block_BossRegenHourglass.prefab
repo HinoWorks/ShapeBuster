@@ -113,6 +113,7 @@ MonoBehaviour:
   bodyColor: {r: 0.64, g: 0.72, b: 0.6, a: 1}
   bossIndex: 13
   armorBottom: 0
+  armorBottomOnly: 0
   regenDelay: 0
   burstRadius: 0
   burstDamageRate: 1
@@ -133,6 +134,11 @@ MonoBehaviour:
   bossHealRate: 0.2
   bossHealBreakRate: 0.06
   bossHealStun: 2.5
+  stepInterval: 0
+  stepMax: 3
+  stepDeadlineCells: 3
+  spinInterval: 0
+  spinSprites: []
   sprite: {fileID: 100004}
   plateMarks: []
   regenMark: {fileID: 0}

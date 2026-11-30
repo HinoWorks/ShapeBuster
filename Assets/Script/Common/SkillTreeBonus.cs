@@ -68,6 +68,11 @@ public static class SkillTreeBonus
     /// <summary>加速帯で上がる速さへの加算。SO_BlockSession の wallBoostRate（素の倍率）に足す。</summary>
     public static float WallBoostPower => Mathf.Max(0f, Sum(SkillParamTarget.Block, SkillParamStat.WallBoostPower));
 
+    /// <summary>加速帯で速くなっている間の攻撃力への加算倍率。0.1 で +10%。</summary>
+    public static float WallBoostDamageRate => Mathf.Max(0f, Sum(SkillParamTarget.Block, SkillParamStat.WallBoostDamage));
+    /// <summary>分裂・幽霊が落とすEEへの加算倍率。0.2 で +20%。</summary>
+    public static float EEDropRate => Mathf.Max(0f, Sum(SkillParamTarget.Block, SkillParamStat.EEDrop));
+
     /// <summary>間隔のスキルの合計値（負の秒）から、実際の間隔を出す。スキルの説明の表示にも使う。</summary>
     public static float WallBoostIntervalFor(float skillValue)
     {
@@ -83,6 +88,10 @@ public static class SkillTreeBonus
     /// <summary>ワクチンのタブを出す（スキルツリーの「ワクチン研究所」）。</summary>
     public static bool VaccineLabUnlocked => Sum(SkillParamTarget.Block, SkillParamStat.VaccineLabUnlock) >= 1f;
     public static bool OwnsTurret => Sum(SkillParamTarget.Player, SkillParamStat.TurretUnlock) >= 1f;
+    /// <summary>自動回収機が出る。</summary>
+    public static bool OwnsCollector => Sum(SkillParamTarget.Player, SkillParamStat.CollectorUnlock) >= 1f;
+    /// <summary>自動回収機の速さへの加算倍率。0.2 で +20%。</summary>
+    public static float CollectorSpeedRate => Mathf.Max(0f, Sum(SkillParamTarget.Player, SkillParamStat.CollectorSpeed));
     public static bool OwnsRowBeam => Sum(SkillParamTarget.Player, SkillParamStat.RowBeamUnlock) >= 1f;
     public static float TurretDamageRate => Mathf.Max(0f, Sum(SkillParamTarget.Player, SkillParamStat.TurretDamage));
     public static float TurretFireRate => Mathf.Max(0f, Sum(SkillParamTarget.Player, SkillParamStat.TurretFireRate));
@@ -101,6 +110,7 @@ public static class SkillTreeBonus
         return copies;
     }
 
+    /// <summary>ヘビー専用の速さ。素は 0.3。0.9 でほかのボールと同じ速さになる（ヘビーの baseSpeed が 2、ほかが 6 のとき）。</summary>
     public static float HeavySpeedScale => 0.3f + Mathf.Max(0f, SumBall(SkillParamStat.BallHeavySpeed, 2)) + MilestoneBonus.HeavySpeed;
     public static int OrbitCount => 3 + Mathf.RoundToInt(SumBall(SkillParamStat.BallOrbitCount, 4)) + MilestoneBonus.OrbitCount;
     public static bool ChainHits => Sum(SkillParamTarget.Ball, SkillParamStat.BallChain) >= 1f;
@@ -111,19 +121,32 @@ public static class SkillTreeBonus
     public static float FirstAttackRate => Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallFirstAttack));
     public static float LastAttackRate => Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallLastAttack));
     public static float FullStackRate => Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallFullStack));
+    /// <summary>パワーアップエリアが出る。</summary>
+    public static bool OwnsPowerArea => Has(SkillParamTarget.Ball, SkillParamStat.PowerAreaUnlock);
+    /// <summary>パワーアップエリアから撃ったボールの攻撃力への加算。解放の分と、強化の分の合計。0.3 で +30%。</summary>
+    public static float PowerAreaRate => OwnsPowerArea
+        ? Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.PowerAreaUnlock) + Sum(SkillParamTarget.Ball, SkillParamStat.PowerAreaPower))
+        : 0f;
     public static bool CatchReturning => Sum(SkillParamTarget.Ball, SkillParamStat.BallCatch) >= 1f;
     public const float LastAttackHp = 0.25f;
 
-    /// <summary>無傷、残り25%以下、全回収発射の倍率。掛かるものは掛け合わせる。</summary>
-    public static float StrikeScale(BlockPiece piece, bool fullStack)
+    /// <summary>無傷、残り25%以下、発射のボーナス（全弾・パワーアップエリア）、加速中の倍率。発射のボーナスどうしは足し、ほかは掛け合わせる。</summary>
+    public static float StrikeScale(BlockPiece piece, LaunchBonus bonus)
     {
         float scale = 1f;
         if (piece != null && piece.Unhurt)
             scale *= 1f + FirstAttackRate;
         if (piece != null && piece.HpRatio <= LastAttackHp)
             scale *= 1f + LastAttackRate;
-        if (fullStack)
-            scale *= 1f + FullStackRate;
+        // 発射のボーナスどうしは足してから掛ける（全弾だけで最大 +450% あり、掛け合わせると大きくなりすぎるため）。
+        float launch = 0f;
+        if ((bonus & LaunchBonus.FullStack) != 0)
+            launch += FullStackRate;
+        if ((bonus & LaunchBonus.PowerArea) != 0)
+            launch += PowerAreaRate;
+        scale *= 1f + launch;
+        if ((bonus & LaunchBonus.WallBoost) != 0)
+            scale *= 1f + WallBoostDamageRate;
         // ゾンビ図鑑の研究：普通のゾンビとガラスへのダメージ。
         if (piece != null)
         {
@@ -184,17 +207,15 @@ public static class SkillTreeBonus
     {
         float normal = CommonPower;
         float ratio = BaseDamageRate(kind);
-        if (kind == BlockBallKind.Normal)
-            return normal * ratio * (1f + MilestoneBonus.KindDamage(kind));
-
         int index = BallTarget(kind);
         if (index >= 0)
             ratio += Mathf.Max(0f, SumBall(SkillParamStat.BallRatio, index));
-        float power = normal * ratio;
+        // マイルストーンのボールごとの攻撃力は、どの種類にも掛ける（設定のない種類は 0）。
+        float power = normal * ratio * (1f + MilestoneBonus.KindDamage(kind));
         if (kind == BlockBallKind.Turret)
-            power *= (1f + TurretDamageRate) * (1f + MilestoneBonus.KindDamage(kind));
+            power *= 1f + TurretDamageRate;
         else if (kind == BlockBallKind.AutoBeam)
-            power *= (1f + RowBeamDamageRate) * (1f + MilestoneBonus.KindDamage(kind));
+            power *= 1f + RowBeamDamageRate;
         return power;
     }
 

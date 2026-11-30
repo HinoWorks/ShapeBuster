@@ -7,7 +7,7 @@ using UnityEngine;
 /// 現在レベルの色を下から塗り、空きは一つ下の色。レベル1の空きは透過。
 /// 輪郭の太さはスケールが変わっても同じにする。
 /// 被弾で白く光り、一瞬大きくなる。破壊時も同じ演出を出し、その場に破壊エフェクトを出す。
-/// 装甲は下端か左右の端だけを受けない。出現のたびにどちらかになる。再生はヒットが途切れると失った段を戻す。
+/// 装甲は下端か左右の端だけを受けない。出現のたびにどちらかになる（armorBottomOnly なら、いつも下）。再生はヒットが途切れると失った段を戻す。
 /// </summary>
 public class BlockPiece : MonoBehaviour
 {
@@ -34,6 +34,8 @@ public class BlockPiece : MonoBehaviour
     static readonly int RegenChargeId = Shader.PropertyToID("_RegenCharge");
     static readonly int HealPulseId = Shader.PropertyToID("_HealPulse");
     static readonly int ArmorSideId = Shader.PropertyToID("_ArmorSide");
+    static readonly int FaceRectId = Shader.PropertyToID("_FaceRect");
+    static readonly int TurnAngleId = Shader.PropertyToID("_TurnAngle");
     static readonly int SplitSideId = Shader.PropertyToID("_SplitSide");
     static readonly int GhostFadeId = Shader.PropertyToID("_GhostFade");
     static readonly int ShellOpenId = Shader.PropertyToID("_ShellOpen");
@@ -46,6 +48,17 @@ public class BlockPiece : MonoBehaviour
     const float ShellWarnTime = 0.7f;
     /// <summary>すり抜けの前後に、見た目だけ先に薄くし始める秒数。</summary>
     const float GhostLead = 0.2f;
+    /// <summary>せっかちが下りる前と、くるりが回る前に、震えて知らせる秒数。</summary>
+    const float MoveWarnTime = 0.7f;
+    /// <summary>せっかちが 1 マス下りるのにかかる秒数。</summary>
+    const float StepMoveTime = 0.16f;
+    /// <summary>くるりの絵が 90° 回るのにかかる秒数。</summary>
+    const float SpinMoveTime = 0.2f;
+    /// <summary>予告の震えの角度（度）。絵だけが震え、当たり判定は動かない。</summary>
+    const float WarnShakeAngle = 7f;
+    /// <summary>くるりの顔の大きさ（1 マスに対する割合）と、底辺の側へ寄せる量。</summary>
+    const float SpinFaceSize = 5f / 9f;
+    const float SpinFaceShift = 2f / 9f;
     static readonly int DotScaleId = Shader.PropertyToID("_DotScale");
     static readonly int ShellDotsId = Shader.PropertyToID("_Dots");
     static readonly int ShellThId = Shader.PropertyToID("_ShellTh");
@@ -72,6 +85,8 @@ public class BlockPiece : MonoBehaviour
     [SerializeField] int bossIndex = -1;
     [Tooltip("下の面から来た弾はダメージにならない。爆発、レーザー、毒は通る。")]
     [SerializeField] bool armorBottom;
+    [Tooltip("オンなら、装甲の殻はいつも下。オフなら、出現のたびに下か左右のどちらかになる。")]
+    [SerializeField] bool armorBottomOnly;
     [Tooltip("ヒットが途切れてから、失った段を1つ戻すまでの秒数。0 なら再生しない。")]
     [SerializeField] float regenDelay;
     [Tooltip("0 より大きいと膨張。倒すと、この半径（マス）の中のブロックに爆発のダメージを与える。")]
@@ -111,6 +126,16 @@ public class BlockPiece : MonoBehaviour
     [SerializeField] float bossHealBreakRate = 0.06f;
     [Tooltip("種が割れたあと、また溜め始めるまでの秒数")]
     [SerializeField] float bossHealStun = 2.5f;
+    [Tooltip("0 より大きいとせっかち。すぐ下が空いていると、この秒数ごとに 1 マス下りる")]
+    [SerializeField] float stepInterval;
+    [Tooltip("せっかちが下りる回数の上限")]
+    [SerializeField] int stepMax = 3;
+    [Tooltip("せっかちは、下りたあとの下端からデッドラインまでが、このマス数より近くなるなら下りない")]
+    [SerializeField] float stepDeadlineCells = 3f;
+    [Tooltip("0 より大きいとくるり。この秒数ごとに 90° 向きを変える。左・上・右を行き来し、せっかちと似る下は向かない。当たり判定は PolygonCollider2D（上向きの形）にする")]
+    [SerializeField] float spinInterval;
+    [Tooltip("くるりの輪郭。先が左・上・右を向いた順に 3 枚")]
+    [SerializeField] Sprite[] spinSprites;
     [SerializeField] SpriteRenderer sprite;
     [Tooltip("装甲の板と山形。下から弾かれたとき白く光る。")]
     [SerializeField] SpriteRenderer[] plateMarks;
@@ -212,7 +237,7 @@ public class BlockPiece : MonoBehaviour
         }
 
         var pos = slotLocal;
-        pos.y += hold;
+        pos.y += hold + stepOffset;
         transform.localPosition = pos;
     }
 
@@ -243,6 +268,8 @@ public class BlockPiece : MonoBehaviour
     Color[] plateColors;
 
     const float HealPop = 0.28f;
+    /// <summary>せっかちとくるりが動く前の、輪郭の点滅の色。</summary>
+    static readonly Color MoveHot = new Color(1f, 0.95f, 0.6f, 1f);
     static readonly Color RegenHot = new Color(0.55f, 0.9f, 1f, 1f);
 
     public int CellsX => Mathf.Max(1, cellsX);
@@ -282,6 +309,29 @@ public class BlockPiece : MonoBehaviour
     float GhostSolidTime => ghostSolidTime * (1f + BestiaryBonus.GhostSolid);
     /// <summary>再生が始まるまでの秒数。ゾンビ図鑑の研究で延びる。</summary>
     float RegenWait => regenDelay * (1f + BestiaryBonus.RegenDelay);
+    /// <summary>せっかち。すぐ下が空いていると、1 マスずつ下りる。</summary>
+    public bool StepsDown => stepInterval > 0f;
+    /// <summary>くるり。一定の間隔で 90° ずつ向きを変える。</summary>
+    public bool Spins => spinInterval > 0f;
+    /// <summary>せっかちが、下りたあとにデッドラインから空けておくマス数。</summary>
+    public float StepDeadlineCells => Mathf.Max(0f, stepDeadlineCells);
+    /// <summary>下りている途中の、行き先のマスから見た高さ。止まっているときは 0。</summary>
+    public float StepOffset => stepOffset;
+    /// <summary>下りるまでの秒数。ゾンビ図鑑の研究で延びる。</summary>
+    float StepWait => Mathf.Max(MoveWarnTime, stepInterval * (1f + BestiaryBonus.StepDelay));
+    /// <summary>向きを変えるまでの秒数。ゾンビ図鑑の研究で延びる。</summary>
+    float SpinWait => Mathf.Max(MoveWarnTime, spinInterval * (1f + BestiaryBonus.SpinDelay));
+    float stepClock;
+    float stepOffset;
+    int stepsLeft;
+    float spinClock;
+    /// <summary>くるりの先の向き。-1 左、0 上、1 右。下は向かない（せっかちと似るため）。</summary>
+    int spinSide;
+    /// <summary>次に回る向き。1 時計回り、-1 反時計回り。左右の端で折り返す。</summary>
+    int spinTurn = 1;
+    /// <summary>回っている途中の、いまの向きから見た絵の角度（度）。時計回りなら正、反時計回りなら負。0 なら止まっている。</summary>
+    float spinAngle;
+    Vector2[] spinPath;
     float ghostClock;
     float ghostFade;
     bool phased;
@@ -317,7 +367,7 @@ public class BlockPiece : MonoBehaviour
     public int SpawnTotalHp => Mathf.Max(1, (spawnLevel - 1) * stepHp + spawnHp);
     /// <summary>
     /// ゾンビ図鑑の id。プレハブで決めていなければ、ブロックの性質から決める。
-    /// 雑魚：1 ゾンビ、2 装甲、3 再生、4 膨張、5 分裂、6 幽霊、7 ガラス、8 宝箱、9 石。ボス：形ごとに 1 項目で、101 ＋ bossIndex（101 四角の大ゾンビ、102 台形の甲羅、103 菱形の再生…）。
+    /// 雑魚：1 ゾンビ、2 装甲、3 再生、4 膨張、5 分裂、6 幽霊、7 ガラス、8 宝箱、9 石、10 せっかち、11 くるり。ボス：形ごとに 1 項目で、101 ＋ bossIndex（101 四角の大ゾンビ、102 台形の甲羅、103 菱形の再生…）。
     /// </summary>
     /// <summary>ボスの図鑑の id。形（＝ボスのプレハブ）ごとに分ける。</summary>
     public static int BossBestiaryId(int bossIndex) => 101 + bossIndex;
@@ -331,6 +381,8 @@ public class BlockPiece : MonoBehaviour
                 return BossBestiaryId(BossIndex);
             if (solid) return 9;
             if (chest) return 8;
+            if (StepsDown) return 10;
+            if (Spins) return 11;
             if (ReleasesContents) return 7;
             if (Ghosts) return 6;
             if (Splits) return 5;
@@ -405,7 +457,9 @@ public class BlockPiece : MonoBehaviour
             TickFail();
             return;
         }
+        TickStep();
         TickStumble();
+        TickSpin();
         TickPlate();
         TickRegen();
         TickGhost();
@@ -532,6 +586,12 @@ public class BlockPiece : MonoBehaviour
         ghostClock = Ghosts ? Random.Range(0f, GhostSolidTime) : 0f;
         ghostFade = 0f;
         phased = false;
+        // せっかちとくるりも、出現ごとに周期をずらす。
+        stepClock = StepsDown ? Random.Range(0f, Mathf.Max(0f, StepWait - MoveWarnTime)) : 0f;
+        stepOffset = 0f;
+        stepsLeft = Mathf.Max(0, stepMax);
+        spinClock = Spins ? Random.Range(0f, Mathf.Max(0f, SpinWait - MoveWarnTime)) : 0f;
+        spinAngle = 0f;
         shellOpen = 0;
         shellClock = 0f;
         bossHealClock = 0f;
@@ -586,6 +646,11 @@ public class BlockPiece : MonoBehaviour
         else if (collider is CircleCollider2D circle)
             circle.radius = 0.5f;
         collider.enabled = true;
+        if (Spins)
+        {
+            SetSpinSide(Random.Range(-1, 2));
+            spinTurn = Random.value < 0.5f ? 1 : -1;
+        }
         gameObject.layer = BlockSession.BlockLayer;
         CacheOutline();
         RefreshColor();
@@ -594,7 +659,7 @@ public class BlockPiece : MonoBehaviour
     }
 
     /// <summary>当たった位置。下シールドは下端、左右シールドは左右の端をダメージにしない。ballKind は BlockBallKind。不明なら -1。</summary>
-    public bool HitFrom(int damage, Vector2 worldPoint, int ballKind = -1, bool critical = false, bool fullStack = false)
+    public bool HitFrom(int damage, Vector2 worldPoint, int ballKind = -1, bool critical = false, LaunchBonus bonus = LaunchBonus.None)
     {
         // ボールが直接当たった回数を、石の図鑑で数える。
         if (solid && IsAlive)
@@ -608,11 +673,11 @@ public class BlockPiece : MonoBehaviour
             if (PiercesShell(ballKind) && SOLoader.BlockSession != null)
                 pierce = Mathf.Clamp01(pierce + SOLoader.BlockSession.heavyShellDamageRate);
             if (pierce > 0f)
-                ApplyHit(Mathf.Max(1, Mathf.RoundToInt(damage * pierce)), ballKind, critical, worldPoint, fullStack);
+                ApplyHit(Mathf.Max(1, Mathf.RoundToInt(damage * pierce)), ballKind, critical, worldPoint, bonus);
             return false;
         }
 
-        ApplyHit(damage, ballKind, critical, worldPoint, fullStack);
+        ApplyHit(damage, ballKind, critical, worldPoint, bonus);
         return true;
     }
 
@@ -622,12 +687,12 @@ public class BlockPiece : MonoBehaviour
         return ballKind == (int)BlockBallKind.Heavy;
     }
 
-    public void Hit(int damage, int ballKind = -1, bool critical = false, bool fullStack = false)
+    public void Hit(int damage, int ballKind = -1, bool critical = false, LaunchBonus bonus = LaunchBonus.None)
     {
-        ApplyHit(damage, ballKind, critical, Center, fullStack);
+        ApplyHit(damage, ballKind, critical, Center, bonus);
     }
 
-    void ApplyHit(int damage, int ballKind, bool critical, Vector2 popupPoint, bool fullStack)
+    void ApplyHit(int damage, int ballKind, bool critical, Vector2 popupPoint, LaunchBonus bonus)
     {
         if (!IsAlive || solid) return;
         if (session != null && !session.IsOnCamera(this)) return;
@@ -635,7 +700,7 @@ public class BlockPiece : MonoBehaviour
         if (phased && !HitsGhost(ballKind)) return;
 
         regenTimer = 0f;
-        float scale = SkillTreeBonus.StrikeScale(this, fullStack);
+        float scale = SkillTreeBonus.StrikeScale(this, bonus);
         Unhurt = false;
         int applied = Mathf.Max(1, SkillTreeBonus.RoundDamage(Mathf.Max(1, damage) * scale));
         int left = applied;
@@ -787,7 +852,7 @@ public class BlockPiece : MonoBehaviour
             CacheOutline();
 
         float width = Mathf.Max(0.0001f, sprite.sharedMaterial.GetFloat(OutlineWidthId));
-        bool liveOutline = ((regenDelay > 0f || Ghosts || Shelled || BossHeals) && IsAlive) || failTime >= 0f;
+        bool liveOutline = ((regenDelay > 0f || Ghosts || Shelled || BossHeals || StepsDown || Spins) && IsAlive) || failTime >= 0f;
         if (!liveOutline && propertyBlock != null && width == pushedWidth && spanX == pushedX && spanY == pushedY
             && flash == pushedFlash && fillColor == pushedFill && underColor == pushedUnder && faceSeed == pushedSeed
             && plateWhite == pushedPlate && ArmorSide() == pushedArmor)
@@ -823,6 +888,10 @@ public class BlockPiece : MonoBehaviour
         propertyBlock.SetFloat(SeedId, faceSeed);
         if (armorBottom)
             propertyBlock.SetFloat(ArmorSideId, ArmorSide());
+        if (Spins)
+            propertyBlock.SetVector(FaceRectId, SpinFaceRect());
+        if (StepsDown || Spins)
+            propertyBlock.SetFloat(TurnAngleId, TurnAngle() * Mathf.Deg2Rad);
         if (splitSide != 0f)
             propertyBlock.SetFloat(SplitSideId, splitSide);
         if (Ghosts)
@@ -958,6 +1027,9 @@ public class BlockPiece : MonoBehaviour
     Color TraitOutline()
     {
         Color outline = Color.Lerp(baseOutline, Color.white, flash);
+        float warn = MoveWarn();
+        if (warn > 0f)
+            return Color.Lerp(outline, MoveHot, 0.5f + 0.5f * Mathf.Sin(Time.time * 6f * Mathf.PI * 2f));
         if (regenDelay <= 0f && !BossHeals) return outline;
 
         float charge = RegenCharge();
@@ -1006,7 +1078,7 @@ public class BlockPiece : MonoBehaviour
 
         var under = FindChild("obj_under");
         var side = FindChild("obj_side");
-        armorSides = side != null && Random.value < 0.5f;
+        armorSides = !armorBottomOnly && side != null && Random.value < 0.5f;
         if (under != null)
             under.gameObject.SetActive(!armorSides);
         if (side != null)
@@ -1196,6 +1268,138 @@ public class BlockPiece : MonoBehaviour
     {
         return ballKind == (int)BlockBallKind.Laser || ballKind == (int)BlockBallKind.LaserRow
             || ballKind == (int)BlockBallKind.Cross || ballKind == (int)BlockBallKind.AutoBeam;
+    }
+
+    /// <summary>
+    /// せっかち。すぐ下が空いていると、震えて知らせてから 1 マス下りる。下がふさがっている間は、予告の手前で待つ。
+    /// 下りる先にボールがいたら、いなくなるまで待つ（ボールをほかのブロックとの間に挟まないように）。
+    /// </summary>
+    void TickStep()
+    {
+        if (!StepsDown || !IsAlive || breaking || session == null) return;
+
+        if (stepOffset > 0f)
+        {
+            float next = Mathf.Max(0f, stepOffset - session.CellSize / StepMoveTime * Time.deltaTime);
+            if (!BallBelow(stepOffset - next))
+                stepOffset = next;
+            return;
+        }
+        if (stepsLeft <= 0) return;
+
+        float wait = StepWait;
+        stepClock += Time.deltaTime;
+        InvalidateFill();
+        if (stepClock <= wait - MoveWarnTime) return;
+        if (!session.CanStepDown(this))
+        {
+            stepClock = wait - MoveWarnTime;
+            return;
+        }
+        if (stepClock < wait) return;
+        if (BallBelow(session.CellSize))
+        {
+            stepClock = wait;
+            return;
+        }
+
+        // 行き先のマスを先に取り、見た目と当たり判定を上から追いつかせる。
+        stepClock = 0f;
+        stepsLeft--;
+        slotLocal.y -= session.CellSize;
+        stepOffset = session.CellSize;
+    }
+
+    /// <summary>下端から distance だけ下までの間に、ボールがいる。</summary>
+    bool BallBelow(float distance)
+    {
+        const float pad = 0.04f;
+        float width = Mathf.Abs(restScale.x);
+        float bottom = transform.position.y - Mathf.Abs(restScale.y) * 0.5f;
+        float height = Mathf.Max(0f, distance) + pad;
+        var center = new Vector2(transform.position.x, bottom - height * 0.5f);
+        return Physics2D.OverlapBox(center, new Vector2(width, height), 0f, 1 << BlockSession.BallLayer) != null;
+    }
+
+    /// <summary>
+    /// くるり。震えて知らせてから 90° 向きを変える。左・上・右を行き来し、下は通らない。当たり判定は一度に変え、絵だけを回して追いつかせる。
+    /// マスの中にボールがいたら、いなくなるまで待つ（新しい形がボールに重ならないように）。
+    /// </summary>
+    void TickSpin()
+    {
+        if (!Spins || !IsAlive || breaking) return;
+
+        InvalidateFill();
+        if (spinAngle != 0f)
+            spinAngle = Mathf.MoveTowards(spinAngle, 0f, 90f / SpinMoveTime * Time.deltaTime);
+
+        spinClock += Time.deltaTime;
+        if (spinClock < SpinWait) return;
+        if (BallInside())
+        {
+            spinClock = SpinWait;
+            return;
+        }
+
+        spinClock = 0f;
+        // 左右の端まで来たら折り返す。
+        if (spinSide != 0)
+            spinTurn = -spinSide;
+        spinAngle = 90f * spinTurn;
+        SetSpinSide(spinSide + spinTurn);
+    }
+
+    /// <summary>くるりの向きを決めて、輪郭と当たり判定を変える。当たり判定は、プレハブの上向きの形を回して作る。</summary>
+    void SetSpinSide(int side)
+    {
+        spinSide = side;
+        int index = side + 1;
+        if (spinSprites != null && index < spinSprites.Length && spinSprites[index] != null)
+            sprite.sprite = spinSprites[index];
+
+        var polygon = GetComponent<PolygonCollider2D>();
+        if (polygon == null) return;
+        if (spinPath == null)
+            spinPath = polygon.GetPath(0);
+        var path = new Vector2[spinPath.Length];
+        for (int i = 0; i < path.Length; i++)
+            path[i] = TurnClockwise(spinPath[i], side);
+        polygon.SetPath(0, path);
+    }
+
+    /// <summary>時計回りに 90° × count 回す。負なら反時計回り。</summary>
+    static Vector2 TurnClockwise(Vector2 point, int count)
+    {
+        count = (count % 4 + 4) % 4;
+        for (int i = 0; i < count; i++)
+            point = new Vector2(point.y, -point.x);
+        return point;
+    }
+
+    /// <summary>くるりの顔。どの向きでも顔は立てたまま、幅の広い底辺の側へ寄せる。</summary>
+    Vector4 SpinFaceRect()
+    {
+        Vector2 shift = TurnClockwise(new Vector2(0f, -SpinFaceShift), spinSide);
+        return new Vector4(SpinFaceSize, shift.x, shift.y, 0f);
+    }
+
+    /// <summary>せっかちとくるりの予告の強さ（0〜1）。動く直前ほど大きい。</summary>
+    float MoveWarn()
+    {
+        if (!IsAlive) return 0f;
+        if (StepsDown && stepsLeft > 0 && stepOffset <= 0f)
+            return Mathf.Clamp01(1f - (StepWait - stepClock) / MoveWarnTime);
+        if (Spins)
+            return Mathf.Clamp01(1f - (SpinWait - spinClock) / MoveWarnTime);
+        return 0f;
+    }
+
+    /// <summary>絵だけを回す角度（度）。回っている途中の角度と、予告の震えを足す。</summary>
+    float TurnAngle()
+    {
+        float warn = MoveWarn();
+        float shake = warn > 0f ? Mathf.Sin(Time.time * 45f) * WarnShakeAngle * warn : 0f;
+        return spinAngle + shake;
     }
 
     /// <summary>

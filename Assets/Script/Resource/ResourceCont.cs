@@ -3,12 +3,28 @@ using DG.Tweening;
 
 /// <summary>
 /// 敵を倒したときに出るリソース。生成とプールは EnemyGenerateManager が行う。
+/// 1 個で Value 個分の価値を持つ。5 個分からは塊の絵になる（分け方は ResourceClump）。
 /// </summary>
 [DisallowMultipleComponent]
 public class ResourceCont : MonoBehaviour
 {
+    /// <summary>塊が集まるまでの、いちばん短い時間（秒）。</summary>
+    const float GatherMinTime = 0.36f;
+    /// <summary>集まる粒とほどける粒の数。集まる粒は中身と同じ数で、これより多くは出さない。</summary>
+    const int GatherMax = 25;
+    const int PullSmall = 5;
+    const int PullBig = 10;
+    /// <summary>この価値からは、大きな塊がよく光る。絵の大きさは変えない（ドットの粗さがそろわなくなるため）。</summary>
+    const int HugeValue = 100;
+    const float HugeSparkRate = 0.35f;
+
     EnemyGenerateManager owner;
     Rigidbody2D body;
+    SpriteRenderer sprite;
+    Sprite singleSprite;
+    Vector3 singleScale = Vector3.one;
+    int singleOrder;
+    float sparkLeft;
     bool inPool;
     float fallSpeed = 1f;
     float linger;
@@ -24,8 +40,26 @@ public class ResourceCont : MonoBehaviour
     bool burstCollectable;
     /// <summary>弾け飛んでいる最中。</summary>
     public bool IsBursting => burstDuration > 0f;
+    /// <summary>今、拾える。吸い込まれている途中と、飛び終わるまで拾えないもの（宝箱）は拾えない。</summary>
+    public bool CanCollect => !inPool && !isCollecting && (!IsBursting || burstCollectable);
+    /// <summary>拾える範囲の倍率（磁石のスキルとマイルストーン）。カーソルと自動回収機の両方に掛ける。</summary>
+    public static float PickupScale => 1f + SkillTreeBonus.BlockMagnetRate + MilestoneBonus.PickupRange;
+    // 吸い込まれる先。null ならカーソル。自動回収機が途中で消えたら、最後にいた所へ吸い込む。
+    Transform collector;
+    bool towardCollector;
+    Vector3 collectorPoint;
 
     public ResourceType ResourceType { get; private set; }
+    /// <summary>何個分か。拾うと、この数だけもらえる。</summary>
+    public int Value { get; private set; } = 1;
+    /// <summary>絵の段階（ResourceClump.TierOf）。</summary>
+    public int Tier { get; private set; }
+    /// <summary>出すたびに変わる番号。プールから使い回されたことを、粒が見分けるのに使う。</summary>
+    public int SpawnId { get; private set; }
+    /// <summary>1 個の絵の大きさ（ワールド単位）。</summary>
+    public float SingleSize { get; private set; } = 0.2f;
+    /// <summary>塊は絵が大きいので、その分だけ拾える範囲を広げる（ワールド単位）。</summary>
+    public float PickPadding => Tier == 2 ? 0.11f : Tier == 1 ? 0.08f : 0f;
     public ResourceCont SourcePrefab { get; private set; }
 
     void Awake()
@@ -37,6 +71,14 @@ public class ResourceCont : MonoBehaviour
         body.gravityScale = 0f;
         body.constraints = RigidbodyConstraints2D.FreezeRotation;
         body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+
+        sprite = GetComponentInChildren<SpriteRenderer>(true);
+        if (sprite == null) return;
+        singleSprite = sprite.sprite;
+        singleScale = sprite.transform.localScale;
+        singleOrder = sprite.sortingOrder;
+        if (singleSprite != null)
+            SingleSize = singleSprite.rect.width / singleSprite.pixelsPerUnit * singleScale.x;
     }
 
     public void Bind(EnemyGenerateManager manager, ResourceCont sourcePrefab)
@@ -45,11 +87,13 @@ public class ResourceCont : MonoBehaviour
         SourcePrefab = sourcePrefab;
     }
 
-    public void Activate(Vector3 worldPosition, ResourceType resourceType, float speed)
+    public void Activate(Vector3 worldPosition, ResourceType resourceType, float speed, int value = 1)
     {
         inPool = false;
         isCollecting = false;
         ResourceType = resourceType;
+        Value = Mathf.Max(1, value);
+        SpawnId++;
         fallSpeed = Mathf.Max(0.01f, speed);
         linger = 0f;
         burstDuration = 0f;
@@ -57,12 +101,81 @@ public class ResourceCont : MonoBehaviour
         transform.DOKill();
         transform.localScale = Vector3.one;
         transform.position = worldPosition;
+        ApplyLook();
         if (body != null)
         {
             body.simulated = true;
             body.position = worldPosition;
             body.linearVelocity = Vector2.down * fallSpeed;
         }
+    }
+
+    /// <summary>価値に合わせて絵を替える。塊の絵がない資源は、1 個の絵のまま。</summary>
+    void ApplyLook()
+    {
+        Tier = 0;
+        sparkLeft = Random.Range(0.4f, 1.6f);
+        if (sprite == null) return;
+
+        int tier = ResourceClump.TierOf(Value);
+        var data = tier > 0 && SOLoader.ResourceData != null ? SOLoader.ResourceData.GetResourceData(ResourceType) : null;
+        var clump = data == null ? null : tier == 2 ? data.clumpBig : data.clumpSmall;
+        sprite.enabled = true;
+        if (clump == null)
+        {
+            sprite.sprite = singleSprite;
+            sprite.transform.localScale = singleScale;
+            sprite.sortingOrder = singleOrder;
+            return;
+        }
+
+        Tier = tier;
+        sprite.sprite = clump;
+        sprite.transform.localScale = Vector3.one;
+        // 価値の高いものほど手前に出す。
+        sprite.sortingOrder = singleOrder + tier;
+    }
+
+    /// <summary>出た瞬間、小さい状態からぷるんと広がる。</summary>
+    public void PlayAppear()
+    {
+        transform.localScale = Vector3.one * 0.35f;
+        transform.DOScale(Vector3.one, 0.16f).SetEase(Ease.OutBack).SetTarget(transform);
+    }
+
+    /// <summary>origin からたくさんの粒が弾けて、この塊に集まる。集まるまで塊の絵は出さない。Burst のあとに呼ぶ。</summary>
+    public void GatherFromGrains(Vector3 origin, float spread)
+    {
+        if (Tier == 0 || sprite == null || owner == null) return;
+        var effects = owner.Effects;
+        if (effects == null || effects.Grains == null) return;
+
+        float time = Mathf.Max(GatherMinTime, burstDuration);
+        if (effects.Grains.Gather(this, origin, Mathf.Min(Value, GatherMax), spread, time) == 0) return;
+
+        sprite.enabled = false;
+        transform.DOKill();
+        transform.localScale = Vector3.one;
+        DOVirtual.DelayedCall(time * 0.85f, () =>
+        {
+            if (inPool || sprite == null) return;
+            sprite.enabled = true;
+            PlayAppear();
+        }, false).SetTarget(transform);
+    }
+
+    /// <summary>大きな塊は、ときどき光る。</summary>
+    void TickSpark()
+    {
+        if (Tier < 2 || sprite == null || !sprite.enabled) return;
+        sparkLeft -= Time.deltaTime;
+        if (sparkLeft > 0f) return;
+
+        sparkLeft = Random.Range(0.8f, 2.2f) * (Value >= HugeValue ? HugeSparkRate : 1f);
+        if (owner == null) return;
+        var effects = owner.Effects;
+        if (effects != null && effects.Grains != null)
+            effects.Grains.Spark(this, Random.insideUnitCircle * 0.18f);
     }
 
     /// <summary>
@@ -111,6 +224,7 @@ public class ResourceCont : MonoBehaviour
     void Update()
     {
         if (inPool || isCollecting) return;
+        TickSpark();
         if (IsBursting)
         {
             TickBurst();
@@ -119,7 +233,7 @@ public class ResourceCont : MonoBehaviour
         if (!PointerWorld.IsInsidePlayfield) return;
 
         var player = SO_Player.Current;
-        float range = player.pickupRange * (1f + SkillTreeBonus.BlockMagnetRate + MilestoneBonus.PickupRange);
+        float range = player.pickupRange * PickupScale + PickPadding;
         Vector2 delta = (Vector2)PointerWorld.Position - (Vector2)transform.position;
         if (delta.sqrMagnitude > range * range) return;
         Collect();
@@ -162,12 +276,16 @@ public class ResourceCont : MonoBehaviour
         inPool = true;
     }
 
-    /// <summary>1個獲得してプールへ戻す。プール済みなら何もしない。</summary>
-    public void Collect()
+    /// <summary>Value 個分を獲得してプールへ戻す。塊は粒にほどけて吸い込まれる。プール済みなら何もしない。by を渡すと、カーソルではなくそこへ吸い込む（自動回収機）。</summary>
+    public void Collect(Transform by = null)
     {
         if (inPool || isCollecting) return;
 
         isCollecting = true;
+        collector = by;
+        towardCollector = by != null;
+        if (towardCollector)
+            collectorPoint = by.position;
         burstDuration = 0f;
         if (body != null)
         {
@@ -175,7 +293,7 @@ public class ResourceCont : MonoBehaviour
             body.simulated = false;
         }
         var start = transform.position;
-        var cursor = CursorPoint(start.z);
+        var cursor = CollectPoint(start.z);
         var awayDir = start - cursor;
         if (awayDir.sqrMagnitude < 0.0001f)
             awayDir = Vector3.up;
@@ -185,6 +303,7 @@ public class ResourceCont : MonoBehaviour
         float kickDistance = player.collectKickDistance;
         float kickDuration = player.collectKickDuration;
         float pullDuration = player.collectPullDuration;
+        Unravel(by, kickDuration, pullDuration);
         var away = start + awayDir * kickDistance;
         away.z = start.z;
 
@@ -195,15 +314,37 @@ public class ResourceCont : MonoBehaviour
             .AppendCallback(() => pullFrom = transform.position)
             .Append(DOTween.To(() => 0f, rate =>
             {
-                transform.position = Vector3.LerpUnclamped(pullFrom, CursorPoint(pullFrom.z), rate);
+                transform.position = Vector3.LerpUnclamped(pullFrom, CollectPoint(pullFrom.z), rate);
             }, 1f, pullDuration).SetEase(Ease.InCubic))
             .OnComplete(() =>
             {
                 if (inPool) return;
-                SoundManager.SE(SEType.ResourceCollect);
-                GameEvent.UI.PublishResourceMod_Ingame(ResourceType, 1);
+                // 価値が高いほど、大きく低い音にする。
+                SoundManager.SE(SEType.ResourceCollect, 1f + 0.25f * Tier, 1f - 0.12f * Tier);
+                GameEvent.UI.PublishResourceMod_Ingame(ResourceType, Value);
+                var effects = owner != null ? owner.Effects : null;
+                if (effects != null && effects.Labels != null)
+                    effects.Labels.Show(ResourceType, Value, towardCollector, collector);
                 Release();
             });
+    }
+
+    /// <summary>塊を粒にほどく。まだ粒が集まっている途中なら、その粒がそのまま付いてくるので何もしない。</summary>
+    void Unravel(Transform by, float kickTime, float pullTime)
+    {
+        if (Tier == 0 || sprite == null || !sprite.enabled || owner == null) return;
+        var effects = owner.Effects;
+        if (effects == null || effects.Grains == null) return;
+        if (effects.Grains.Pull(this, Tier == 2 ? PullBig : PullSmall, by, kickTime, pullTime))
+            sprite.enabled = false;
+    }
+
+    Vector3 CollectPoint(float z)
+    {
+        if (!towardCollector) return CursorPoint(z);
+        if (collector != null)
+            collectorPoint = collector.position;
+        return new Vector3(collectorPoint.x, collectorPoint.y, z);
     }
 
     static Vector3 CursorPoint(float z)
@@ -220,6 +361,8 @@ public class ResourceCont : MonoBehaviour
 
         inPool = true;
         isCollecting = false;
+        collector = null;
+        towardCollector = false;
         burstDuration = 0f;
         transform.DOKill();
         transform.localScale = Vector3.one;

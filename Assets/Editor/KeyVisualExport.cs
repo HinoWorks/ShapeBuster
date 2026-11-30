@@ -34,6 +34,8 @@ public static class KeyVisualExport
         ("zombie_bloat", "Assets/Prefab/Block/pf_Block_Bloat.prefab", 3),
         ("zombie_split", "Assets/Prefab/Block/pf_Block_Split.prefab", 3),
         ("zombie_ghost", "Assets/Prefab/Block/pf_Block_Ghost.prefab", 3),
+        ("zombie_hasty", "Assets/Prefab/Block/pf_Block_Hasty.prefab", 3),
+        ("zombie_spin", "Assets/Prefab/Block/pf_Block_Spin.prefab", 3),
         ("glass", "Assets/Prefab/Block/pf_Block_Glass.prefab", 1),
         ("chest", "Assets/Prefab/Block/pf_Block_Chest.prefab", 1),
         ("stone", "Assets/Prefab/Block/pf_Block_Solid.prefab", 1),

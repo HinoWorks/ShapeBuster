@@ -200,10 +200,10 @@ MonoBehaviour:
     track: 3
     trackKey: 4
     thresholds: 6400000000000000f401000000000000c409000000000000102700000000000050c300000000000090d003000000000040420f0000000000404b4c000000000040787d010000000000e1f50500000000
-    stat: 4
-    bonusKey: 0
+    stat: 1
+    bonusKey: 4
     bonusPerTier: 0.02
-    apply: 0
+    apply: 1
     unit: 1
   - id: 20005
     title: Orbit Damage

@@ -105,7 +105,9 @@ public class BlockSession : MonoBehaviour
     const int FailPieceOrder = 20;
     bool aiming;
     bool volley;
-    bool volleyFullStack;
+    /// <summary>今の発射に付いた攻撃力のボーナス。</summary>
+    LaunchBonus volleyBonus;
+    BlockPowerArea powerArea;
     bool pinCursorUi;
     Vector2 pinnedScreen;
     float shotTimer;
@@ -357,7 +359,7 @@ public class BlockSession : MonoBehaviour
 
     /// <summary>
     /// 壊したブロックは資源を1種類だけ出す。
-    /// 通常はAA、再生はBB、装甲はCC。ボスのFFはリザルトへ直行するため、その場には落とさず獲得へ足す。
+    /// 通常はAA、再生はBB、装甲はCC。どれもマス数を掛ける。ボスのFFはリザルトへ直行するため、その場には落とさず獲得へ足す。
     /// </summary>
     public void GrantBreakResource(BlockPiece piece, Vector3 point, int cells)
     {
@@ -383,13 +385,13 @@ public class BlockSession : MonoBehaviour
 
         if (piece.Regenerates)
         {
-            DropResources(point, 1 + SkillTreeBonus.RegenDropAdd, ResourceType.BB);
+            DropResources(point, (1 + SkillTreeBonus.RegenDropAdd) * Mathf.Max(1, cells), ResourceType.BB);
             return;
         }
 
         if (piece.ArmorsBottom)
         {
-            DropResources(point, 1 + SkillTreeBonus.ArmorDropAdd, ResourceType.CC);
+            DropResources(point, (1 + SkillTreeBonus.ArmorDropAdd) * Mathf.Max(1, cells), ResourceType.CC);
             return;
         }
 
@@ -407,7 +409,7 @@ public class BlockSession : MonoBehaviour
             DropResources(point, reward, ResourceType.AA, piece.IsChest);
     }
 
-    /// <summary>落とす数にマイルストーンとステージの倍率を掛ける。rate はブロックごとの倍率で、ステージの倍率と掛け合わせてから 1 回だけ丸める。</summary>
+    /// <summary>落とす数にマイルストーンとステージの倍率（EE はスキルの倍率も）を掛ける。rate はブロックごとの倍率で、ステージの倍率と掛け合わせてから 1 回だけ丸める。</summary>
     int ScaleBreakCount(int count, ResourceType type, float rate = 1f)
     {
         if (count <= 0 || rate <= 0f) return 0;
@@ -421,8 +423,13 @@ public class BlockSession : MonoBehaviour
             if (row != null && row.blockResourceRate > 0f)
                 rate *= row.blockResourceRate;
         }
+        if (type == ResourceType.EE)
+            rate *= 1f + SkillTreeBonus.EEDropRate;
         return StageEnemyScale.ScaleResourceCount(count, rate);
     }
+
+    /// <summary>DropResources で使い回す、落とす資源の価値の一覧。</summary>
+    readonly List<int> dropValues = new();
 
     /// <summary>
     /// 壊した位置へ資源を落とす。カーソルが触れるまで獲得にならない。
@@ -430,17 +437,30 @@ public class BlockSession : MonoBehaviour
     /// - 普通：弧は低く、0.2〜0.35 秒で着地する。飛んでいる間も拾える。
     /// - chest（宝箱）：広く・高く・ゆっくり飛ばす。飛び終わるまでは拾えない。
     /// rate は数に掛けるブロックごとの倍率。0 なら落とさない。
+    /// 数が多いときは、価値の高い塊にまとめて出す（ResourceClump。合計は変わらない）。場の資源が多いほど、強くまとめる。
     /// </summary>
     public void DropResources(Vector3 point, int count, ResourceType type = ResourceType.AA, bool chest = false, float rate = 1f)
     {
         var manager = EnemyGenerateManager.Inst;
         if (manager == null) return;
 
-        count = ScaleBreakCount(count, type, rate);
-        if (count <= 0) return;
+        int total = ScaleBreakCount(count, type, rate);
+        if (total <= 0) return;
 
-        // 数が多いほど広く散らす。ひまわりの種の並び（黄金角）で置き、固まらないようにする。
-        float radius = Mathf.Min(0.2f + 0.18f * Mathf.Sqrt(count - 1), 1.6f);
+        var data = SOLoader.ResourceData;
+        if (data == null) return;
+        int limit = ResourceClump.LimitFor(manager.ActiveResources.Count, data.dropMax, data.fieldSoft, data.fieldMax);
+        ResourceClump.Split(total, data.keepSingles, limit, dropValues);
+        count = dropValues.Count;
+
+        // 塊は大きいので、1 個より広く場所を取る。
+        float area = 0f;
+        for (int i = 0; i < count; i++)
+            area += 1f + 1.5f * ResourceClump.TierOf(dropValues[i]);
+        // 数が多いほど広く散らす。ひまわりの種の並び（黄金角）で置き、固まらないようにする。価値の高いものが真ん中に来る。
+        float radius = Mathf.Min(0.2f + 0.18f * Mathf.Sqrt(area - 1f), 1.6f);
+        // 粒は、まとめずに落としたときと同じ広さに弾けさせる。
+        float grainSpread = Mathf.Min(0.2f + 0.18f * Mathf.Sqrt(total - 1), 1.6f);
         // 宝箱は、勢いが見えるように少し遠くまで飛ばす。
         if (chest)
             radius = Mathf.Max(0.7f, radius * 1.3f);
@@ -472,7 +492,7 @@ public class BlockSession : MonoBehaviour
                 duration = Mathf.Lerp(0.2f, 0.35f, reach) * Random.Range(0.95f, 1.05f);
                 arc *= 0.5f;
             }
-            manager.SpawnBurstResource(point, spot, type, BlockFallSpeed, duration, arc, !chest);
+            manager.SpawnBurstResource(point, spot, type, BlockFallSpeed, duration, arc, !chest, dropValues[i], grainSpread);
         }
     }
 
@@ -523,6 +543,8 @@ public class BlockSession : MonoBehaviour
         SpawnBalls();
         SpawnTurrets();
         SpawnRowBeam();
+        SpawnCollector();
+        SpawnPowerArea();
         GameEvent.InGame.PublishStarted();
     }
 
@@ -617,6 +639,8 @@ public class BlockSession : MonoBehaviour
         turretTimers = null;
         turretFollowUps.Clear();
         rowEmitter = null;
+        powerArea = null;
+        volleyBonus = LaunchBonus.None;
         rowBeamTimer = 0f;
         cursorInfo = null;
         cursorBase = null;
@@ -895,7 +919,7 @@ public class BlockSession : MonoBehaviour
 
     /// <summary>
     /// 壁の仕掛け。
-    /// 加速帯はスキル（WallBoostInterval）を取っていれば、スキルで決まる間隔ごとに出す。速さはスキル（WallBoostPower）で上がる。
+    /// 加速帯はスキル（WallBoostInterval）を取っていれば、スキルで決まる間隔ごとに出す。速さはスキル（WallBoostPower）で上がる。速くなっている間は、スキル（WallBoostDamage）で攻撃力も上がる。
     /// 減速帯は wallGimmickInterval 秒ごとに、ステージの開始秒数を過ぎていれば、ステージの確率で出す。
     /// </summary>
     void TickWallGimmicks()
@@ -1141,6 +1165,95 @@ public class BlockSession : MonoBehaviour
         var right = CreateTurret(new Vector2(fieldRight - 0.28f, y));
         turrets = new[] { left, right };
         turretTimers = new[] { interval, interval * 0.5f };
+    }
+
+    /// <summary>場が動いている（失敗の演出中や、画面切り替えの幕が覆っている間は false）。</summary>
+    public bool FieldMoving => running && !pendingFail && !CurtainHolds;
+    /// <summary>左右の壁、デッドライン、天井に囲まれた範囲。</summary>
+    public Rect PlayArea => Rect.MinMaxRect(fieldLeft, deadlineY, fieldRight, ceilingY);
+
+    /// <summary>自動回収機。スキルを取っていれば、フィールドの下の真ん中に 1 体出す。片づけは arena に任せる。</summary>
+    void SpawnCollector()
+    {
+        if (!SkillTreeBonus.OwnsCollector) return;
+        var prefab = SOLoader.BlockSession != null ? SOLoader.BlockSession.collector : null;
+        if (prefab == null)
+        {
+            Debug.LogWarning("自動回収機のプレハブがありません。 SO_BlockSession を確認してください。");
+            return;
+        }
+
+        var collector = Instantiate(prefab);
+        collector.transform.position = new Vector3((fieldLeft + fieldRight) * 0.5f, deadlineY + cell * 1.5f, 0f);
+        collector.Init(this);
+        arena.Add(collector.gameObject);
+    }
+
+    public bool IsAiming => aiming;
+    /// <summary>パワーアップエリアの中を基点に狙っている最中。</summary>
+    public bool AimingInPowerArea => aiming && powerArea != null && powerArea.Contains(launchAnchor);
+
+    /// <summary>パワーアップエリア。スキルを取っていれば 1 つ出す。片づけは arena に任せる。</summary>
+    void SpawnPowerArea()
+    {
+        powerArea = null;
+        if (!SkillTreeBonus.OwnsPowerArea) return;
+        var prefab = SOLoader.BlockSession != null ? SOLoader.BlockSession.powerArea : null;
+        if (prefab == null)
+        {
+            Debug.LogWarning("パワーアップエリアのプレハブがありません。 SO_BlockSession を確認してください。");
+            return;
+        }
+
+        powerArea = Instantiate(prefab);
+        arena.Add(powerArea.gameObject);
+        powerArea.Init(this);
+    }
+
+    /// <summary>
+    /// パワーアップエリアを置く場所。円がまるごと発射できる範囲に入り、とどまる間に下りてくる分まで見てブロックがかからない所から選ぶ。
+    /// from（前の場所）から minMove より離れた所を優先する。見つからなければ、条件をゆるめる。
+    /// どこにもブロックがかかるときは false を返し、point はいちばん下にする。
+    /// </summary>
+    public bool TryPickPowerAreaPoint(Vector2? from, float radius, float stay, float minMove, out Vector2 point)
+    {
+        float left = fieldLeft + radius;
+        float right = Mathf.Max(left, fieldRight - radius);
+        float bottom = deadlineY + radius;
+        float top = Mathf.Max(bottom, LaunchOriginMaxY() - radius);
+        float headroom = BlockFallSpeed * stay;
+
+        for (int step = 0; step < 3; step++)
+        {
+            // 1 回目は離れた所だけ。2 回目は近くでもよい。3 回目は、今かかっていなければよい。
+            for (int i = 0; i < 24; i++)
+            {
+                point = new Vector2(Random.Range(left, right), Random.Range(bottom, top));
+                if (step == 0 && from.HasValue && (point - from.Value).sqrMagnitude < minMove * minMove) continue;
+                if (PowerAreaBlocked(point, radius, step < 2 ? headroom : 0f)) continue;
+                return true;
+            }
+        }
+        // どこも埋まっていれば、いちばん下に置く。
+        point = new Vector2(Random.Range(left, right), bottom);
+        return false;
+    }
+
+    /// <summary>円に、ブロックがかかっている。headroom は、ブロックがこれから下りてくる分（ワールド単位）。</summary>
+    public bool PowerAreaBlocked(Vector2 point, float radius, float headroom)
+    {
+        for (int i = 0; i < pieces.Count; i++)
+        {
+            var piece = pieces[i];
+            if (piece == null || !piece.IsAlive) continue;
+            var half = piece.PlacedScale * 0.5f;
+            Vector2 center = piece.Center;
+            if (Mathf.Abs(center.x - point.x) >= Mathf.Abs(half.x) + radius) continue;
+            if (center.y - Mathf.Abs(half.y) - headroom >= point.y + radius) continue;
+            if (center.y + Mathf.Abs(half.y) <= point.y - radius) continue;
+            return true;
+        }
+        return false;
     }
 
     bool TurretsEnabled()
@@ -1681,7 +1794,7 @@ public class BlockSession : MonoBehaviour
             if (ready == null) return;
 
             launchAnchor = ClampLaunch((Vector2)PointerWorld.Position);
-            aimGuide?.PinLaunch(launchAnchor);
+            aimGuide?.PinLaunch(launchAnchor, powerArea != null && powerArea.Contains(launchAnchor));
             pinnedScreen = mouse.position.ReadValue();
             pinCursorUi = true;
             aimingBall = ready;
@@ -1804,8 +1917,8 @@ public class BlockSession : MonoBehaviour
             return;
         }
 
-        aimGuide?.FireLaunch();
         BeginVolley(ball, pull);
+        aimGuide?.FireLaunch(volleyBonus);
     }
 
     void BeginVolley(BlockBall first, Vector2 direction)
@@ -1823,9 +1936,15 @@ public class BlockSession : MonoBehaviour
             shotQueue.Add(first);
 
         volley = shotQueue.Count > 0;
-        volleyFullStack = volley && balls != null && balls.Length > 0 && CountLaunchable() == balls.Length;
+        volleyBonus = LaunchBonus.None;
+        if (volley && SkillTreeBonus.FullStackRate > 0f && balls != null && balls.Length > 0 && CountLaunchable() == balls.Length)
+            volleyBonus |= LaunchBonus.FullStack;
+        if (volley && powerArea != null && powerArea.Contains(launchAnchor))
+            volleyBonus |= LaunchBonus.PowerArea;
         if (!volley)
             pinCursorUi = false;
+        if (volleyBonus != LaunchBonus.None && CameraManager.Inst != null)
+            CameraManager.Inst.Shake(CameraShakeLevel.Small);
         FireQueued();
     }
 
@@ -1850,9 +1969,13 @@ public class BlockSession : MonoBehaviour
             if (ball == null || !ball.IsHeld) continue;
 
             ball.Hold(launchAnchor);
-            ball.SetFullStack(volleyFullStack);
+            ball.SetBonus(volleyBonus);
             ball.Fly(shotDirection);
             SoundManager.SE(SEType.BallLaunch);
+            if ((volleyBonus & LaunchBonus.FullStack) != 0 && EffectManager.Inst != null)
+                EffectManager.Inst.Rent(EffectType.FullStackLaunch, launchAnchor, Quaternion.FromToRotation(Vector3.up, shotDirection));
+            if ((volleyBonus & LaunchBonus.PowerArea) != 0 && powerArea != null)
+                powerArea.PlayLaunch(launchAnchor, shotDirection);
             MilestoneRuntime.NotifyLaunch();
             volley = shotQueue.Count > 0;
             if (!volley)
@@ -2194,7 +2317,7 @@ public class BlockSession : MonoBehaviour
         ShowBlast(props != null ? props.bloatBlast : null, burst.point, burst.radius, BurstColor, 0.34f);
     }
 
-    public void Explode(BlockPiece source, int damage, bool critical = false, bool fullStack = false)
+    public void Explode(BlockPiece source, int damage, bool critical = false, LaunchBonus bonus = LaunchBonus.None)
     {
         SoundManager.SE(SEType.Explosion);
         Vector2 point = SkillOrigin(source);
@@ -2204,7 +2327,7 @@ public class BlockSession : MonoBehaviour
             var piece = pieces[i];
             if (piece == null || !piece.IsAlive || !IsOnCamera(piece)) continue;
             if (!Within(piece, point, radius)) continue;
-            piece.Hit(Mathf.Max(1, damage), (int)BlockBallKind.Bomb, critical, fullStack);
+            piece.Hit(Mathf.Max(1, damage), (int)BlockBallKind.Bomb, critical, bonus);
         }
 
         var props = SOLoader.BlockSession;
@@ -2231,7 +2354,7 @@ public class BlockSession : MonoBehaviour
         arena.Add(instance);
     }
 
-    public void Beam(BlockPiece source, int damage, bool critical = false, bool fullStack = false)
+    public void Beam(BlockPiece source, int damage, bool critical = false, LaunchBonus bonus = LaunchBonus.None)
     {
         SoundManager.SE(SEType.Laser);
         float x = SkillOrigin(source).x;
@@ -2241,13 +2364,13 @@ public class BlockSession : MonoBehaviour
             var piece = pieces[i];
             if (piece == null || !piece.IsAlive || !IsOnCamera(piece)) continue;
             if (!InColumn(piece, x, pad)) continue;
-            piece.Hit(Mathf.Max(1, damage), (int)BlockBallKind.Laser, critical, fullStack);
+            piece.Hit(Mathf.Max(1, damage), (int)BlockBallKind.Laser, critical, bonus);
         }
 
         ShowBeam(new Vector2(x, (screenBottom + screenTop) * 0.5f), Mathf.Max(0.2f, screenTop - screenBottom), false);
     }
 
-    public void BeamRow(BlockPiece source, int damage, bool critical = false, bool fullStack = false)
+    public void BeamRow(BlockPiece source, int damage, bool critical = false, LaunchBonus bonus = LaunchBonus.None)
     {
         SoundManager.SE(SEType.Laser);
         float y = SkillOrigin(source).y;
@@ -2257,13 +2380,13 @@ public class BlockSession : MonoBehaviour
             var piece = pieces[i];
             if (piece == null || !piece.IsAlive || !IsOnCamera(piece)) continue;
             if (!InRow(piece, y, pad)) continue;
-            piece.Hit(Mathf.Max(1, damage), (int)BlockBallKind.LaserRow, critical, fullStack);
+            piece.Hit(Mathf.Max(1, damage), (int)BlockBallKind.LaserRow, critical, bonus);
         }
 
         ShowBeam(new Vector2((screenLeft + screenRight) * 0.5f, y), Mathf.Max(0.2f, screenRight - screenLeft), true);
     }
 
-    public void BeamCross(BlockPiece source, int damage, bool critical = false, bool fullStack = false)
+    public void BeamCross(BlockPiece source, int damage, bool critical = false, LaunchBonus bonus = LaunchBonus.None)
     {
         SoundManager.SE(SEType.Laser);
         Vector2 origin = SkillOrigin(source);
@@ -2275,7 +2398,7 @@ public class BlockSession : MonoBehaviour
             var piece = pieces[i];
             if (piece == null || !piece.IsAlive || !IsOnCamera(piece)) continue;
             if (!OnDiagonal(piece, origin, upRight, pad) && !OnDiagonal(piece, origin, downRight, pad)) continue;
-            piece.Hit(Mathf.Max(1, damage), (int)BlockBallKind.Cross, critical, fullStack);
+            piece.Hit(Mathf.Max(1, damage), (int)BlockBallKind.Cross, critical, bonus);
         }
 
         float spanX = screenRight - screenLeft;
@@ -2287,7 +2410,7 @@ public class BlockSession : MonoBehaviour
         ShowBeam(origin, length, -45f, prefab);
     }
 
-    public void Poison(BlockPiece source, int damage, bool fullStack = false)
+    public void Poison(BlockPiece source, int damage, LaunchBonus bonus = LaunchBonus.None)
     {
         if (poisons.Count >= PoisonCap) return;
         SoundManager.SE(SEType.Poison);
@@ -2295,7 +2418,7 @@ public class BlockSession : MonoBehaviour
         Vector2 point = SkillOrigin(source);
         float radius = cell * BallArea(BlockBallKind.Poison, 1.6f);
         int hit = Mathf.Max(1, damage);
-        DamagePoison(point, radius, hit, fullStack);
+        DamagePoison(point, radius, hit, bonus);
 
         var view = CreatePoisonView(point, radius);
         var renderer = view != null ? view.GetComponentInChildren<SpriteRenderer>(true) : null;
@@ -2304,7 +2427,7 @@ public class BlockSession : MonoBehaviour
             point = point,
             radius = radius,
             damage = hit,
-            fullStack = fullStack,
+            bonus = bonus,
             view = view,
             sprite = renderer,
             color = renderer != null ? renderer.color : Color.white,
@@ -2338,7 +2461,7 @@ public class BlockSession : MonoBehaviour
                 if (zone.tick >= Mathf.Max(0.05f, PoisonInterval()))
                 {
                     zone.tick = 0f;
-                    DamagePoison(zone.point, zone.radius, zone.damage, zone.fullStack);
+                    DamagePoison(zone.point, zone.radius, zone.damage, zone.bonus);
                 }
             }
             else if (zone.sprite != null)
@@ -2357,14 +2480,14 @@ public class BlockSession : MonoBehaviour
         }
     }
 
-    void DamagePoison(Vector2 point, float radius, int damage, bool fullStack)
+    void DamagePoison(Vector2 point, float radius, int damage, LaunchBonus bonus)
     {
         for (int i = pieces.Count - 1; i >= 0; i--)
         {
             var piece = pieces[i];
             if (piece == null || !piece.IsAlive || !IsOnCamera(piece)) continue;
             if (!Within(piece, point, radius)) continue;
-            piece.Hit(Mathf.Max(1, damage), (int)BlockBallKind.Poison, false, fullStack);
+            piece.Hit(Mathf.Max(1, damage), (int)BlockBallKind.Poison, false, bonus);
         }
     }
 
@@ -2594,7 +2717,7 @@ public class BlockSession : MonoBehaviour
         public Vector2 point;
         public float radius;
         public int damage = 1;
-        public bool fullStack;
+        public LaunchBonus bonus;
         public float age;
         public float tick;
         public Transform view;
@@ -2901,6 +3024,49 @@ public class BlockSession : MonoBehaviour
         }
     }
 
+    /// <summary>1 マスの大きさ。</summary>
+    public float CellSize => cell;
+
+    /// <summary>
+    /// せっかちが 1 マス下りられる。次のときは下りない。
+    /// 画面に入りきっていない、デッドラインに近い、いちばん上の列（次の列の位置が変わってしまう）、行き先にほかのブロックがいる。
+    /// </summary>
+    public bool CanStepDown(BlockPiece piece)
+    {
+        if (piece == null || formation == null || cell <= 0.001f) return false;
+
+        var slot = piece.SlotLocalPosition;
+        var scale = piece.PlacedScale;
+        float halfX = Mathf.Abs(scale.x) * 0.5f;
+        float halfY = Mathf.Abs(scale.y) * 0.5f;
+        if (piece.Center.y + halfY > screenTop) return false;
+        if (piece.Bottom - cell < deadlineY + piece.StepDeadlineCells * cell) return false;
+
+        const float slack = 0.02f;
+        float targetY = slot.y - cell;
+        bool hasAbove = false;
+        for (int i = 0; i < pieces.Count; i++)
+        {
+            var other = pieces[i];
+            if (other == null || other == piece || !other.IsAlive) continue;
+
+            var pos = other.SlotLocalPosition;
+            var size = other.PlacedScale;
+            float otherX = Mathf.Abs(size.x) * 0.5f;
+            float otherY = Mathf.Abs(size.y) * 0.5f;
+            if (pos.y - otherY >= slot.y - halfY - slack)
+                hasAbove = true;
+
+            if (Mathf.Abs(pos.x - slot.x) >= halfX + otherX - slack) continue;
+            // 下りている途中のブロックは、行き先から今いる所までをふさいでいるとみなす。
+            float low = pos.y - otherY;
+            float high = pos.y + otherY + other.StepOffset;
+            if (targetY + halfY > low + slack && targetY - halfY < high - slack)
+                return false;
+        }
+        return hasAbove;
+    }
+
     float HighestVisualBottom()
     {
         float bottom = float.NegativeInfinity;
@@ -2929,6 +3095,8 @@ public class BlockSession : MonoBehaviour
             Rule.bloat,
             Rule.split,
             Rule.ghost,
+            Rule.hasty,
+            Rule.spin,
             Rule.glass,
             Rule.chest
         };
@@ -2949,21 +3117,24 @@ public class BlockSession : MonoBehaviour
         return null;
     }
 
-    /// <summary>その段の出現重みでブロックを選ぶ。石なら、続けて形も選ぶ。allow を渡すと、それを満たすものだけから選ぶ（ないときは null）。</summary>
+    /// <summary>その段の出現重みでブロックを選ぶ。石・装甲・再生なら、続けて形も選ぶ。allow を渡すと、それを満たすものだけから選ぶ（ないときは null）。</summary>
     BlockPiece PickPrefab(System.Func<BlockPiece, bool> allow = null)
     {
         var prefab = PickKind(allow);
-        return prefab != null && prefab == Rule.solid ? PickSolidShape(allow) : prefab;
+        if (prefab == null) return null;
+        if (prefab == Rule.solid) return PickShape(prefab, Rule.solidShapes, allow);
+        if (prefab == Rule.armor) return PickShape(prefab, Rule.armorShapes, allow);
+        if (prefab == Rule.regen) return PickShape(prefab, Rule.regenShapes, allow);
+        return prefab;
     }
 
     /// <summary>
-    /// 石の形を、この段で出られるもの（fromStage 以降）から、プレハブの weight で選ぶ。なければ solid（四角）。
-    /// 形を増やしても、石そのものの出やすさ（weightSolid）は変わらない。
+    /// 形を、この段で出られるもの（fromStage 以降）から、プレハブの weight で選ぶ。なければ元のプレハブ（1×1）。
+    /// 形を増やしても、その種類の出やすさ（weightSolid・weightArmor・weightRegen）は変わらない。
     /// </summary>
-    BlockPiece PickSolidShape(System.Func<BlockPiece, bool> allow)
+    static BlockPiece PickShape(BlockPiece basePrefab, BlockShape[] shapes, System.Func<BlockPiece, bool> allow)
     {
-        var shapes = Rule.solidShapes;
-        if (shapes == null) return Rule.solid;
+        if (shapes == null) return basePrefab;
 
         int stage = StageTimeManager.Inst != null ? StageTimeManager.Inst.StageIndex : 0;
         float total = 0f;
@@ -2972,10 +3143,10 @@ public class BlockSession : MonoBehaviour
             if (CanUseShape(shapes[i], stage, allow))
                 total += shapes[i].prefab.Weight;
         }
-        if (total <= 0f) return Rule.solid;
+        if (total <= 0f) return basePrefab;
 
         float roll = Random.value * total;
-        BlockPiece last = Rule.solid;
+        BlockPiece last = basePrefab;
         for (int i = 0; i < shapes.Length; i++)
         {
             if (!CanUseShape(shapes[i], stage, allow)) continue;
@@ -2986,7 +3157,7 @@ public class BlockSession : MonoBehaviour
         return last;
     }
 
-    static bool CanUseShape(SolidShape shape, int stage, System.Func<BlockPiece, bool> allow)
+    static bool CanUseShape(BlockShape shape, int stage, System.Func<BlockPiece, bool> allow)
     {
         return shape != null && shape.prefab != null && shape.prefab.Weight > 0f
             && stage >= shape.fromStage && (allow == null || allow(shape.prefab));

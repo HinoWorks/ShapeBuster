@@ -31,6 +31,8 @@ public enum SkillParamStat
     BallFirstAttack = 61, // まだダメージを受けていないブロックへの攻撃力倍率。0.2 で +20%
     BallLastAttack = 62, // 残りHPが25%以下のブロックへの攻撃力倍率
     BallFullStack = 63, // ボールを全部回収してから撃ったときの攻撃力倍率
+    PowerAreaUnlock = 76, // 1Lv以上でパワーアップエリアが出る。値は、そこから撃ったボールの攻撃力への加算。0.3 で +30%
+    PowerAreaPower = 77, // パワーアップエリアの効果への加算。0.1 で +10%
     BallCatch = 65, // 1以上で、発射エリアへ戻るボールをカーソルで触れると回収する
 
     // == Ball : 特殊弾 ==
@@ -56,6 +58,8 @@ public enum SkillParamStat
     ChestReward = 70, // 宝箱が落とすAへの倍率。0.25 で +25%
     WallBoostInterval = 71, // 1Lv以上で壁の加速帯が出る。出る間隔（秒）＝ SO_BlockSession の wallBoostBaseInterval ＋ この値。短くするので負の値
     WallBoostPower = 72, // 加速帯で上がる速さへの加算。素の +60% に足す。0.1 で +10%
+    WallBoostDamage = 78, // 加速帯で速くなっている間の攻撃力への倍率。0.1 で +10%
+    EEDrop = 79, // 分裂・幽霊が落とすEEへの倍率。0.2 で +20%
 
     // == Convert ==
     ConvertUnlock = 51, // 1以上で Convert タブを出す
@@ -72,6 +76,8 @@ public enum SkillParamStat
     TurretFireRate = 56, // タレットの攻撃速度への倍率。間隔をこの割合だけ短くする
     TurretExtra = 57, // タレットが続けて撃つ追加弾
     RowBeamDamage = 58, // オートビーム攻撃力への倍率
+    CollectorUnlock = 74, // 1以上で、資源を拾って回る自動回収機が出る
+    CollectorSpeed = 75, // 自動回収機の速さへの倍率。0.2 で +20%
     RowBeamInterval = 59, // オートビームの攻撃間隔への倍率。この割合だけ間隔を短くする
 }
 

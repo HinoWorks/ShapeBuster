@@ -33,6 +33,10 @@ public enum BestiaryEffect
     ChestWeight = 8,
     /// <summary>全ボールの攻撃力（割合）。</summary>
     AllDamage = 9,
+    /// <summary>せっかちゾンビが下りるまでの時間（割合）。</summary>
+    StepDelay = 10,
+    /// <summary>くるりゾンビが向きを変えるまでの時間（割合）。</summary>
+    SpinDelay = 11,
 }
 
 /// <summary>
@@ -50,7 +54,8 @@ public class BestiaryData
     public int[] countRates; //Lv ごとの撃破数（当てた回数）の倍率。1|4|15|50|150
     public BestiaryEffect effect; //研究で伸びる効果
     public float perLevel; //1 Lv あたりの効果量。0.04 で +4%
-    public long[] costs; //Lv ごとの値段（DD）。1|4|15|50|150
+    public ResourceType costResource = ResourceType.DD; //研究で払う資源の種類。列が無いか空なら DD
+    public long[] costs; //Lv ごとの値段（costResource の数）。1|4|15|50|150
 
     /// <summary>研究できる最大の Lv。ボスは 0。</summary>
     public int MaxLevel
@@ -71,7 +76,7 @@ public class BestiaryData
         return (long)Mathf.Max(0, baseCount) * Mathf.Max(0, countRates[level - 1]);
     }
 
-    /// <summary>Lv level（1 始まり）を研究する値段（DD）。</summary>
+    /// <summary>Lv level（1 始まり）を研究する値段（costResource の数）。</summary>
     public long Cost(int level)
     {
         if (level < 1 || level > MaxLevel) return long.MaxValue;
@@ -126,13 +131,27 @@ public class SO_BestiaryData : ScriptableObject
     public void FillDefaults()
     {
         int[] rates = { 1, 4, 15, 50, 150 };
+        // 値段は「DD で払うときの値」に、資源ごとの倍率を掛ける。AA は変換のレート（1000 AA で 1 DD）と同じ。
         long[] prices = { 1, 4, 15, 50, 150 };
-        BestiaryData Mob(int id, string memo, int baseCount, BestiaryEffect effect, float perLevel, BestiaryCount count = BestiaryCount.Kill)
+        long Rate(ResourceType type)
+        {
+            switch (type)
+            {
+                case ResourceType.AA: return 1000;
+                case ResourceType.BB:
+                case ResourceType.CC: return 100;
+                case ResourceType.EE: return 10;
+                default: return 1;
+            }
+        }
+        // 払う資源は、その敵が落とすもの。何も落とさないガラスと石は DD。
+        BestiaryData Mob(int id, string memo, int baseCount, BestiaryEffect effect, float perLevel, ResourceType resource, BestiaryCount count = BestiaryCount.Kill)
         {
             return new BestiaryData
             {
                 id = id, memo = memo, count = count, baseCount = baseCount,
-                countRates = (int[])rates.Clone(), effect = effect, perLevel = perLevel, costs = (long[])prices.Clone(),
+                countRates = (int[])rates.Clone(), effect = effect, perLevel = perLevel,
+                costResource = resource, costs = Array.ConvertAll(prices, price => price * Rate(resource)),
             };
         }
         BestiaryData Boss(int id, string memo)
@@ -142,15 +161,17 @@ public class SO_BestiaryData : ScriptableObject
 
         entries = new[]
         {
-            Mob(1, "ゾンビ（正方形・縦長・横長）", 50, BestiaryEffect.NormalDamage, 0.04f),
-            Mob(2, "装甲ゾンビ", 20, BestiaryEffect.ArmorPierce, 0.05f),
-            Mob(3, "再生ゾンビ", 20, BestiaryEffect.RegenDelay, 0.10f),
-            Mob(4, "膨張ゾンビ", 20, BestiaryEffect.BloatRadius, 0.06f),
-            Mob(5, "分裂ゾンビ（分かれた子も）", 20, BestiaryEffect.SplitHp, 0.06f),
-            Mob(6, "幽霊ゾンビ", 5, BestiaryEffect.GhostSolid, 0.08f),
-            Mob(7, "ガラス", 5, BestiaryEffect.GlassDamage, 0.10f),
-            Mob(8, "宝箱", 5, BestiaryEffect.ChestWeight, 0.08f),
-            Mob(9, "石（当てた回数）", 100, BestiaryEffect.AllDamage, 0.01f, BestiaryCount.Hit),
+            Mob(1, "ゾンビ（正方形・縦長・横長）", 50, BestiaryEffect.NormalDamage, 0.04f, ResourceType.AA),
+            Mob(2, "装甲ゾンビ", 20, BestiaryEffect.ArmorPierce, 0.05f, ResourceType.CC),
+            Mob(3, "再生ゾンビ", 20, BestiaryEffect.RegenDelay, 0.10f, ResourceType.BB),
+            Mob(4, "膨張ゾンビ", 20, BestiaryEffect.BloatRadius, 0.06f, ResourceType.AA),
+            Mob(5, "分裂ゾンビ（分かれた子も）", 20, BestiaryEffect.SplitHp, 0.06f, ResourceType.EE),
+            Mob(6, "幽霊ゾンビ", 5, BestiaryEffect.GhostSolid, 0.08f, ResourceType.EE),
+            Mob(7, "ガラス", 5, BestiaryEffect.GlassDamage, 0.10f, ResourceType.DD),
+            Mob(8, "宝箱", 5, BestiaryEffect.ChestWeight, 0.08f, ResourceType.AA),
+            Mob(9, "石（当てた回数）", 100, BestiaryEffect.AllDamage, 0.01f, ResourceType.DD, BestiaryCount.Hit),
+            Mob(10, "せっかちゾンビ", 20, BestiaryEffect.StepDelay, 0.10f, ResourceType.AA),
+            Mob(11, "くるりゾンビ", 20, BestiaryEffect.SpinDelay, 0.10f, ResourceType.AA),
             Boss(101, "大ゾンビ・四角（段 0）"),
             Boss(108, "大ゾンビ・六角形（段 1）"),
             Boss(106, "大ゾンビ・十字（段 2）"),

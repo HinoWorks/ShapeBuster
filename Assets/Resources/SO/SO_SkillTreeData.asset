@@ -263,6 +263,26 @@ MonoBehaviour:
     targetIndex: 0
     paramStat: 65
     deltaValue: 1
+  - baseSkillIndex: 1090
+    skillName: "\u30D1\u30EF\u30FC\u30A2\u30C3\u30D7\u30A8\u30EA\u30A2"
+    jpSkillName: "\u30D1\u30EF\u30FC\u30A2\u30C3\u30D7\u30A8\u30EA\u30A2"
+    icon: {fileID: 21300000, guid: 0d0d5a0afb75e454dbdb10caec4c00fe, type: 3}
+    maxLevel: 1
+    unit: '%'
+    paramTarget: 4
+    targetIndex: 0
+    paramStat: 76
+    deltaValue: 0.3
+  - baseSkillIndex: 1091
+    skillName: "\u30A8\u30EA\u30A2\u306E\u5F37\u5316"
+    jpSkillName: "\u30A8\u30EA\u30A2\u306E\u5F37\u5316"
+    icon: {fileID: 21300000, guid: dcde71a2dd2e84ee59a35870f1e0ed32, type: 3}
+    maxLevel: 5
+    unit: '%'
+    paramTarget: 4
+    targetIndex: 0
+    paramStat: 77
+    deltaValue: 0.1
   - baseSkillIndex: 1100
     skillName: "\u5897\u5F3E"
     jpSkillName: "\u5897\u5F3E"
@@ -492,7 +512,7 @@ MonoBehaviour:
     paramTarget: 4
     targetIndex: 2
     paramStat: 41
-    deltaValue: 0.1
+    deltaValue: 0.06
   - baseSkillIndex: 2052
     skillName: "\u30D8\u30D3\u30FC\u306E\u5A01\u529B"
     jpSkillName: "\u30D8\u30D3\u30FC\u306E\u5A01\u529B"
@@ -753,6 +773,46 @@ MonoBehaviour:
     targetIndex: 0
     paramStat: 72
     deltaValue: 0.1
+  - baseSkillIndex: 3082
+    skillName: "\u52A0\u901F\u5E2F\u306E\u5A01\u529B"
+    jpSkillName: "\u52A0\u901F\u5E2F\u306E\u5A01\u529B"
+    icon: {fileID: 21300000, guid: 78f3a32db42b74f9a96d5583fa597296, type: 3}
+    maxLevel: 5
+    unit: '%'
+    paramTarget: 5
+    targetIndex: 0
+    paramStat: 78
+    deltaValue: 0.1
+  - baseSkillIndex: 3090
+    skillName: "\u81EA\u52D5\u56DE\u53CE\u6A5F"
+    jpSkillName: "\u81EA\u52D5\u56DE\u53CE\u6A5F"
+    icon: {fileID: 21300000, guid: 14edfbbc11250449c9a1bab9242b675f, type: 3}
+    maxLevel: 1
+    unit: NA
+    paramTarget: 2
+    targetIndex: 0
+    paramStat: 74
+    deltaValue: 1
+  - baseSkillIndex: 3091
+    skillName: "\u56DE\u53CE\u6A5F\u306E\u901F\u3055"
+    jpSkillName: "\u56DE\u53CE\u6A5F\u306E\u901F\u3055"
+    icon: {fileID: 21300000, guid: 17eb90622bd0c4280b5dea4a336fa885, type: 3}
+    maxLevel: 5
+    unit: '%'
+    paramTarget: 2
+    targetIndex: 0
+    paramStat: 75
+    deltaValue: 0.2
+  - baseSkillIndex: 3100
+    skillName: "\u3075\u308F\u3075\u308F\u306E\u53CE\u91CF"
+    jpSkillName: "\u3075\u308F\u3075\u308F\u306E\u53CE\u91CF"
+    icon: {fileID: 21300000, guid: 18ef4e798c376487fa84b0856533453c, type: 3}
+    maxLevel: 5
+    unit: '%'
+    paramTarget: 5
+    targetIndex: 0
+    paramStat: 79
+    deltaValue: 0.2
   - baseSkillIndex: 4000
     skillName: "\u7D30\u7247"
     jpSkillName: "\u7D30\u7247"
@@ -2503,6 +2563,60 @@ MonoBehaviour:
     cost_DD: 0
     cost_EE: 0
     cost_FF: 0
+  - skillTreeIndex: 1090
+    level: 1
+    maxLevel: 1
+    cost_AA: 0
+    cost_BB: 0
+    cost_CC: 1000
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 1091
+    level: 1
+    maxLevel: 5
+    cost_AA: 5000
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 1091
+    level: 2
+    maxLevel: 5
+    cost_AA: 10000
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 1091
+    level: 3
+    maxLevel: 5
+    cost_AA: 20000
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 1091
+    level: 4
+    maxLevel: 5
+    cost_AA: 30000
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 1091
+    level: 5
+    maxLevel: 5
+    cost_AA: 45000
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
   - skillTreeIndex: 1100
     level: 1
     maxLevel: 1
@@ -3634,7 +3748,7 @@ MonoBehaviour:
     cost_AA: 0
     cost_BB: 0
     cost_CC: 0
-    cost_DD: 300
+    cost_DD: 50
     cost_EE: 0
     cost_FF: 0
   - skillTreeIndex: 2040
@@ -4374,6 +4488,150 @@ MonoBehaviour:
     cost_CC: 0
     cost_DD: 0
     cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 3082
+    level: 1
+    maxLevel: 5
+    cost_AA: 2000
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 3082
+    level: 2
+    maxLevel: 5
+    cost_AA: 5000
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 3082
+    level: 3
+    maxLevel: 5
+    cost_AA: 10000
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 3082
+    level: 4
+    maxLevel: 5
+    cost_AA: 20000
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 3082
+    level: 5
+    maxLevel: 5
+    cost_AA: 30000
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 3090
+    level: 1
+    maxLevel: 1
+    cost_AA: 0
+    cost_BB: 500
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 3091
+    level: 1
+    maxLevel: 5
+    cost_AA: 3000
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 3091
+    level: 2
+    maxLevel: 5
+    cost_AA: 6000
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 3091
+    level: 3
+    maxLevel: 5
+    cost_AA: 12000
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 3091
+    level: 4
+    maxLevel: 5
+    cost_AA: 20000
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 3091
+    level: 5
+    maxLevel: 5
+    cost_AA: 30000
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 3100
+    level: 1
+    maxLevel: 5
+    cost_AA: 0
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 50
+    cost_FF: 0
+  - skillTreeIndex: 3100
+    level: 2
+    maxLevel: 5
+    cost_AA: 0
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 100
+    cost_FF: 0
+  - skillTreeIndex: 3100
+    level: 3
+    maxLevel: 5
+    cost_AA: 0
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 200
+    cost_FF: 0
+  - skillTreeIndex: 3100
+    level: 4
+    maxLevel: 5
+    cost_AA: 0
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 300
+    cost_FF: 0
+  - skillTreeIndex: 3100
+    level: 5
+    maxLevel: 5
+    cost_AA: 0
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 500
     cost_FF: 0
   - skillTreeIndex: 4000
     level: 1

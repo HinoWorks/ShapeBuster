@@ -11,6 +11,7 @@ public enum EffectType
     BallDeadline,
     BloodStain,
     ShellSpark,
+    FullStackLaunch, // 全弾のボーナスがついたボールを撃った。上（+Y）が撃った向き
 }
 
 /// <summary>

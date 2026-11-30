@@ -34,7 +34,7 @@ public enum BestiaryResearchBlock
     MaxLevel,
     /// <summary>撃破数（当てた回数）が条件に届いていない。</summary>
     CountShort,
-    /// <summary>DD が足りない。</summary>
+    /// <summary>払う資源が足りない。</summary>
     CostShort,
 }
 
@@ -197,11 +197,11 @@ public static class BestiaryRuntime
         if (state.level >= data.MaxLevel) return BestiaryResearchBlock.MaxLevel;
         int next = state.level + 1;
         if (state.count < data.Requirement(next)) return BestiaryResearchBlock.CountShort;
-        if (!HasDD(data.Cost(next))) return BestiaryResearchBlock.CostShort;
+        if (!CanPay(data.costResource, data.Cost(next))) return BestiaryResearchBlock.CostShort;
         return BestiaryResearchBlock.None;
     }
 
-    /// <summary>次の Lv を研究する。DD を払って Lv を 1 上げる。</summary>
+    /// <summary>次の Lv を研究する。項目ごとの資源（costResource）を払って Lv を 1 上げる。</summary>
     public static bool TryResearch(int id)
     {
         ConvertMine.Flush();
@@ -211,7 +211,7 @@ public static class BestiaryRuntime
         var state = Edit(id);
         long cost = data.Cost(state.level + 1);
         if (cost > 0 && SaveLoader.Inst != null)
-            SaveLoader.Inst.Request_SaveResource(ResourceType.DD, -cost);
+            SaveLoader.Inst.Request_SaveResource(data.costResource, -cost);
         state.level++;
         BestiaryBonus.Invalidate();
         Touch(id);
@@ -219,11 +219,11 @@ public static class BestiaryRuntime
         return true;
     }
 
-    static bool HasDD(long cost)
+    static bool CanPay(ResourceType resource, long cost)
     {
         if (cost <= 0) return true;
         if (cost > int.MaxValue) return false;
-        return StaticManager.IsResourceEnough(ResourceType.DD, (int)cost);
+        return StaticManager.IsResourceEnough(resource, (int)cost);
     }
     #endregion
 

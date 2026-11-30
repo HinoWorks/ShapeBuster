@@ -64,11 +64,12 @@ public class BlockBall : MonoBehaviour
     List<BlockPiece>[] orbitTouch;
     float orbitAngle;
     int hitsBefore;
-    bool fullStack;
+    LaunchBonus bonus;
     bool wentAboveLaunch;
 
     public BlockBallKind Kind { get; private set; }
-    public bool FullStack => fullStack;
+    /// <summary>今当たったときに付く攻撃力のボーナス。発射で決まる分に、加速中の分を足したもの。</summary>
+    public LaunchBonus Bonus => Boosted ? bonus | LaunchBonus.WallBoost : bonus;
     public bool WentAboveLaunch => wentAboveLaunch;
 
     public Vector2 Velocity => body != null ? body.linearVelocity : Vector2.zero;
@@ -88,6 +89,9 @@ public class BlockBall : MonoBehaviour
     }
 
     public bool SpeedChanged => boostLeft > 0f;
+
+    /// <summary>加速帯で速くなっている（後半で元の速さへ戻っている間も含む）。減速帯では false。</summary>
+    public bool Boosted => boostLeft > 0f && boostRate > 1f;
 
     /// <summary>
     /// 壁の帯に触れた。rate 倍の速さを time 秒（後半は戻りながら）続ける。
@@ -125,9 +129,10 @@ public class BlockBall : MonoBehaviour
         wentAboveLaunch = true;
     }
 
-    public void SetFullStack(bool value)
+    /// <summary>この発射に付いた攻撃力のボーナス。</summary>
+    public void SetBonus(LaunchBonus value)
     {
-        fullStack = value;
+        bonus = value;
     }
     public bool IsHeld { get; private set; }
 
@@ -305,7 +310,7 @@ public class BlockBall : MonoBehaviour
             bool boss = piece.BossIndex >= 0;
             var direct = SkillTreeBonus.RollHit(Kind, hitsBefore, boss);
             damage = direct.damage;
-            if (!piece.HitFrom(damage, hitPoint, (int)Kind, direct.critical, fullStack))
+            if (!piece.HitFrom(damage, hitPoint, (int)Kind, direct.critical, Bonus))
             {
                 // ヘビーは殻（装甲ゾンビ・甲羅ボス）も通り抜ける。
                 if (BlockPiece.PiercesShell((int)Kind))
@@ -320,15 +325,15 @@ public class BlockBall : MonoBehaviour
             int area = splash.damage;
             float proc = SkillTreeBonus.ProcChance(Kind);
             if (Kind == BlockBallKind.Bomb && Random.value < proc)
-                BlockSession.Inst?.Explode(piece, area, splash.critical, fullStack);
+                BlockSession.Inst?.Explode(piece, area, splash.critical, Bonus);
             else if (Kind == BlockBallKind.Laser && Random.value < proc)
-                BlockSession.Inst?.Beam(piece, area, splash.critical, fullStack);
+                BlockSession.Inst?.Beam(piece, area, splash.critical, Bonus);
             else if (Kind == BlockBallKind.LaserRow && Random.value < proc)
-                BlockSession.Inst?.BeamRow(piece, area, splash.critical, fullStack);
+                BlockSession.Inst?.BeamRow(piece, area, splash.critical, Bonus);
             else if (Kind == BlockBallKind.Cross && Random.value < proc)
-                BlockSession.Inst?.BeamCross(piece, area, splash.critical, fullStack);
+                BlockSession.Inst?.BeamCross(piece, area, splash.critical, Bonus);
             else if (Kind == BlockBallKind.Poison && Random.value < proc)
-                BlockSession.Inst?.Poison(piece, damage, fullStack);
+                BlockSession.Inst?.Poison(piece, damage, Bonus);
 
             if (Kind == BlockBallKind.Heavy)
             {
@@ -547,7 +552,7 @@ public class BlockBall : MonoBehaviour
             if (piece == null || !piece.IsAlive || touching.Contains(piece)) continue;
             touching.Add(piece);
             var roll = SkillTreeBonus.RollHit(Kind, 0, piece.BossIndex >= 0);
-            piece.HitFrom(roll.damage, pos, (int)Kind, roll.critical, fullStack);
+            piece.HitFrom(roll.damage, pos, (int)Kind, roll.critical, Bonus);
         }
     }
 

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using DG.Tweening;
 using UnityEngine;
 using UniRx;
 
@@ -13,6 +12,22 @@ public class EnemyGenerateManager : MonoBehaviour
     readonly Dictionary<ResourceCont, Stack<ResourceCont>> resourcePools = new();
     readonly HashSet<ResourceCont> resourceParked = new();
     readonly List<ResourceCont> resourceActive = new();
+    /// <summary>場に出ている資源（吸い込まれている途中のものも含む）。自動回収機が読む。</summary>
+    public IReadOnlyList<ResourceCont> ActiveResources => resourceActive;
+
+    ResourceEffects effects;
+    /// <summary>粒と、拾った量の表示。プレハブがなければ null（演出なしで動く）。</summary>
+    public ResourceEffects Effects
+    {
+        get
+        {
+            if (effects != null) return effects;
+            var prefab = SOLoader.ResourceData != null ? SOLoader.ResourceData.effects : null;
+            if (prefab != null)
+                effects = Instantiate(prefab);
+            return effects;
+        }
+    }
 
     void Awake()
     {
@@ -41,15 +56,18 @@ public class EnemyGenerateManager : MonoBehaviour
 
     /// <summary>
     /// origin に出して、target へ弧を描いて弾け飛ばす。collectable が false なら、飛び終わるまで拾えない。
+    /// value は何個分か。塊なら、粒が半径 grainSpread に弾けてから塊に集まる。
     /// </summary>
-    public void SpawnBurstResource(Vector3 origin, Vector3 target, ResourceType resourceType, float fallSpeed, float duration, float arc, bool collectable)
+    public void SpawnBurstResource(Vector3 origin, Vector3 target, ResourceType resourceType, float fallSpeed, float duration, float arc, bool collectable, int value = 1, float grainSpread = 0f)
     {
-        var resource = SpawnLooseResource(origin, resourceType, fallSpeed);
+        var resource = SpawnLooseResource(origin, resourceType, fallSpeed, value);
         if (resource == null) return;
         resource.Burst(target, duration, arc, collectable);
+        if (grainSpread > 0f)
+            resource.GatherFromGrains(origin, grainSpread);
     }
 
-    public ResourceCont SpawnLooseResource(Vector3 origin, ResourceType resourceType, float fallSpeed = 1f)
+    public ResourceCont SpawnLooseResource(Vector3 origin, ResourceType resourceType, float fallSpeed = 1f, int value = 1)
     {
         var resourceData = SOLoader.ResourceData != null
             ? SOLoader.ResourceData.GetResourceData(resourceType)
@@ -58,15 +76,16 @@ public class EnemyGenerateManager : MonoBehaviour
         if (prefab == null) return null;
 
         var resource = RentResource(prefab);
-        resource.Activate(origin, resourceType, fallSpeed);
-        resource.transform.localScale = Vector3.one * 0.35f;
-        resource.transform.DOScale(Vector3.one, 0.16f).SetEase(Ease.OutBack).SetTarget(resource.transform);
+        resource.Activate(origin, resourceType, fallSpeed, value);
+        resource.PlayAppear();
         resourceActive.Add(resource);
         return resource;
     }
 
     public void Clear()
     {
+        if (effects != null)
+            effects.Clear();
         if (resourceActive.Count == 0) return;
 
         var snapshot = resourceActive.ToArray();

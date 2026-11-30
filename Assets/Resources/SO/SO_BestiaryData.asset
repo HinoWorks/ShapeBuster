@@ -20,8 +20,9 @@ MonoBehaviour:
     baseCount: 50
     countRates: 01000000040000000f0000003200000096000000
     effect: 1
-    perLevel: 0.04
-    costs: 010000000000000004000000000000000f0000000000000032000000000000009600000000000000
+    perLevel: 0.03
+    costResource: 0
+    costs: 6400000000000000d00700000000000070170000000000001027000000000000f049020000000000
   - id: 2
     memo: "\u88C5\u7532\u30BE\u30F3\u30D3"
     boss: 0
@@ -29,8 +30,9 @@ MonoBehaviour:
     baseCount: 20
     countRates: 01000000040000000f0000003200000096000000
     effect: 2
-    perLevel: 0.05
-    costs: 010000000000000004000000000000000f0000000000000032000000000000009600000000000000
+    perLevel: 0.04
+    costResource: 2
+    costs: 0a000000000000006400000000000000f401000000000000e803000000000000c409000000000000
   - id: 3
     memo: "\u518D\u751F\u30BE\u30F3\u30D3"
     boss: 0
@@ -39,7 +41,8 @@ MonoBehaviour:
     countRates: 01000000040000000f0000003200000096000000
     effect: 3
     perLevel: 0.1
-    costs: 010000000000000004000000000000000f0000000000000032000000000000009600000000000000
+    costResource: 1
+    costs: 0a000000000000006400000000000000f401000000000000e803000000000000c409000000000000
   - id: 4
     memo: "\u81A8\u5F35\u30BE\u30F3\u30D3"
     boss: 0
@@ -48,7 +51,18 @@ MonoBehaviour:
     countRates: 01000000040000000f0000003200000096000000
     effect: 4
     perLevel: 0.06
-    costs: 010000000000000004000000000000000f0000000000000032000000000000009600000000000000
+    costResource: 0
+    costs: f401000000000000d0070000000000008813000000000000401f000000000000a086010000000000
+  - id: 11
+    memo: "\u304F\u308B\u308A\u30BE\u30F3\u30D3"
+    boss: 0
+    count: 0
+    baseCount: 20
+    countRates: 01000000040000000f0000003200000096000000
+    effect: 11
+    perLevel: 0.1
+    costResource: 0
+    costs: f401000000000000d0070000000000008813000000000000401f000000000000a086010000000000
   - id: 5
     memo: "\u5206\u88C2\u30BE\u30F3\u30D3\uFF08\u5206\u304B\u308C\u305F\u5B50\u3082\uFF09"
     boss: 0
@@ -56,8 +70,19 @@ MonoBehaviour:
     baseCount: 20
     countRates: 01000000040000000f0000003200000096000000
     effect: 5
-    perLevel: 0.06
-    costs: 010000000000000004000000000000000f0000000000000032000000000000009600000000000000
+    perLevel: 0.05
+    costResource: 4
+    costs: 6400000000000000f401000000000000dc05000000000000b80b0000000000008813000000000000
+  - id: 10
+    memo: "\u305B\u3063\u304B\u3061\u30BE\u30F3\u30D3"
+    boss: 0
+    count: 0
+    baseCount: 20
+    countRates: 01000000040000000f0000003200000096000000
+    effect: 10
+    perLevel: 0.1
+    costResource: 0
+    costs: f401000000000000d0070000000000008813000000000000401f000000000000a086010000000000
   - id: 6
     memo: "\u5E7D\u970A\u30BE\u30F3\u30D3"
     boss: 0
@@ -65,8 +90,9 @@ MonoBehaviour:
     baseCount: 5
     countRates: 01000000040000000f0000003200000096000000
     effect: 6
-    perLevel: 0.08
-    costs: 010000000000000004000000000000000f0000000000000032000000000000009600000000000000
+    perLevel: 0.05
+    costResource: 4
+    costs: 6400000000000000f401000000000000dc05000000000000b80b0000000000008813000000000000
   - id: 7
     memo: "\u30AC\u30E9\u30B9"
     boss: 0
@@ -75,7 +101,8 @@ MonoBehaviour:
     countRates: 01000000040000000f0000003200000096000000
     effect: 7
     perLevel: 0.1
-    costs: 010000000000000004000000000000000f0000000000000032000000000000009600000000000000
+    costResource: 3
+    costs: 010000000000000003000000000000000a0000000000000032000000000000009600000000000000
   - id: 8
     memo: "\u5B9D\u7BB1"
     boss: 0
@@ -83,8 +110,9 @@ MonoBehaviour:
     baseCount: 5
     countRates: 01000000040000000f0000003200000096000000
     effect: 8
-    perLevel: 0.08
-    costs: 010000000000000004000000000000000f0000000000000032000000000000009600000000000000
+    perLevel: 0.05
+    costResource: 0
+    costs: e803000000000000a00f000000000000983a00000000000050c3000000000000f049020000000000
   - id: 9
     memo: "\u77F3\uFF08\u5F53\u3066\u305F\u56DE\u6570\uFF09"
     boss: 0
@@ -93,7 +121,8 @@ MonoBehaviour:
     countRates: 01000000040000000f0000003200000096000000
     effect: 9
     perLevel: 0.01
-    costs: 010000000000000004000000000000000f0000000000000032000000000000009600000000000000
+    costResource: 0
+    costs: 0a000000000000006400000000000000e803000000000000a00f0000000000001027000000000000
   - id: 101
     memo: "\u5927\u30BE\u30F3\u30D3\u30FB\u56DB\u89D2\uFF08\u6BB5 0\uFF09"
     boss: 1
@@ -102,6 +131,7 @@ MonoBehaviour:
     countRates: 
     effect: 0
     perLevel: 0
+    costResource: 3
     costs: 
   - id: 108
     memo: "\u5927\u30BE\u30F3\u30D3\u30FB\u516D\u89D2\u5F62\uFF08\u6BB5 1\uFF09"
@@ -111,6 +141,7 @@ MonoBehaviour:
     countRates: 
     effect: 0
     perLevel: 0
+    costResource: 3
     costs: 
   - id: 106
     memo: "\u5927\u30BE\u30F3\u30D3\u30FB\u5341\u5B57\uFF08\u6BB5 2\uFF09"
@@ -120,6 +151,7 @@ MonoBehaviour:
     countRates: 
     effect: 0
     perLevel: 0
+    costResource: 3
     costs: 
   - id: 102
     memo: "\u7532\u7F85\u30FB\u53F0\u5F62\uFF08\u6BB5 3\uFF09"
@@ -129,6 +161,7 @@ MonoBehaviour:
     countRates: 
     effect: 0
     perLevel: 0
+    costResource: 3
     costs: 
   - id: 109
     memo: "\u7532\u7F85\u30FB\u516D\u89D2\u5F62\uFF08\u6BB5 4\uFF09"
@@ -138,6 +171,7 @@ MonoBehaviour:
     countRates: 
     effect: 0
     perLevel: 0
+    costResource: 3
     costs: 
   - id: 110
     memo: "\u7532\u7F85\u30FB\u5341\u5B57\uFF08\u6BB5 5\uFF09"
@@ -147,6 +181,7 @@ MonoBehaviour:
     countRates: 
     effect: 0
     perLevel: 0
+    costResource: 3
     costs: 
   - id: 103
     memo: "\u518D\u751F\u30FB\u83F1\u5F62\uFF08\u6BB5 6\uFF09"
@@ -156,6 +191,7 @@ MonoBehaviour:
     countRates: 
     effect: 0
     perLevel: 0
+    costResource: 3
     costs: 
   - id: 113
     memo: "\u518D\u751F\u30FB\u5341\u5B57\uFF08\u6BB5 7\uFF09"
@@ -165,6 +201,7 @@ MonoBehaviour:
     countRates: 
     effect: 0
     perLevel: 0
+    costResource: 3
     costs: 
   - id: 114
     memo: "\u518D\u751F\u30FB\u7802\u6642\u8A08\uFF08\u6BB5 8\uFF09"
@@ -174,6 +211,7 @@ MonoBehaviour:
     countRates: 
     effect: 0
     perLevel: 0
+    costResource: 3
     costs: 
   - id: 111
     memo: "\u7532\u7F85\u30FB\u7802\u6642\u8A08\uFF08\u6BB5 9\uFF09"
@@ -183,6 +221,7 @@ MonoBehaviour:
     countRates: 
     effect: 0
     perLevel: 0
+    costResource: 3
     costs: 
   - id: 107
     memo: "\u5927\u30BE\u30F3\u30D3\u30FB\u9006\u53F0\u5F62\uFF08\u6BB5 10\uFF09"
@@ -192,6 +231,7 @@ MonoBehaviour:
     countRates: 
     effect: 0
     perLevel: 0
+    costResource: 3
     costs: 
   - id: 112
     memo: "\u7532\u7F85\u30FB\u9006\u53F0\u5F62\uFF08\u6BB5 11\uFF09"
@@ -201,6 +241,7 @@ MonoBehaviour:
     countRates: 
     effect: 0
     perLevel: 0
+    costResource: 3
     costs: 
   - id: 115
     memo: "\u518D\u751F\u30FB\u738B\u51A0\uFF08\u6BB5 12\uFF09"
@@ -210,4 +251,5 @@ MonoBehaviour:
     countRates: 
     effect: 0
     perLevel: 0
+    costResource: 3
     costs: 

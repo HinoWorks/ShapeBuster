@@ -16,24 +16,41 @@ MonoBehaviour:
   - resourceType: 0
     icon: {fileID: 21300000, guid: 87110829841e54996bb6e2377b086b74, type: 3}
     resourceCont: {fileID: 3260955959217819440, guid: 6805b88fd5df34447bf63cb511cc943c, type: 3}
+    clumpSmall: {fileID: 21300000, guid: 45b3ac42205574608ac6f65c0d53fb1a, type: 3}
+    clumpBig: {fileID: 21300000, guid: d7a996eab857442f68e568e4f3fdb03f, type: 3}
     memo: "\u30CE\u30FC\u30DE\u30EB\u30D6\u30ED\u30C3\u30AF\u304C\u843D\u3068\u3059"
   - resourceType: 1
     icon: {fileID: 21300000, guid: 60aa71d0fd22348f0b8593ebf6189c40, type: 3}
     resourceCont: {fileID: 3260955959217819440, guid: 711b3022ee53747d28b1f5c0224bae16, type: 3}
+    clumpSmall: {fileID: 21300000, guid: 1ccb39de44c3b4864b207c8a356a075a, type: 3}
+    clumpBig: {fileID: 21300000, guid: a8c3bb9eda9c6426db159448902420c3, type: 3}
     memo: "\u30EA\u30B2\u30A4\u30F3\u30D6\u30ED\u30C3\u30AF\u304C\u843D\u3068\u3059"
   - resourceType: 2
     icon: {fileID: 21300000, guid: 4a12c0367795c491689281c27a58f9dd, type: 3}
     resourceCont: {fileID: 3260955959217819440, guid: 8297450c5c90b43718b16389302dd4d6, type: 3}
+    clumpSmall: {fileID: 21300000, guid: 952ec932e66c1468ea27597bc6037d55, type: 3}
+    clumpBig: {fileID: 21300000, guid: 321f6ae4443034d2380993d5e068b565, type: 3}
     memo: "\u30B7\u30FC\u30EB\u30C9\u30D6\u30ED\u30C3\u30AF\u304C\u843D\u3068\u3059"
   - resourceType: 3
     icon: {fileID: 21300000, guid: a4e09606a7a7b4510948ef49ea2cd5ae, type: 3}
     resourceCont: {fileID: 3260955959217819440, guid: 6cfd0edfc5eb5401ab8aee47caa7d060, type: 3}
+    clumpSmall: {fileID: 0}
+    clumpBig: {fileID: 0}
     memo: "AA\u306E\u30B3\u30F3\u30D0\u30FC\u30C8\u5148"
   - resourceType: 4
     icon: {fileID: 21300000, guid: 6c35c6465588a4bedaa88a6cd964fb29, type: 3}
     resourceCont: {fileID: 3260955959217819440, guid: d6844a53a4e334f659ba3686add59144, type: 3}
+    clumpSmall: {fileID: 21300000, guid: 0a75ce8028aea484c8ec1eed750f26d6, type: 3}
+    clumpBig: {fileID: 21300000, guid: 310031f57bdb4473aa050ac681c2dea8, type: 3}
     memo: 
   - resourceType: 5
     icon: {fileID: 21300000, guid: 74df9b4b832e6460ca3706acf22a075c, type: 3}
     resourceCont: {fileID: 3260955959217819440, guid: 96b92a5495a54481da3208569c63e454, type: 3}
+    clumpSmall: {fileID: 0}
+    clumpBig: {fileID: 0}
     memo: "\u30DC\u30B9\u304C\u843D\u3068\u3059"
+  keepSingles: 12
+  dropMax: 24
+  fieldSoft: 200
+  fieldMax: 400
+  effects: {fileID: 3733834407249084128, guid: 00204e3417031453e92598d7e5e668ec, type: 3}

@@ -21,6 +21,8 @@ MonoBehaviour:
   poisonPool: {fileID: 750001, guid: c4e6a8b03d5f4c7e1a2b3c4d5e6f7081, type: 3}
   bombBlast: {fileID: 3617064652758886033, guid: 99c996b52c7d04574b9e3ead7d39ddab, type: 3}
   bloatBlast: {fileID: 7035453914000725097, guid: 5e71a1f6da8874d67a2fad167f4705a0, type: 3}
+  collector: {fileID: 3238952103611326073, guid: 51c7e2cadc6d445c8867d355f139b826, type: 3}
+  powerArea: {fileID: 8429693175522765921, guid: 5f221f73fa12f43949b284e47a556bbd, type: 3}
   square: {fileID: 100003, guid: a11b0c01e5f24a0a9c3d7e6f1a2b3c01, type: 3}
   wide: {fileID: 100003, guid: a11b0c01e5f24a0a9c3d7e6f1a2b3c02, type: 3}
   tall: {fileID: 100003, guid: a11b0c01e5f24a0a9c3d7e6f1a2b3c03, type: 3}
@@ -39,10 +41,22 @@ MonoBehaviour:
   - prefab: {fileID: 100003, guid: dbad9d1a391194700a8d016fb4e206c1, type: 3}
     fromStage: 7
   armor: {fileID: 200003, guid: e4a17c2b8f6d4c51a9e3b7d05c182f46, type: 3}
+  armorShapes:
+  - prefab: {fileID: 200003, guid: e4a17c2b8f6d4c51a9e3b7d05c182f46, type: 3}
+    fromStage: 0
+  - prefab: {fileID: 5538002755890596693, guid: f8f6e3b49ad484f6b9caa73c2940b31e, type: 3}
+    fromStage: 6
   regen: {fileID: 210003, guid: 5b9d3e7a1c4f4a86b2d8e6f04a7c1935, type: 3}
+  regenShapes:
+  - prefab: {fileID: 210003, guid: 5b9d3e7a1c4f4a86b2d8e6f04a7c1935, type: 3}
+    fromStage: 0
+  - prefab: {fileID: 2858965106081184459, guid: 87b89fee49549484d9d870012997da28, type: 3}
+    fromStage: 6
   bloat: {fileID: 100003, guid: 818d540efa36443babeea689813a0f09, type: 3}
   split: {fileID: 100003, guid: 53590d1b49b2b4b2bb18f99a87e0f59e, type: 3}
   ghost: {fileID: 100003, guid: d4ead4794cf03473f8efcb946af92b1a, type: 3}
+  hasty: {fileID: 100003, guid: 65fa14a5b849e420dbd283eea03491e1, type: 3}
+  spin: {fileID: 100003, guid: 683143624396d4658a08be2212e8629f, type: 3}
   glass: {fileID: 100003, guid: 513a8900e92ee476b966f2db861d139b, type: 3}
   chest: {fileID: 100003, guid: 8935231a470b94fc1a75c60b450e0b0f, type: 3}
   boss: {fileID: 100003, guid: d44e3f3408257d3d2f6a1924d5e6f037, type: 3}

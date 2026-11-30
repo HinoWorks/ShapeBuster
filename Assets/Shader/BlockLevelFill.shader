@@ -38,6 +38,10 @@ Shader "ShapeBuster/BlockLevelFill"
         [Header(Ghost)] [ToggleUI] _Ghost ("幽霊の模様を描く", Float) = 0
         [HideInInspector] _GhostFade ("すり抜けの透け", Range(0, 1)) = 0
         [HideInInspector] _PodCrack ("種のひび", Range(0, 1)) = 0
+        [Header(Shape)] _FaceRect ("顔の大きさ（割合、0 で通常）と、ずらす量 xy", Vector) = (0,0,0,0)
+        [ToggleUI] _Sweat ("汗を描く（せっかち）", Float) = 0
+        _SweatColor ("汗の色", Color) = (0.7, 0.92, 1, 1)
+        [HideInInspector] _TurnAngle ("絵を回す角度（ラジアン）", Float) = 0
         [Header(Glass)] [ToggleUI] _Glass ("ガラスとして描く", Float) = 0
         _GlassTint ("ガラスの色（a は濃さ）", Color) = (0.62, 0.86, 1, 0.45)
         _GlassInner ("中のゾンビの肌の色", Color) = (0.45, 0.62, 0.38, 1)

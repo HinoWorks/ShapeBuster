@@ -30,12 +30,15 @@ public static class PacingDataExport
         sb.AppendLine("Player: " + JsonUtility.ToJson(SO_Player.Current));
         sb.AppendLine("Ball: " + JsonUtility.ToJson(SOLoader.BallData));
         sb.AppendLine("Stage: " + JsonUtility.ToJson(stage));
-        foreach (var name in new[] { "square", "wide", "tall", "solid", "armor", "regen", "bloat", "split", "ghost", "glass", "chest", "boss" })
+        foreach (var name in new[] { "square", "wide", "tall", "solid", "armor", "regen", "bloat", "split", "ghost", "hasty", "spin", "glass", "chest", "boss" })
         {
             var piece = typeof(SO_BlockSession).GetField(name)?.GetValue(rule) as BlockPiece;
             if (piece != null)
                 sb.AppendLine(name + ": " + JsonUtility.ToJson(piece));
         }
+        // 装甲と再生の形。プレハブの参照は JSON に残らないので、大きさ・weight・出始める段に直して書き出す。
+        sb.AppendLine("armorShapes: " + ShapesJson(rule.armorShapes));
+        sb.AppendLine("regenShapes: " + ShapesJson(rule.regenShapes));
         // 2 体目以降のボスは「boss + bossIndex」の名前で書き出す。
         if (rule.bosses != null)
         {
@@ -66,5 +69,21 @@ public static class PacingDataExport
     {
         public float orthoSize;
         public float aspect;
+    }
+
+    static string ShapesJson(BlockShape[] shapes)
+    {
+        var list = new System.Collections.Generic.List<string>();
+        if (shapes != null)
+        {
+            foreach (var shape in shapes)
+            {
+                if (shape == null || shape.prefab == null) continue;
+                string weight = shape.prefab.Weight.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                list.Add("{\"cellsX\":" + shape.prefab.CellsX + ",\"cellsY\":" + shape.prefab.CellsY
+                    + ",\"weight\":" + weight + ",\"fromStage\":" + shape.fromStage + "}");
+            }
+        }
+        return "[" + string.Join(",", list) + "]";
     }
 }

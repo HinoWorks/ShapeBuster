@@ -34,16 +34,22 @@ public class UI_BestiaryManager : MonoBehaviour
     [SerializeField] TextMeshProUGUI tmp_diary;
     [Tooltip("観察日記のスクロール。項目を選び直したら一番上に戻す")]
     [SerializeField] ScrollRect diaryScroll;
+    [Tooltip("研究のまとまり（「研究」の文字とボタン）。研究できない項目（ボス・未発見・にっき）ではまとめて隠す")]
+    [SerializeField] GameObject obj_research;
     [SerializeField] HButton button_research;
+    [Tooltip("「研究」という名前だけを出す。研究しきったら「研究完了」")]
     [SerializeField] TextMeshProUGUI tmp_research;
+    [Tooltip("必要な資源の数だけを出す")]
+    [SerializeField] TextMeshProUGUI tmp_cost;
+    [Tooltip("払う資源のアイコン")]
+    [SerializeField] Image image_researchCost;
 
     const string PortraitPath = "Bestiary/bestiary_";
-    // DD が変換で増えるので、研究ボタンの状態をこの間隔で見直す。
+    // 資源は変換などで増えるので、研究ボタンの状態をこの間隔で見直す。
     const float RefreshInterval = 0.5f;
-    // 研究ボタンの文字の色。研究できる／条件か DD が足りない／研究しきった。
+    // 値段の文字の色。研究できる／条件か資源が足りない。
     static readonly Color ResearchReady = Color.black;
     static readonly Color ResearchShort = new Color(0.75f, 0.1f, 0.1f, 1f);
-    static readonly Color ResearchDone = new Color(0.35f, 0.35f, 0.35f, 1f);
 
     readonly List<UI_BestiaryCard> cards = new();
     static readonly Dictionary<int, Sprite> portraits = new();
@@ -302,24 +308,41 @@ public class UI_BestiaryManager : MonoBehaviour
         var data = BestiaryRuntime.Data(selectedId);
         var state = BestiaryRuntime.Get(selectedId);
         bool show = data != null && !data.boss && state.found;
-        button_research.gameObject.SetActive(show);
+        var target = obj_research != null ? obj_research : button_research.gameObject;
+        if (target.activeSelf != show)
+            target.SetActive(show);
         if (!show) return;
+
+        // 研究しきったら、ボタンを隠して「研究完了」とだけ出す。
+        var block = BestiaryRuntime.CheckResearch(selectedId);
+        bool max = block == BestiaryResearchBlock.MaxLevel;
+        SetText(tmp_research, Loc.Text(max ? "bestiary.research.max" : "bestiary.research"));
+        if (button_research.gameObject.activeSelf == max)
+        {
+            // 押した直後に隠れると、カーソルが離れた通知が来ない。次に出したときに枠が残らないよう、先に消す。
+            if (max)
+                button_research.Set_StateInit();
+            button_research.gameObject.SetActive(!max);
+        }
+        if (max) return;
 
         // 押せない状態にすると鍵の絵で値段が隠れるので、ボタンはいつも押せるままにする。
         // 研究できないときは文字の色で知らせ、押したらエラー音を鳴らす（OnClickResearch）。
-        var block = BestiaryRuntime.CheckResearch(selectedId);
-        if (tmp_research == null) return;
-        Loc.UseFont(tmp_research);
-        if (block == BestiaryResearchBlock.MaxLevel)
-        {
-            tmp_research.SetText(Loc.Text("bestiary.research.max"));
-            tmp_research.color = ResearchDone;
-        }
-        else
-        {
-            tmp_research.SetText(Loc.Format("bestiary.research", data.Cost(state.level + 1)));
-            tmp_research.color = block == BestiaryResearchBlock.None ? ResearchReady : ResearchShort;
-        }
+        ShowCost(data, state.level + 1);
+        if (tmp_cost != null)
+            tmp_cost.color = block == BestiaryResearchBlock.None ? ResearchReady : ResearchShort;
+    }
+
+    /// <summary>必要な資源の数と、その資源のアイコンを出す。位置はプレハブの配置のまま使う。</summary>
+    void ShowCost(BestiaryData data, int level)
+    {
+        SetText(tmp_cost, StaticManager.Get_BigintegerToString(data.Cost(level)));
+        var resources = SOLoader.ResourceData;
+        var resource = resources != null ? resources.GetResourceData(data.costResource) : null;
+        var icon = resource != null ? resource.icon : null;
+        if (image_researchCost == null) return;
+        image_researchCost.sprite = icon;
+        image_researchCost.enabled = icon != null;
     }
 
     void OnClickResearch()
@@ -446,7 +469,7 @@ public class UI_BestiaryManager : MonoBehaviour
         long next = mob.Requirement(level + 1);
         var state = new BestiaryEntryState { id = mob.id, found = true, seen = true, level = level, count = now + (next - now) / 2 };
 
-        var labels = new Object[] { tmp_mobTitle, tmp_bossTitle, tmp_name, tmp_level, tmp_count, tmp_effect, tmp_diary, tmp_research, image_portrait };
+        var labels = new Object[] { tmp_mobTitle, tmp_bossTitle, tmp_name, tmp_level, tmp_count, tmp_effect, tmp_diary, tmp_research, tmp_cost, image_portrait, image_researchCost };
         foreach (var label in labels)
             if (label != null) UnityEditor.Undo.RecordObject(label, "図鑑のダミー");
 
@@ -463,11 +486,10 @@ public class UI_BestiaryManager : MonoBehaviour
         SetText(tmp_count, CountText(mob, state));
         SetText(tmp_effect, EffectText(mob, state.level));
         SetText(tmp_diary, DiaryText(mob, state, true));
-        if (tmp_research != null)
-        {
-            SetText(tmp_research, Loc.Format("bestiary.research", mob.Cost(state.level + 1)));
-            tmp_research.color = ResearchReady;
-        }
+        SetText(tmp_research, Loc.Text("bestiary.research"));
+        if (tmp_cost != null)
+            tmp_cost.color = ResearchReady;
+        ShowCost(mob, state.level + 1);
         foreach (var label in labels)
         {
             if (label == null) continue;

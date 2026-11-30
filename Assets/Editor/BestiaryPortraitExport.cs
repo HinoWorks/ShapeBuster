@@ -27,6 +27,8 @@ public static class BestiaryPortraitExport
         { 7, "Assets/Prefab/Block/pf_Block_Glass.prefab" },
         { 8, "Assets/Prefab/Block/pf_Block_Chest.prefab" },
         { 9, "Assets/Prefab/Block/pf_Block_Solid.prefab" },
+        { 10, "Assets/Prefab/Block/pf_Block_Hasty.prefab" },
+        { 11, "Assets/Prefab/Block/pf_Block_Spin.prefab" },
     };
 
     // ボスは形ごとに 1 項目（id は 101 ＋ bossIndex）。プレハブの bossIndex から id を決めて、すべてのボスを撮る。

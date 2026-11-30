@@ -25,6 +25,7 @@ struct ZombieMask
     float seam;
     float stitch;
     float halfShade;
+    float sweat;
 };
 
 float Box(float2 p, float x0, float y0, float w, float h)
@@ -62,12 +63,27 @@ ZombieMask BuildZombieSeeded(float2 cell, float2 total, float2 cells, float seed
     float size = max(3.0, round(min(cells.x, cells.y) * scale));
     float ox = floor((total.x - size) * 0.5);
     float oy = cells.y > cells.x + 0.5 ? floor(total.y - size) : floor((total.y - size) * 0.5);
+#ifdef BLOCK_FACE_RECT
+    // 三角や五角形では、形からはみ出さないように顔を縮めてずらす。
+    if (_FaceRect.x > 0.01)
+    {
+        size = max(5.0, round(size * _FaceRect.x));
+        float2 corner = floor(total * (0.5 + _FaceRect.yz) - size * 0.5 + 0.05);
+        ox = corner.x;
+        oy = corner.y;
+    }
+#endif
     float2 p = cell - float2(ox, oy);
     float inFace = Box(p, 0.0, 0.0, size, size);
 
     // 目：左右で高さや大きさをずらして虚ろにする。
     float eyeSize = max(1.0, floor(size / 7.0));
     float eyeRow = floor(size * 0.55);
+#ifdef BLOCK_FACE_RECT
+    // 小さい顔では、目と口が同じ段に重ならないように目を上げる。
+    if (_FaceRect.x > 0.01)
+        eyeRow = max(eyeRow, max(1.0, floor(size * 0.22)) + 2.0);
+#endif
     float inset = max(1.0, floor(size * 0.2));
     float leftCol = inset;
     float rightCol = size - inset - eyeSize;
@@ -237,6 +253,15 @@ ZombieMask BuildZombieSeeded(float2 cell, float2 total, float2 cells, float seed
     if (_Ghost > 0.5)
         m.rot *= 0.3;
 
+#ifdef BLOCK_FACE_RECT
+    // せっかち：右のこめかみに、2 ドットの汗を 1 つ。
+    if (_Sweat > 0.5)
+    {
+        m.sweat = Box(p, size - 1.0, eyeRow + 1.0, 1.0, 2.0) * (1.0 - m.eye);
+        m.wound *= 1.0 - m.sweat;
+    }
+#endif
+
     // 顔の部品の上には傷を出さない。
     float face = saturate(m.eye + m.shadow + m.mouth + m.teeth + m.pod + m.vein + m.brow);
     m.wound *= 1.0 - face;
@@ -279,6 +304,9 @@ half3 ZombieColor(half3 color, ZombieMask m)
     podColor = lerp(podColor, half3(1.0, 1.0, 1.0), m.podLight * 0.7);
     podColor = lerp(podColor, half3(1.0, 1.0, 1.0), saturate(_HealPulse) * 0.7);
     color = lerp(color, podColor, m.pod);
+#ifdef BLOCK_FACE_RECT
+    color = lerp(color, _SweatColor.rgb, m.sweat);
+#endif
 
     return color;
 }

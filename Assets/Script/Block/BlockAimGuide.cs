@@ -29,6 +29,13 @@ public class BlockAimGuide : MonoBehaviour
     [SerializeField] float burstTime = 0.32f;
     [Tooltip("取りやめたときにしぼむ時間（秒）")]
     [SerializeField] float cancelTime = 0.12f;
+    [Tooltip("全弾のボーナスがついた発射の、波紋とまわる弧の色")]
+    [SerializeField] Color fullStackColor = new Color(1f, 0.72f, 0.12f, 1f);
+    [Tooltip("全弾のボーナスがついた発射で、波紋の大きさと時間に掛ける倍率")]
+    [SerializeField] float fullStackScale = 2f;
+
+    [Tooltip("パワーアップエリアから撃つときの、まわる弧の色（全弾がついていなければ、輪も）")]
+    [SerializeField] Color powerAreaColor = new Color(1f, 0.4f, 0.75f, 1f);
 
     readonly List<Transform> dots = new();
     float shotThickness = 0.07f;
@@ -38,6 +45,9 @@ public class BlockAimGuide : MonoBehaviour
     MarkState markState;
     float markTimer;
     float markSpin;
+    // 発射のボーナス。輪と波紋の色を変え、全弾がついた波紋は大きく長くする。
+    LaunchBonus markBonus;
+    bool MarkFullStack => (markBonus & LaunchBonus.FullStack) != 0;
     MaterialPropertyBlock markBlock;
     static readonly int RingRadiusId = Shader.PropertyToID("_RingRadius");
     static readonly int RingScaleId = Shader.PropertyToID("_RingScale");
@@ -45,6 +55,8 @@ public class BlockAimGuide : MonoBehaviour
     static readonly int PulseId = Shader.PropertyToID("_Pulse");
     static readonly int BurstId = Shader.PropertyToID("_Burst");
     static readonly int FadeId = Shader.PropertyToID("_Fade");
+    static readonly int ColorId = Shader.PropertyToID("_Color");
+    static readonly int AccentId = Shader.PropertyToID("_Accent");
 
     public float PredictionLength => Mathf.Max(4f, maxLength);
 
@@ -63,24 +75,35 @@ public class BlockAimGuide : MonoBehaviour
 
     // ---- 発射地点のマーク ----
 
-    /// <summary>発射地点を決めた。輪が大きいところから縮んで止まる。</summary>
-    public void PinLaunch(Vector2 position)
+    /// <summary>発射地点を決めた。輪が大きいところから縮んで止まる。パワーアップエリアの中なら、その色にする。</summary>
+    public void PinLaunch(Vector2 position, bool inPowerArea)
     {
         if (launchMark == null) return;
         var t = launchMark.transform;
         t.position = new Vector3(position.x, position.y, t.position.z);
-        // 波紋（3 倍）とまわる弧まで入る大きさにする。
-        float size = Mathf.Max(0.05f, markRadius) * 2f * 3.5f;
         t.rotation = Quaternion.identity;
-        t.localScale = new Vector3(size, size, 1f);
+        markBonus = inPowerArea ? LaunchBonus.PowerArea : LaunchBonus.None;
+        ResizeMark();
         SetMark(MarkState.Lock);
     }
 
-    /// <summary>撃った。輪が波紋になって広がり、消える。</summary>
-    public void FireLaunch()
+    /// <summary>撃った。輪が波紋になって広がり、消える。全弾がついていれば金色の大きな波紋、パワーアップエリアからならピンクにする。</summary>
+    public void FireLaunch(LaunchBonus bonus)
     {
-        if (markState == MarkState.Off) return;
+        if (launchMark == null || markState == MarkState.Off) return;
+        markBonus = bonus;
+        ResizeMark();
         SetMark(MarkState.Burst);
+    }
+
+    float MarkRadius => Mathf.Max(0.05f, markRadius) * (MarkFullStack ? Mathf.Max(1f, fullStackScale) : 1f);
+    float BurstTime => Mathf.Max(0.01f, burstTime) * (MarkFullStack ? Mathf.Max(1f, fullStackScale) : 1f);
+
+    void ResizeMark()
+    {
+        // 波紋（3 倍）とまわる弧まで入る大きさにする。
+        float size = MarkRadius * 2f * 3.5f;
+        launchMark.transform.localScale = new Vector3(size, size, 1f);
     }
 
     /// <summary>撃たずに離した。輪が小さくしぼんで消える。</summary>
@@ -109,7 +132,7 @@ public class BlockAimGuide : MonoBehaviour
 
         if (markState == MarkState.Lock && markTimer >= lockTime)
             SetMark(MarkState.Hold);
-        else if (markState == MarkState.Burst && markTimer >= burstTime)
+        else if (markState == MarkState.Burst && markTimer >= BurstTime)
             SetMark(MarkState.Off);
         else if (markState == MarkState.Cancel && markTimer >= cancelTime)
             SetMark(MarkState.Off);
@@ -131,7 +154,7 @@ public class BlockAimGuide : MonoBehaviour
                 break;
             }
             case MarkState.Burst:
-                burst = Mathf.Clamp01(markTimer / Mathf.Max(0.01f, burstTime));
+                burst = Mathf.Clamp01(markTimer / BurstTime);
                 break;
             case MarkState.Cancel:
             {
@@ -145,13 +168,31 @@ public class BlockAimGuide : MonoBehaviour
 
         markBlock ??= new MaterialPropertyBlock();
         launchMark.GetPropertyBlock(markBlock);
-        markBlock.SetFloat(RingRadiusId, markRadius);
+        markBlock.SetFloat(RingRadiusId, MarkRadius);
+        SetMarkColor(ColorId);
+        SetMarkColor(AccentId);
         markBlock.SetFloat(RingScaleId, scale);
         markBlock.SetFloat(SpinId, markSpin);
         markBlock.SetFloat(PulseId, pulse);
         markBlock.SetFloat(BurstId, burst);
         markBlock.SetFloat(FadeId, fade);
         launchMark.SetPropertyBlock(markBlock);
+    }
+
+    /// <summary>ボーナスの色にする。両方ついていれば、輪は全弾の金色、まわる弧はパワーアップエリアの色。なければマテリアルの色。</summary>
+    void SetMarkColor(int id)
+    {
+        var material = launchMark.sharedMaterial;
+        if (material != null && material.HasProperty(id))
+        {
+            bool power = (markBonus & LaunchBonus.PowerArea) != 0;
+            var tint = material.GetColor(id);
+            if (MarkFullStack && !(power && id == AccentId))
+                tint = fullStackColor;
+            else if (power)
+                tint = powerAreaColor;
+            markBlock.SetColor(id, tint);
+        }
     }
 
     public void Show(Vector2 origin, Vector2 pull, List<Vector2> path)

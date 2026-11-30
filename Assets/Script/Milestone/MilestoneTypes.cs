@@ -34,7 +34,7 @@ public enum MilestoneBonusStat
     BallKindDamage = 1, //そのボールだけの攻撃力。bonusKey は BlockBallKind
     BallCritRate = 2, //ボールのクリティカル率
     BallProc = 3, //そのボールの発生率。bonusKey は BlockBallKind。素の 10% に足す
-    BallHeavySpeed = 4, //ヘビーの速さ。素の 30% に足す
+    BallHeavySpeed = 4, //ヘビーの速さ。素の 30% に足す。今はどの項目も使わない（20004 はヘビーの攻撃力にした）
     BallArea = 5, //爆風や沼の半径。bonusKey は BlockBallKind
     PoisonDuration = 6, //沼が残る秒数
     ResourceGainRate = 7, //AAのドロップ数
