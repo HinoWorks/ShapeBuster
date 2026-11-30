@@ -505,6 +505,17 @@ public static class DebugMenu
             ConvertMine.DebugFinishDeposit();
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // スキルツリーの画面に、全ボール共通の値を出す（DebugBallStats）。
+        [Category("スキル")]
+        [SRDebugger.Sort(20)]
+        public bool ボールの値を表示
+        {
+            get => DebugBallStats.Enabled;
+            set => DebugBallStats.Enabled = value;
+        }
+#endif
+
 #if UNITY_EDITOR
         // エディタ専用。ON の間は 1 キーでスクショを Screenshots/ に保存する（DebugScreenshot）。
         [Category("プレイ")]

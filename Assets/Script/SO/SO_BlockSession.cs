@@ -1,5 +1,14 @@
 using UnityEngine;
 
+/// <summary>石の形 1 つと、出始める段。</summary>
+[System.Serializable]
+public class SolidShape
+{
+    public BlockPiece prefab;
+    [Tooltip("出始める段（stageIndex）。6 なら段 6 以降に出る。0 なら最初から")]
+    [Min(0)] public int fromStage;
+}
+
 /// <summary>
 /// ブロック崩しで使うプレハブ。パスではなく参照で持つ。
 /// </summary>
@@ -25,6 +34,8 @@ public class SO_BlockSession : ScriptableObject
     public BlockPiece wide;
     public BlockPiece tall;
     public BlockPiece solid;
+    [Tooltip("石の形（四角も含めて全部並べる）。石を出すときに、その段で出られる形から、各プレハブの weight で選ぶ。増やしても石の出やすさは変わらない。出られる形がなければ solid を出す")]
+    public SolidShape[] solidShapes;
     public BlockPiece armor;
     public BlockPiece regen;
     [Tooltip("膨張。倒すと周りを巻き込んで爆発する")]

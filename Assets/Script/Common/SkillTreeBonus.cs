@@ -164,13 +164,25 @@ public static class SkillTreeBonus
         }
     }
 
+    /// <summary>全ボール共通の攻撃力。ボールごとの比率を掛ける前の値。</summary>
+    public static float CommonPower => (1f + Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallFlatDamage)))
+        * (1f + Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallDamageRate)))
+        * (1f + MilestoneBonus.BallDamageRate)
+        * (1f + BestiaryBonus.AllDamage);
+
+    /// <summary>クリティカル率（0〜1）。</summary>
+    public static float CritRate => Mathf.Clamp01(Sum(SkillParamTarget.Ball, SkillParamStat.BallCritRate) + MilestoneBonus.BallCritRate);
+
+    /// <summary>クリティカルのときにダメージへ掛ける倍率。素は 2 倍。</summary>
+    public static float CritScale => 2f + Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallCritDamage)) + MilestoneBonus.BallCritDamage;
+
+    /// <summary>ボスへのダメージに掛ける倍率。</summary>
+    public static float BossScale => 1f + Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallBoss)) + MilestoneBonus.BallBoss;
+
     /// <summary>ノーマルの攻撃力に、その弾の素の比率を掛けた値。端数は最後にまとめて四捨五入する。</summary>
     public static float AttackPower(BlockBallKind kind)
     {
-        float normal = (1f + Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallFlatDamage)))
-            * (1f + Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallDamageRate)))
-            * (1f + MilestoneBonus.BallDamageRate)
-            * (1f + BestiaryBonus.AllDamage);
+        float normal = CommonPower;
         float ratio = BaseDamageRate(kind);
         if (kind == BlockBallKind.Normal)
             return normal * ratio * (1f + MilestoneBonus.KindDamage(kind));
@@ -202,14 +214,14 @@ public static class SkillTreeBonus
         if (ChainHits && hitsBefore > 0)
             power *= 1f + Mathf.Min(ChainCap, ChainStep * hitsBefore);
         bool critical = false;
-        if (UnityEngine.Random.value < Mathf.Clamp01(Sum(SkillParamTarget.Ball, SkillParamStat.BallCritRate) + MilestoneBonus.BallCritRate))
+        if (UnityEngine.Random.value < CritRate)
         {
-            power *= 2f + Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallCritDamage)) + MilestoneBonus.BallCritDamage;
+            power *= CritScale;
             critical = true;
             GameEvent.InGame.PublishCriticalHit();
         }
         if (boss)
-            power *= 1f + Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallBoss)) + MilestoneBonus.BallBoss;
+            power *= BossScale;
         return new BallHitRoll
         {
             damage = Mathf.Max(1, RoundDamage(power)),

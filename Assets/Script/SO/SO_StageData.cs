@@ -21,6 +21,8 @@ public class StageData
     public float blockResourceRate;
     /// <summary>出すボス。Resources/Boss のプレハブにある bossIndex と一致するものを使う。</summary>
     public int bossIndex;
+    /// <summary>ボスの HP への倍率。プレハブの hpScale と blockHpRate に、さらに掛ける。0以下は1。</summary>
+    public float bossHpRate = 1f;
     /// <summary>正方形ブロックの出現重み。8種の合計が0なら、各プレハブの重みで出す。</summary>
     public int weightSquare;
     /// <summary>横長ブロックの出現重み。</summary>

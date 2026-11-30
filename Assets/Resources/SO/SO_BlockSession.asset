@@ -25,6 +25,19 @@ MonoBehaviour:
   wide: {fileID: 100003, guid: a11b0c01e5f24a0a9c3d7e6f1a2b3c02, type: 3}
   tall: {fileID: 100003, guid: a11b0c01e5f24a0a9c3d7e6f1a2b3c03, type: 3}
   solid: {fileID: 100003, guid: a11b0c01e5f24a0a9c3d7e6f1a2b3c04, type: 3}
+  solidShapes:
+  - prefab: {fileID: 100003, guid: a11b0c01e5f24a0a9c3d7e6f1a2b3c04, type: 3}
+    fromStage: 0
+  - prefab: {fileID: 100003, guid: 7f51d14f2ab5f40608c8b5e6585f07fd, type: 3}
+    fromStage: 3
+  - prefab: {fileID: 100003, guid: ef43b1020cb0443ad94e55d1778e9233, type: 3}
+    fromStage: 3
+  - prefab: {fileID: 100003, guid: 1d100ce7cec044c14a5fd3810e06d447, type: 3}
+    fromStage: 4
+  - prefab: {fileID: 100003, guid: 2a56ae07ce473408b9f44ee2b48cb23e, type: 3}
+    fromStage: 5
+  - prefab: {fileID: 100003, guid: dbad9d1a391194700a8d016fb4e206c1, type: 3}
+    fromStage: 7
   armor: {fileID: 200003, guid: e4a17c2b8f6d4c51a9e3b7d05c182f46, type: 3}
   regen: {fileID: 210003, guid: 5b9d3e7a1c4f4a86b2d8e6f04a7c1935, type: 3}
   bloat: {fileID: 100003, guid: 818d540efa36443babeea689813a0f09, type: 3}
@@ -60,6 +73,7 @@ MonoBehaviour:
   endlessHpInterval: 10
   endlessHpRate: 1.2
   sizeHpScale: 1
+  heavyShellDamageRate: 0.3
   blockGap: 0.1
   wallSideGap: 0.15
   blockSizeScale: 0.5

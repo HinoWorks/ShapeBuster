@@ -90,6 +90,8 @@ public class BlockSession : MonoBehaviour
     /// <summary>エンドレス（クリア済み）のとき、HPを上げはじめる秒数。ステージの stageTime。0 ならエンドレスではない。</summary>
     float endlessTime;
     int bossIndex;
+    /// <summary>このステージのボスの HP に掛ける倍率（StageData.bossHpRate）。</summary>
+    float bossHpRate = 1f;
     BlockPiece bossBreaking;
     float bossStopLeft;
     PhysicsMaterial2D bounce;
@@ -1054,7 +1056,7 @@ public class BlockSession : MonoBehaviour
         handOrder.AddRange(spawned);
     }
 
-    float BallSpeed(BlockBallKind kind, BallData data)
+    public static float BallSpeed(BlockBallKind kind, BallData data)
     {
         float speed = (data != null && data.baseSpeed > 0f ? data.baseSpeed : 13f) * SkillTreeBonus.BallSpeedScale;
         if (kind == BlockBallKind.Heavy)
@@ -1274,14 +1276,23 @@ public class BlockSession : MonoBehaviour
         }
     }
 
-    /// <summary>一番下のブロック。同じ高さなら、その砲台に近い方。</summary>
+    /// <summary>
+    /// タレットとオートビームが狙えるか。壊せない石は狙わない。
+    /// 宝箱はデッドラインを越えても残るが、弾は線の下へ届かないので、越えたものも狙わない。
+    /// </summary>
+    bool CanTarget(BlockPiece piece)
+    {
+        return piece != null && piece.IsAlive && !piece.IsSolid && piece.Center.y > deadlineY;
+    }
+
+    /// <summary>狙えるブロックのうち、一番下のもの。同じ高さなら、その砲台に近い方。</summary>
     BlockPiece LowestPiece(Vector2 from)
     {
         float lowest = float.PositiveInfinity;
         for (int i = 0; i < pieces.Count; i++)
         {
             var piece = pieces[i];
-            if (piece == null || !piece.IsAlive) continue;
+            if (!CanTarget(piece)) continue;
             if (piece.Bottom < lowest)
                 lowest = piece.Bottom;
         }
@@ -1292,7 +1303,7 @@ public class BlockSession : MonoBehaviour
         for (int i = 0; i < pieces.Count; i++)
         {
             var piece = pieces[i];
-            if (piece == null || !piece.IsAlive) continue;
+            if (!CanTarget(piece)) continue;
             if (piece.Bottom > lowest + 0.02f) continue;
 
             float dist = ((Vector2)piece.Center - from).sqrMagnitude;
@@ -2616,6 +2627,7 @@ public class BlockSession : MonoBehaviour
         bossTime = 0f;
         endlessTime = 0f;
         bossIndex = -1;
+        bossHpRate = 1f;
 
         var time = StageTimeManager.Inst;
         var table = SOLoader.StageData;
@@ -2632,6 +2644,8 @@ public class BlockSession : MonoBehaviour
         bossArmed = true;
         bossTime = stage.stageTime;
         bossIndex = stage.bossIndex;
+        if (stage.bossHpRate > 0f)
+            bossHpRate = stage.bossHpRate;
     }
 
     static bool IsUncleared(int stageIndex)
@@ -2935,8 +2949,50 @@ public class BlockSession : MonoBehaviour
         return null;
     }
 
-    /// <summary>その段の出現重みでブロックを選ぶ。allow を渡すと、それを満たすものだけから選ぶ（ないときは null）。</summary>
+    /// <summary>その段の出現重みでブロックを選ぶ。石なら、続けて形も選ぶ。allow を渡すと、それを満たすものだけから選ぶ（ないときは null）。</summary>
     BlockPiece PickPrefab(System.Func<BlockPiece, bool> allow = null)
+    {
+        var prefab = PickKind(allow);
+        return prefab != null && prefab == Rule.solid ? PickSolidShape(allow) : prefab;
+    }
+
+    /// <summary>
+    /// 石の形を、この段で出られるもの（fromStage 以降）から、プレハブの weight で選ぶ。なければ solid（四角）。
+    /// 形を増やしても、石そのものの出やすさ（weightSolid）は変わらない。
+    /// </summary>
+    BlockPiece PickSolidShape(System.Func<BlockPiece, bool> allow)
+    {
+        var shapes = Rule.solidShapes;
+        if (shapes == null) return Rule.solid;
+
+        int stage = StageTimeManager.Inst != null ? StageTimeManager.Inst.StageIndex : 0;
+        float total = 0f;
+        for (int i = 0; i < shapes.Length; i++)
+        {
+            if (CanUseShape(shapes[i], stage, allow))
+                total += shapes[i].prefab.Weight;
+        }
+        if (total <= 0f) return Rule.solid;
+
+        float roll = Random.value * total;
+        BlockPiece last = Rule.solid;
+        for (int i = 0; i < shapes.Length; i++)
+        {
+            if (!CanUseShape(shapes[i], stage, allow)) continue;
+            last = shapes[i].prefab;
+            roll -= last.Weight;
+            if (roll <= 0f) return last;
+        }
+        return last;
+    }
+
+    static bool CanUseShape(SolidShape shape, int stage, System.Func<BlockPiece, bool> allow)
+    {
+        return shape != null && shape.prefab != null && shape.prefab.Weight > 0f
+            && stage >= shape.fromStage && (allow == null || allow(shape.prefab));
+    }
+
+    BlockPiece PickKind(System.Func<BlockPiece, bool> allow)
     {
         LoadBlockPrefabs();
         if (blockPrefabs == null || blockPrefabs.Length == 0) return null;
@@ -3111,6 +3167,9 @@ public class BlockSession : MonoBehaviour
 
         int cells = cellsX * cellsY;
         float hpScale = prefab != null ? prefab.HpScale : 1f;
+        // ボスは、プレハブの hpScale（種類ごとの基本）に、ステージの bossHpRate を掛ける。
+        if (prefab != null && prefab.BossIndex >= 0)
+            hpScale *= bossHpRate;
         SplitDurability(cells, hpScale, out int level, out int hp, out int barMax, out int stepHp);
         piece.Spawn(this, new Vector2(width, height), level, hp, barMax, stepHp, cellsX, cellsY);
         pieces.Add(piece);
@@ -3130,13 +3189,18 @@ public class BlockSession : MonoBehaviour
         return top;
     }
 
+    /// <summary>デッドラインに着いて、失敗になるブロックか。壊せない石と、おまけの宝箱は、着いてもそのまま通り過ぎる。</summary>
+    bool FailsAtDeadline(BlockPiece piece)
+    {
+        if (piece == null || !piece.IsAlive || piece.IsSolid || piece.IsChest) return false;
+        return piece.Bottom <= deadlineY;
+    }
+
     bool ReachedDeadline()
     {
         for (int i = 0; i < pieces.Count; i++)
         {
-            var piece = pieces[i];
-            if (piece == null || !piece.IsAlive || piece.IsSolid) continue;
-            if (piece.Bottom <= deadlineY)
+            if (FailsAtDeadline(pieces[i]))
                 return true;
         }
         return false;
@@ -3147,10 +3211,8 @@ public class BlockSession : MonoBehaviour
     {
         for (int i = 0; i < pieces.Count; i++)
         {
-            var piece = pieces[i];
-            if (piece == null || !piece.IsAlive || piece.IsSolid) continue;
-            if (piece.Bottom <= deadlineY)
-                result.Add(piece);
+            if (FailsAtDeadline(pieces[i]))
+                result.Add(pieces[i]);
         }
     }
 
