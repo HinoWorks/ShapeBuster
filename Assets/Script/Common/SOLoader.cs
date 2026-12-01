@@ -125,6 +125,19 @@ public static class SOLoader
         }
     }
 
+    private static SO_ConvertData so_convertData;
+    public static SO_ConvertData ConvertData
+    {
+        get
+        {
+            if (so_convertData == null)
+            {
+                so_convertData = LoadSO<SO_ConvertData>(pathBase + nameof(SO_ConvertData));
+            }
+            return so_convertData;
+        }
+    }
+
     private static SO_SoundData so_soundData;
     public static SO_SoundData SoundData
     {

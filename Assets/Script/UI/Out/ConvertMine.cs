@@ -6,31 +6,16 @@ using UnityEngine;
 
 /// <summary>
 /// AAを時間をかけてDへ換える。Dはここ以外では増えない。
-/// レートは固定で、EE を払うと速度が1段上がる（値段は段ごとに増える）。変換中は速度を上げられない。
+/// レートは固定で、資源を払うと速度が1段上がる。変換中でも上げられ、残りの分からすぐ速くなる。
+/// 段ごとの速度・払う資源・値段は SO_ConvertData（シート Convert）から読む。
 /// SaveLoader が起動時に読み込む。保存するときは、途中経過と資源の増減（AA・DD・EE）を必ず1回の書き込みにまとめる。
 /// </summary>
 public static class ConvertMine
 {
     /// <summary>1 AA = 0.001 D。1000 AA で 1 D。</summary>
     public const long BitsPerUnit = 1000;
-    public const int MaxLevel = 36;
 
     public static readonly int[] DepositAmounts = { 1000, 5000, 10000, 50000, 100000, 1000000 };
-
-    /// <summary>0段は毎秒5。36段で毎秒1,280,000。それ以上は上がらない。</summary>
-    public static readonly int[] SpeedByLevel =
-    {
-        5, 10, 20, 40, 80, 160, 320, 640, 1280,
-        1800, 2600, 3400, 4200, 5200, 6400, 7600, 8800, 10000,
-        12000, 14000, 17000, 21000, 25000, 32000, 42000, 52000, 64000,
-        80000, 100000, 124000, 164000, 228000, 320000, 480000, 640000, 820000,
-        1280000
-    };
-
-    /// <summary>速度を上げる値段。0段→1段が UpgradeCostBase 個で、1段ごとに UpgradeCostGrowth 倍。仮の値。</summary>
-    public const ResourceType UpgradeResource = ResourceType.EE;
-    const int UpgradeCostBase = 3;
-    const double UpgradeCostGrowth = 1.18;
 
     const float SaveInterval = 2f;
 
@@ -61,13 +46,25 @@ public static class ConvertMine
         }
     }
 
-    public static int Speed
+    /// <summary>上げられる最大の段。</summary>
+    public static int MaxLevel => SOLoader.ConvertData != null ? SOLoader.ConvertData.MaxLevel : 0;
+
+    /// <summary>今の速度（1 秒に変換する AA の量）。</summary>
+    public static long Speed => SpeedOf(speedLevel);
+
+    /// <summary>次の段の速度。最大の段なら今の速度。</summary>
+    public static long NextSpeed => SpeedOf(speedLevel + 1);
+
+    static long SpeedOf(int level)
     {
-        get
-        {
-            int index = Mathf.Clamp(speedLevel, 0, SpeedByLevel.Length - 1);
-            return SpeedByLevel[index];
-        }
+        var data = LevelData(level);
+        return data != null ? data.speed : 0;
+    }
+
+    /// <summary>level 段の中身。最大の段より上は、最大の段。</summary>
+    static ConvertLevel LevelData(int level)
+    {
+        return SOLoader.ConvertData != null ? SOLoader.ConvertData.Get(level) : null;
     }
 
     public static bool TryDeposit(int amount)
@@ -80,24 +77,29 @@ public static class ConvertMine
 
     public static bool CanUpgradeSpeed()
     {
-        if (speedLevel >= MaxLevel || deposited > 0) return false;
+        if (speedLevel >= MaxLevel) return false;
         return SaveLoader.Inst != null && SaveLoader.Inst.Get_ResourceCount(UpgradeResource) >= UpgradeCost;
     }
 
-    /// <summary>今の段から次の段へ上げる値段（EE）。最大の段なら 0。</summary>
-    public static int UpgradeCost
+    /// <summary>次の段へ上げるときに払う資源。最大の段なら、最後の段で払った資源。</summary>
+    public static ResourceType UpgradeResource
     {
         get
         {
-            return CostOfLevel(speedLevel);
+            var data = LevelData(speedLevel + 1);
+            return data != null ? data.costResource : ResourceType.EE;
         }
     }
 
-    /// <summary>level 段から level+1 段へ上げる値段。</summary>
-    public static int CostOfLevel(int level)
+    /// <summary>次の段へ上げる値段。最大の段なら 0。</summary>
+    public static long UpgradeCost
     {
-        if (level < 0 || level >= MaxLevel) return 0;
-        return Mathf.Max(1, (int)System.Math.Round(UpgradeCostBase * System.Math.Pow(UpgradeCostGrowth, level)));
+        get
+        {
+            if (speedLevel >= MaxLevel) return 0;
+            var data = LevelData(speedLevel + 1);
+            return data != null ? data.cost : 0;
+        }
     }
 
     public static bool TryUpgradeSpeed()
@@ -294,7 +296,8 @@ public static class ConvertMine
 
         deposited = nextDeposited;
         credit = save != null ? save.credit : 0;
-        speedLevel = save != null ? Mathf.Clamp(save.speedLevel, 0, MaxLevel) : 0;
+        // 上限では切らない。シートで段を減らしたときや SO が読めないときに、上げた段を失わないため（速度は最大の段のものを使う）。
+        speedLevel = save != null ? Mathf.Max(0, save.speedLevel) : 0;
         ResetPending();
         return true;
     }

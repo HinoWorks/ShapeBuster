@@ -524,11 +524,17 @@ public class BlockPiece : MonoBehaviour
         reactTime = -1f;
         flash = 0f;
         ghostFade = 0f;
-        // 殻や板などの子も、前後の並びを保ったまま手前に出す。
-        int shift = sortingOrder - (sprite != null ? sprite.sortingOrder : 0);
+        SetOrder(sortingOrder);
+        TickFail();
+    }
+
+    /// <summary>本体の表示順を変える。殻や板などの子も、本体との前後を保ったまま一緒に動かす。</summary>
+    void SetOrder(int order)
+    {
+        int shift = order - (sprite != null ? sprite.sortingOrder : 0);
+        if (shift == 0) return;
         foreach (var r in GetComponentsInChildren<Renderer>(true))
             r.sortingOrder += shift;
-        TickFail();
     }
 
     float FailPulse()
@@ -564,6 +570,9 @@ public class BlockPiece : MonoBehaviour
     {
         PushFill();
     }
+
+    /// <summary>本体の表示順。殻（+1）より手前の -3〜-1 は、落ちた資源が使う（LevelDesign/README.md の「インゲームの表示順」）。</summary>
+    const int BodyOrder = -5;
 
     public void Spawn(BlockSession owner, Vector2 worldSize, int startLevel, int hp, int bar, int step, int spanX, int spanY)
     {
@@ -628,7 +637,7 @@ public class BlockPiece : MonoBehaviour
         if (sprite.sprite == null)
             sprite.sprite = BlockSession.SquareSprite;
         sprite.color = Color.white;
-        sprite.sortingOrder = 0;
+        SetOrder(BodyOrder);
 
         if (!solid && !HasLevelFill())
         {

@@ -708,6 +708,7 @@ public class BlockSession : MonoBehaviour
         // 床と左右の帯のマスを、ブロックのマスにそろえる（FieldFloor・FieldSide シェーダーが読む）。
         Shader.SetGlobalFloat(FieldCellSizeId, cell);
         Shader.SetGlobalVector(FieldGridOriginId, new Vector4(blockLeft, ceilingY, 0f, 0f));
+        ApplyFloorColor();
         var root = new GameObject("BlockFormation");
         formation = root.transform;
         root.layer = BlockLayer;
@@ -785,6 +786,7 @@ public class BlockSession : MonoBehaviour
     static readonly int EdgeXId = Shader.PropertyToID("_EdgeX");
     static readonly int FieldCellSizeId = Shader.PropertyToID("_FieldCellSize");
     static readonly int FieldGridOriginId = Shader.PropertyToID("_FieldGridOrigin");
+    static readonly int FieldFloorColorId = Shader.PropertyToID("_FieldFloorColor");
     static readonly int CuredId = Shader.PropertyToID("_Cured");
     static readonly int SceneTexId = Shader.PropertyToID("_SceneTex");
     static readonly int SceneRectId = Shader.PropertyToID("_SceneRect");
@@ -808,6 +810,20 @@ public class BlockSession : MonoBehaviour
         block.SetFloat(CuredId, VaccineRuntime.Cleared ? 1f : 0f);
         SetScenery(block, leftSide: edge < middle);
         fill.SetPropertyBlock(block);
+    }
+
+    /// <summary>
+    /// 床に、その段の場所の色（SO_FieldScenery）を渡す。A が 0 なら床のマテリアルの色になるので、
+    /// 設定がない段では 0 を渡して、前の段の色を残さない。
+    /// </summary>
+    static void ApplyFloorColor()
+    {
+        var table = SOLoader.FieldScenery;
+        var time = StageTimeManager.Inst;
+        var entry = table != null && time != null ? table.Find(time.StageIndex) : null;
+        var color = entry != null ? entry.FloorColor(VaccineRuntime.Cleared) : Color.clear;
+        // グローバルの Vector は色として変換されないので、マテリアルの色と同じリニアにして渡す。
+        Shader.SetGlobalVector(FieldFloorColorId, color.linear);
     }
 
     /// <summary>

@@ -62,7 +62,7 @@ public class BlockLaunchLimit : MonoBehaviour
         bar.color = source.color;
         bar.sharedMaterial = source.sharedMaterial;
         bar.sortingLayerID = source.sortingLayerID;
-        bar.sortingOrder = -1;
+        bar.sortingOrder = source.sortingOrder;
         bar.flipX = source.flipX;
         bar.flipY = source.flipY;
         return bar;

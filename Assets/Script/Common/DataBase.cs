@@ -46,6 +46,7 @@ public class DataBase : MonoBehaviour
         await DataLoad_Locale();
         await DataLoad_BallData();
         await DataLoad_BestiaryData();
+        await DataLoad_ConvertData();
 
 #if UNITY_EDITOR
         Debug.Log($"<color=yellow>End Master Data update!</color>");
@@ -62,6 +63,8 @@ public class DataBase : MonoBehaviour
             EditorUtility.SetDirty(mSO_BallData);
         if (mSO_BestiaryData != null)
             EditorUtility.SetDirty(mSO_BestiaryData);
+        if (SOLoader.ConvertData != null)
+            EditorUtility.SetDirty(SOLoader.ConvertData);
         Loc.Reload();
 
         // -- save --
@@ -151,6 +154,28 @@ public class DataBase : MonoBehaviour
         catch (Exception e)
         {
             Debug.LogWarning($"Bestiary の読み込みをスキップしました。{e.Message}");
+        }
+    }
+
+    // 変換速度の段。シーンの参照は増やさず、SOLoader から取る。
+    private async UniTask DataLoad_ConvertData()
+    {
+        var data = SOLoader.ConvertData;
+        if (data == null)
+        {
+            Debug.LogWarning("SO_ConvertData が無いので、Convert の読み込みをスキップしました。");
+            return;
+        }
+
+        try
+        {
+            var rows = CSVSerializer.ParseCSV(await DataLoad("Convert"));
+            if (!data.TryImport(rows, out string error))
+                Debug.LogWarning($"Convert は読み込まず、今の中身を残しました。{error}");
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"Convert の読み込みをスキップしました。{e.Message}");
         }
     }
 

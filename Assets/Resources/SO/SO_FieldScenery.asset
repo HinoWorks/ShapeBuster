@@ -25,6 +25,8 @@ MonoBehaviour:
     leftAfter: {fileID: 2800000, guid: 64466df0418a74033bc14a2178cdb167, type: 3}
     rightBefore: {fileID: 2800000, guid: 87a6f0fe243014738936bbcb079c4d85, type: 3}
     rightAfter: {fileID: 2800000, guid: 9675f6755024a4614963e2f95e873f84, type: 3}
+    floorBefore: {r: 0.43529412, g: 0.43529412, b: 0.43529412, a: 1}
+    floorAfter: {r: 0.46666667, g: 0.4509804, b: 0.4392157, a: 1}
   - memo: "\u4F4F\u5B85\u5730\uFF08\u4E0A\u304B\u3089\uFF09"
     style: 1
     fromStage: 0
@@ -35,6 +37,8 @@ MonoBehaviour:
     leftAfter: {fileID: 2800000, guid: 0941443e2ce5f4a899cdc2ff03832172, type: 3}
     rightBefore: {fileID: 2800000, guid: 31c2b799296a34556b9b2c0076034cc5, type: 3}
     rightAfter: {fileID: 2800000, guid: 4ce229832feff4089aa0a63b1452b58b, type: 3}
+    floorBefore: {r: 0.43529412, g: 0.43529412, b: 0.43529412, a: 1}
+    floorAfter: {r: 0.46666667, g: 0.4509804, b: 0.4392157, a: 1}
   - memo: "\u516C\u5712\uFF08\u4E0A\u304B\u3089\uFF09"
     style: 1
     fromStage: 2
@@ -45,6 +49,8 @@ MonoBehaviour:
     leftAfter: {fileID: 2800000, guid: 979312985b0a64f1e8cca00dc577ab81, type: 3}
     rightBefore: {fileID: 2800000, guid: fb2dd57037ed444f296a359b2c2bfbe1, type: 3}
     rightAfter: {fileID: 2800000, guid: 2160c1df11f3c4ece93b331029bd3432, type: 3}
+    floorBefore: {r: 0.44313726, g: 0.42352942, b: 0.38431373, a: 1}
+    floorAfter: {r: 0.47058824, g: 0.44313726, b: 0.37254903, a: 1}
   - memo: "\u5C0F\u3055\u306A\u99C5\uFF08\u4E0A\u304B\u3089\uFF09"
     style: 1
     fromStage: 4
@@ -55,6 +61,8 @@ MonoBehaviour:
     leftAfter: {fileID: 2800000, guid: 34d5406543438431890fa8c302587169, type: 3}
     rightBefore: {fileID: 2800000, guid: 647cc95a11f934fab995749cc8d12aa9, type: 3}
     rightAfter: {fileID: 2800000, guid: aa58f060e210d4e578be5124aa3b3fbb, type: 3}
+    floorBefore: {r: 0.4, g: 0.41960785, b: 0.44705883, a: 1}
+    floorAfter: {r: 0.4392157, g: 0.4627451, b: 0.4862745, a: 1}
   - memo: "\u5546\u5E97\u8857\uFF08\u4E0A\u304B\u3089\uFF09"
     style: 1
     fromStage: 6
@@ -65,6 +73,8 @@ MonoBehaviour:
     leftAfter: {fileID: 2800000, guid: 8f8b610da677a4d4daaf8cf21e3a24d4, type: 3}
     rightBefore: {fileID: 2800000, guid: f16e14f88c8f64ec6a768b5998a749d8, type: 3}
     rightAfter: {fileID: 2800000, guid: 0361002108945443db63330c66511925, type: 3}
+    floorBefore: {r: 0.4509804, g: 0.40392157, b: 0.38039216, a: 1}
+    floorAfter: {r: 0.48235294, g: 0.41960785, b: 0.3764706, a: 1}
   - memo: "\u5DDD\u3079\u308A\uFF08\u4E0A\u304B\u3089\uFF09"
     style: 1
     fromStage: 8
@@ -75,6 +85,8 @@ MonoBehaviour:
     leftAfter: {fileID: 2800000, guid: 56354fe09a9c045d18212e3847668949, type: 3}
     rightBefore: {fileID: 2800000, guid: fbab624a282744ff79b4984c18bb7c53, type: 3}
     rightAfter: {fileID: 2800000, guid: 2a9d0182b883a45e3876a3ef625d93ff, type: 3}
+    floorBefore: {r: 0.36078432, g: 0.42352942, b: 0.44705883, a: 1}
+    floorAfter: {r: 0.36862746, g: 0.45882353, b: 0.5019608, a: 1}
   - memo: "\u795E\u793E\u3068\u5893\u5730\uFF08\u4E0A\u304B\u3089\uFF09"
     style: 1
     fromStage: 10
@@ -85,6 +97,8 @@ MonoBehaviour:
     leftAfter: {fileID: 2800000, guid: f69a4bb09714b4222923a4a5752b3010, type: 3}
     rightBefore: {fileID: 2800000, guid: 166b3574688934f0a9657a1991e736ba, type: 3}
     rightAfter: {fileID: 2800000, guid: 6debfb7fa99b84873872ff326849a208, type: 3}
+    floorBefore: {r: 0.40784314, g: 0.38431373, b: 0.42745098, a: 1}
+    floorAfter: {r: 0.4509804, g: 0.39215687, b: 0.44705883, a: 1}
   - memo: "\u7814\u7A76\u6240\u306E\u305D\u3070\uFF08\u4E0A\u304B\u3089\uFF09"
     style: 1
     fromStage: 12
@@ -95,3 +109,5 @@ MonoBehaviour:
     leftAfter: {fileID: 2800000, guid: 38e4ecbf04fb9422c9a0e777d33873bb, type: 3}
     rightBefore: {fileID: 2800000, guid: 98a0afb3ed65a4aeb97b2a7c50b3208c, type: 3}
     rightAfter: {fileID: 2800000, guid: 2a900863bd96c467baa9f9db6a59952b, type: 3}
+    floorBefore: {r: 0.3137255, g: 0.34901962, b: 0.40784314, a: 1}
+    floorAfter: {r: 0.34509805, g: 0.42745098, b: 0.40392157, a: 1}

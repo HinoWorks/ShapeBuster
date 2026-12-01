@@ -17,9 +17,15 @@ public class UI_ResultManager : MonoBehaviour
     [SerializeField] Image progressFill;
     [SerializeField] TextMeshProUGUI tmp_progress;
     [SerializeField] UI_ResourceCounter[] resourceCounters;
+    [Tooltip("アウトゲームへ進むボタン。クリアしたときは中央に出す")]
+    [SerializeField] RectTransform outGameButton;
+    [Tooltip("リトライのボタン。クリアしたときは出さない")]
+    [SerializeField] GameObject retryButton;
 
     IngameRecordData shown;
     bool showing;
+    bool placeSaved;
+    float outGameButtonX;
 
     void OnEnable()
     {
@@ -65,6 +71,8 @@ public class UI_ResultManager : MonoBehaviour
         if (background != null)
             background.color = cleared ? clearColor : endColor;
 
+        ApplyButtons(cleared);
+
         int sec = Mathf.Max(0, Mathf.FloorToInt(stageTime));
         if (progressFill != null)
             progressFill.fillAmount = ProgressRatio(stageTime);
@@ -83,6 +91,23 @@ public class UI_ResultManager : MonoBehaviour
             if (got)
                 counter.SetCount(count);
         }
+    }
+
+    /// <summary>クリアしたときはリトライを隠し、残ったボタンを中央に置く。失敗したときは、プレハブのとおり 2 つ並べる。</summary>
+    void ApplyButtons(bool cleared)
+    {
+        if (retryButton != null)
+            retryButton.SetActive(!cleared);
+        if (outGameButton == null) return;
+
+        var position = outGameButton.anchoredPosition;
+        if (!placeSaved)
+        {
+            placeSaved = true;
+            outGameButtonX = position.x;
+        }
+        position.x = cleared ? 0f : outGameButtonX;
+        outGameButton.anchoredPosition = position;
     }
 
     static float ProgressRatio(float stageTime)

@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// UI_Convert の参照を ConvertMine につなぐ。
-/// 払える額のボタンは変換中でも押せる。速度強化は変換中は止める。
+/// 払える額のボタンも速度の強化も、変換中でも押せる。
 /// </summary>
 public class UI_ConvertPanel : MonoBehaviour
 {
@@ -18,9 +18,9 @@ public class UI_ConvertPanel : MonoBehaviour
     [SerializeField] HButton[] depositButtons;
     [SerializeField] TMP_Text[] depositLabels;
     [SerializeField] HButton upgradeButton;
-    [Tooltip("速度を上げる値段（EE の数）")]
+    [Tooltip("速度を上げる値段。SO_ConvertData（シート Convert）の値を出す")]
     [SerializeField] TMP_Text upgradeCostLabel;
-    [Tooltip("速度を上げる値段の資源アイコン。SO_ResourceData の EE の絵を入れる")]
+    [Tooltip("速度を上げる値段の資源アイコン。払う資源の絵を SO_ResourceData から入れる")]
     [SerializeField] Image upgradeCostIcon;
 
     CanvasGroup group;
@@ -149,8 +149,8 @@ public class UI_ConvertPanel : MonoBehaviour
         if (depositedLabel != null) depositedLabel.text = ConvertMine.Deposited.ToString();
         if (returnsLabel != null) returnsLabel.text = ConvertMine.OwnedText();
         if (timeLabel != null) timeLabel.text = ConvertMine.TimeText();
-        if (speedLabel != null) speedLabel.text = Loc.Format("ui.convert.perSec", ConvertMine.Speed);
-        if (nextSpeedLabel != null) nextSpeedLabel.text = Loc.Format("ui.convert.perSec", NextSpeed());
+        SetSpeed(speedLabel, ConvertMine.Speed);
+        SetSpeed(nextSpeedLabel, ConvertMine.NextSpeed);
 
         var owned = SaveLoader.Inst != null ? SaveLoader.Inst.Get_ResourceCount(ResourceType.AA) : 0;
         if (owned < 0) owned = 0;
@@ -175,13 +175,12 @@ public class UI_ConvertPanel : MonoBehaviour
         }
     }
 
-    static int NextSpeed()
+    /// <summary>「5 / 秒」の「秒」は数字用のフォントに無いので、今の言語のフォントで出す。</summary>
+    static void SetSpeed(TMP_Text label, long speed)
     {
-        int level = ConvertMine.SpeedLevel;
-        if (level >= ConvertMine.MaxLevel)
-            return ConvertMine.Speed;
-        int index = Mathf.Clamp(level + 1, 0, ConvertMine.SpeedByLevel.Length - 1);
-        return ConvertMine.SpeedByLevel[index];
+        if (label == null) return;
+        Loc.UseFont(label);
+        label.text = Loc.Format("ui.convert.perSec", speed);
     }
 
     static string AmountLabel(int amount)

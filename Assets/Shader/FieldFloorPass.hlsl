@@ -4,6 +4,7 @@
 // フィールドの床。ブロックのマスと同じ大きさ・同じ位置のマスを、ほんの少しずつ違う明るさで敷く。
 // プレイ中は BlockSession が、グローバルの _FieldCellSize（ブロックのマスの大きさ）と
 // _FieldGridOrigin（ブロックの列の左上）を入れる。まだ入っていないとき（タイトルなど）はマテリアルの値を使う。
+// 床の色も、その段の場所の色（SO_FieldScenery）が _FieldFloorColor に入っていれば使う（a が 0 ならマテリアルの _FillColor）。
 // 左右の帯（FieldSide）も同じ値でマスを切るので、床と帯のマスはつながって見える。
 // _FineOn がオンなら、マスの中に、ブロックと同じくらいの細かいドットのむらを薄く重ねる（オフでマスだけの床に戻る）。
 
@@ -41,6 +42,8 @@ CBUFFER_END
 // BlockSession が入れるグローバルの値（左右の帯と同じ）。
 float _FieldCellSize;
 float4 _FieldGridOrigin;
+// BlockSession が入れる床の色（リニア）。
+float4 _FieldFloorColor;
 
 Varyings UnlitVertex(Attributes input)
 {
@@ -64,7 +67,8 @@ float Hash21(float2 p)
 half4 UnlitFragment(Varyings input) : SV_Target
 {
     half4 tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
-    half4 tint = _FillColor * _Color * input.color * tex;
+    half4 fill = _FieldFloorColor.a > 0.001 ? half4(_FieldFloorColor.rgb, 1.0) : _FillColor;
+    half4 tint = fill * _Color * input.color * tex;
 
     bool useGlobal = _FieldCellSize > 0.0001;
     float size = useGlobal ? _FieldCellSize : max(_CellSize, 0.001);

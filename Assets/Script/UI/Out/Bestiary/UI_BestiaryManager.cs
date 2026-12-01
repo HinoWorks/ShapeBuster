@@ -30,6 +30,14 @@ public class UI_BestiaryManager : MonoBehaviour
     [SerializeField] TextMeshProUGUI tmp_name;
     [SerializeField] TextMeshProUGUI tmp_level;
     [SerializeField] TextMeshProUGUI tmp_count;
+    [Tooltip("次の研究までのゲージのまとまり。次の Lv がない項目（ボス・未発見・にっき・研究完了）では隠す")]
+    [SerializeField] GameObject obj_gauge;
+    [Tooltip("ゲージの中身。Image Type は Filled にする")]
+    [SerializeField] Image image_gauge;
+    [Tooltip("「次の研究まで」の文字")]
+    [SerializeField] TextMeshProUGUI tmp_gaugeTitle;
+    [Tooltip("現在値 / 目標値")]
+    [SerializeField] TextMeshProUGUI tmp_gaugeCount;
     [SerializeField] TextMeshProUGUI tmp_effect;
     [SerializeField] TextMeshProUGUI tmp_diary;
     [Tooltip("観察日記のスクロール。項目を選び直したら一番上に戻す")]
@@ -56,6 +64,7 @@ public class UI_BestiaryManager : MonoBehaviour
     int selectedId = -1;
     bool inited;
     float refreshWait;
+    float countHeight = -1f;
 
     public static string NameOf(int id) => id == JournalRuntime.Id
         ? Loc.Text("journal.title")
@@ -242,6 +251,7 @@ public class UI_BestiaryManager : MonoBehaviour
         SetVisible(tmp_effect, !journal);
         if (journal)
         {
+            SetGauge(null, null);
             RefreshJournalDetail();
             return;
         }
@@ -261,7 +271,8 @@ public class UI_BestiaryManager : MonoBehaviour
         if (!found)
         {
             SetText(tmp_level, "");
-            SetText(tmp_count, "");
+            SetCount("");
+            SetGauge(null, null);
             SetText(tmp_effect, "");
             SetText(tmp_diary, Loc.Text("bestiary.notFound"));
             RefreshResearch();
@@ -271,13 +282,15 @@ public class UI_BestiaryManager : MonoBehaviour
         if (data.boss)
         {
             SetText(tmp_level, Loc.Text("bestiary.boss.recordOnly"));
-            SetText(tmp_count, BossRecord(state));
+            SetCount(BossRecord(state));
+            SetGauge(null, null);
             SetText(tmp_effect, "");
         }
         else
         {
             SetText(tmp_level, Loc.Format("bestiary.level", state.level, data.MaxLevel));
-            SetText(tmp_count, CountText(data, state));
+            SetCount(CountText(data, state));
+            SetGauge(data, state);
             SetText(tmp_effect, EffectText(data, state.level));
         }
         SetText(tmp_diary, DiaryText(data, state, VaccineRuntime.Cleared));
@@ -361,13 +374,32 @@ public class UI_BestiaryManager : MonoBehaviour
     static string CountText(BestiaryData data, BestiaryEntryState state)
     {
         string key = data.count == BestiaryCount.Hit ? "bestiary.count.hit" : "bestiary.count.kill";
-        var sb = new StringBuilder(Loc.Format(key, state.count.ToString("N0")));
-        if (state.level < data.MaxLevel)
-        {
-            sb.Append('\n');
-            sb.Append(Loc.Format("bestiary.next", state.count.ToString("N0"), data.Requirement(state.level + 1).ToString("N0")));
-        }
-        return sb.ToString();
+        return Loc.Format(key, state.count.ToString("N0"));
+    }
+
+    /// <summary>倒した数（ボスは段とタイムの 2 行）を出す。欄の高さはプレハブの値を基本にし、入りきらないときだけ広げる。</summary>
+    void SetCount(string text)
+    {
+        SetText(tmp_count, text);
+        if (tmp_count == null || !tmp_count.TryGetComponent(out LayoutElement layout)) return;
+        if (countHeight < 0f)
+            countHeight = layout.preferredHeight;
+        layout.preferredHeight = Mathf.Max(countHeight, tmp_count.preferredHeight);
+    }
+
+    /// <summary>次の研究までのゲージと「現在値 / 目標値」。data が null のときと、次の Lv がないときは隠す。条件を超えた分は、数字だけに出る。</summary>
+    void SetGauge(BestiaryData data, BestiaryEntryState state)
+    {
+        bool show = data != null && state != null && state.level < data.MaxLevel;
+        if (obj_gauge != null && obj_gauge.activeSelf != show)
+            obj_gauge.SetActive(show);
+        if (!show) return;
+
+        long need = data.Requirement(state.level + 1);
+        if (image_gauge != null)
+            image_gauge.fillAmount = need > 0 ? Mathf.Clamp01((float)((double)state.count / need)) : 1f;
+        SetText(tmp_gaugeTitle, Loc.Text("bestiary.nextLabel"));
+        SetText(tmp_gaugeCount, state.count.ToString("N0") + " / " + need.ToString("N0"));
     }
 
     static string EffectText(BestiaryData data, int level)
@@ -469,7 +501,7 @@ public class UI_BestiaryManager : MonoBehaviour
         long next = mob.Requirement(level + 1);
         var state = new BestiaryEntryState { id = mob.id, found = true, seen = true, level = level, count = now + (next - now) / 2 };
 
-        var labels = new Object[] { tmp_mobTitle, tmp_bossTitle, tmp_name, tmp_level, tmp_count, tmp_effect, tmp_diary, tmp_research, tmp_cost, image_portrait, image_researchCost };
+        var labels = new Object[] { tmp_mobTitle, tmp_bossTitle, tmp_name, tmp_level, tmp_count, tmp_gaugeTitle, tmp_gaugeCount, image_gauge, tmp_effect, tmp_diary, tmp_research, tmp_cost, image_portrait, image_researchCost };
         foreach (var label in labels)
             if (label != null) UnityEditor.Undo.RecordObject(label, "図鑑のダミー");
 
@@ -484,6 +516,7 @@ public class UI_BestiaryManager : MonoBehaviour
         SetText(tmp_name, NameOf(mob.id));
         SetText(tmp_level, Loc.Format("bestiary.level", state.level, mob.MaxLevel));
         SetText(tmp_count, CountText(mob, state));
+        SetGauge(mob, state);
         SetText(tmp_effect, EffectText(mob, state.level));
         SetText(tmp_diary, DiaryText(mob, state, true));
         SetText(tmp_research, Loc.Text("bestiary.research"));

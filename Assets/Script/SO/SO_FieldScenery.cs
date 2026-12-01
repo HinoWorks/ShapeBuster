@@ -11,7 +11,7 @@ public enum FieldSceneryStyle
 }
 
 /// <summary>
-/// フィールドの左右の帯に出す景色の 1 か所（住宅地・公園など）。fromStage〜toStage の段で出す。
+/// フィールドの左右の帯に出す景色と、床の色の 1 か所分（住宅地・公園など）。fromStage〜toStage の段で出す。
 /// 絵はワクチンを撒く前（before）と後（after）で分ける。after が空なら before を使う。
 /// 右の絵が空なら、左の絵を左右反転して使う。
 /// </summary>
@@ -39,14 +39,22 @@ public class FieldSceneryEntry
     [Tooltip("右の帯の絵。撒いたあと。空なら撒く前の絵。")]
     public Texture2D rightAfter;
 
+    [Tooltip("床の色。撒く前。不透明度（A）が 0 なら、床のマテリアルの色を使う。")]
+    public Color floorBefore;
+    [Tooltip("床の色。撒いたあと。不透明度（A）が 0 なら、撒く前の色を使う。")]
+    public Color floorAfter;
+
+    /// <summary>床の色。A が 0 なら、床のマテリアルの色を使う。</summary>
+    public Color FloorColor(bool cured) => cured && floorAfter.a > 0f ? floorAfter : floorBefore;
+
     public bool Covers(int stageIndex) => stageIndex >= fromStage && stageIndex <= toStage;
 }
 
 /// <summary>
-/// フィールドの左右の帯の景色。Resources/SO/SO_FieldScenery から読む。
+/// フィールドの左右の帯の景色と床の色。Resources/SO/SO_FieldScenery から読む。
 /// 見せ方（activeStyle）を変えると、同じ段でも別の絵の組に切り替わる。どちらの組も残しておける。
 /// 絵は IconGen/field_scenery.py で作る（1 ワールド単位 = pixelsPerUnit ドット）。
-/// 貼り方は BlockSession.SetScenery、重ね方は FieldSide シェーダー。
+/// 貼り方は BlockSession.SetScenery、重ね方は FieldSide シェーダー。床の色は BlockSession.ApplyFloorColor が FieldFloor シェーダーに渡す。
 /// </summary>
 [CreateAssetMenu(menuName = "SO/FieldScenery")]
 public class SO_FieldScenery : ScriptableObject

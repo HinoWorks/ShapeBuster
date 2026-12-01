@@ -46,7 +46,7 @@ Material:
     - _EdgeX: 0
     - _EnableExternalAlpha: 0
     - _GlowWidth: 0.9
-    - _SceneBrightness: 0.4
+    - _SceneBrightness: 1
     - _SceneOn: 0
     - _SceneOpacity: 1
     - _SceneTile: 0
