@@ -72,6 +72,8 @@ public static class SkillTreeBonus
     public static float WallBoostDamageRate => Mathf.Max(0f, Sum(SkillParamTarget.Block, SkillParamStat.WallBoostDamage));
     /// <summary>分裂・幽霊が落とすEEへの加算倍率。0.2 で +20%。</summary>
     public static float EEDropRate => Mathf.Max(0f, Sum(SkillParamTarget.Block, SkillParamStat.EEDrop));
+    /// <summary>落とすAA全体への加算倍率。「収穫」（BlockHarvestRate）とは足さずに掛ける。0.1 で +10%。</summary>
+    public static float AADropRate => Mathf.Max(0f, Sum(SkillParamTarget.Block, SkillParamStat.AADrop));
 
     /// <summary>間隔のスキルの合計値（負の秒）から、実際の間隔を出す。スキルの説明の表示にも使う。</summary>
     public static float WallBoostIntervalFor(float skillValue)

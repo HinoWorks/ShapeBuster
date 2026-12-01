@@ -1264,12 +1264,6 @@ MonoBehaviour:
   - key: skill.1204.desc
     ja: "\u7BC4\u56F2\u304C [A] \u5927\u304D\u304F\u306A\u308B\u3002"
     en: 'Area size increases by [A]'
-  - key: skill.1205.name
-    ja: "\u6B8B\u7559"
-    en: Lingering
-  - key: skill.1205.desc
-    ja: "\u7BC4\u56F2\u653B\u6483\u304C [A] \u9577\u304F\u6B8B\u308B\u3002"
-    en: 'Area attacks last longer by [A]'
   - key: skill.1300.name
     ja: "\u30D3\u30FC\u30E0"
     en: Beam
@@ -1559,11 +1553,12 @@ MonoBehaviour:
       [A] \u4E0A\u304C\u308B\u3002"
     en: The chance that A dropped by blocks doubles goes up by [A].
   - key: skill.3002.name
-    ja: "\u6B8B\u7559"
-    en: Linger
+    ja: "\u7D30\u80DE\u306E\u53CE\u91CF"
+    en: Cell Yield
   - key: skill.3002.desc
-    ja: "\u8CC7\u6E90\u304C\u30C7\u30C3\u30C9\u30E9\u30A4\u30F3\u30670.4\u79D2\u6B8B\u308B\u3002"
-    en: Resources stay at the deadline for 0.4 seconds.
+    ja: "\u30BE\u30F3\u30D3\u304C\u843D\u3068\u3059\u30BE\u30F3\u30D3\u306E\u7D30\u80DE\u304C
+      [A] \u5897\u3048\u308B\u3002"
+    en: Zombies drop [A] more zombie cells.
   - key: skill.3010.name
     ja: "\u78C1\u77F3"
     en: Magnet
@@ -2228,3 +2223,12 @@ MonoBehaviour:
   - key: story.intro3
     ja: "\u3067\u3082\u3001\u30DC\u30FC\u30EB\u306A\u3089\u3042\u308B\u3002"
     en: But I still have a ball.
+  - key: ui.endless
+    ja: "\u30A8\u30F3\u30C9\u30EC\u30B9"
+    en: Endless
+  - key: ui.endless.best
+    ja: "\u30D9\u30B9\u30C8 {0}"
+    en: Best {0}
+  - key: ui.endless.newBest
+    ja: "\u65B0\u8A18\u9332\uFF01"
+    en: New Best!

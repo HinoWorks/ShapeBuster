@@ -138,6 +138,19 @@ public static class SOLoader
         }
     }
 
+    private static SO_VaccineData so_vaccineData;
+    public static SO_VaccineData VaccineData
+    {
+        get
+        {
+            if (so_vaccineData == null)
+            {
+                so_vaccineData = LoadSO<SO_VaccineData>(pathBase + nameof(SO_VaccineData));
+            }
+            return so_vaccineData;
+        }
+    }
+
     private static SO_SoundData so_soundData;
     public static SO_SoundData SoundData
     {

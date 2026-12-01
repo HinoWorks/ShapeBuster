@@ -60,6 +60,7 @@ public enum SkillParamStat
     WallBoostPower = 72, // 加速帯で上がる速さへの加算。素の +60% に足す。0.1 で +10%
     WallBoostDamage = 78, // 加速帯で速くなっている間の攻撃力への倍率。0.1 で +10%
     EEDrop = 79, // 分裂・幽霊が落とすEEへの倍率。0.2 で +20%
+    AADrop = 80, // 落とすAA全体（宝箱も）への倍率。BlockHarvest とは足さずに掛ける。0.1 で +10%
 
     // == Convert ==
     ConvertUnlock = 51, // 1以上で Convert タブを出す

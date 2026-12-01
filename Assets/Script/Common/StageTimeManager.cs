@@ -16,6 +16,8 @@ public class StageTimeManager : MonoBehaviour
     public int activeStageIndex { get; private set; }
     public bool isTimeRunning { get; private set; }
     public bool isStageCleared { get; private set; }
+    /// <summary>今のランがエンドレスモード（クリア済みの最後の段）か。ランを始めたときに決め、途中では変えない。</summary>
+    public bool isEndlessMode { get; private set; }
     public float Progress => stageMaxTime <= 0f ? 1f : Mathf.Clamp01(stageTime / stageMaxTime);
 
     bool isFailed;
@@ -40,6 +42,8 @@ public class StageTimeManager : MonoBehaviour
         switch (state)
         {
             case GameStateType.InGame_Ready:
+                // ステージが始まる前に終わっても、前のランの時間を記録しないようにする。
+                isEndlessMode = false;
                 break;
             case GameStateType.InGame:
                 StartStage();
@@ -80,6 +84,7 @@ public class StageTimeManager : MonoBehaviour
         stageTime = 0f;
         isStageCleared = false;
         isFailed = false;
+        isEndlessMode = IsEndlessStage(activeStageIndex);
         isTimeRunning = true;
     }
 
@@ -106,6 +111,32 @@ public class StageTimeManager : MonoBehaviour
     public void SetStageIndex(int index)
     {
         stageIndex = index;
+    }
+
+    /// <summary>
+    /// エンドレスモードになる段か。最後の段（12）をクリアすると、その段がエンドレスモードになり、生き残った時間を記録する。
+    /// ほかのクリア済みの段も、ボスは出ずに続くが、記録はしない。
+    /// </summary>
+    public static bool IsEndlessStage(int index)
+    {
+        var table = SOLoader.StageData;
+        if (table == null || table.stageDatas == null || SaveLoader.Inst == null) return false;
+        if (index > SaveLoader.Inst.ClearedStageIndex) return false;
+
+        int last = -1;
+        foreach (var stage in table.stageDatas)
+        {
+            if (stage != null && stage.stageIndex > last)
+                last = stage.stageIndex;
+        }
+        return last >= 0 && index == last;
+    }
+
+    /// <summary>エンドレスの記録の表示。1/100 秒まで出し、端数は切り捨てる（例：2:31.07）。</summary>
+    public static string FormatRecordTime(float seconds)
+    {
+        int total = Mathf.FloorToInt(Mathf.Max(0f, seconds) * 100f);
+        return $"{total / 6000}:{total / 100 % 60:00}.{total % 100:00}";
     }
 
     static StageData FindStageData(int index)

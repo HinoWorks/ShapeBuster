@@ -14,6 +14,10 @@ public class IngameRecordData
     public BigInteger damageDealt;
     public bool isCleared;
     public float stageTime;
+    /// <summary>エンドレスモードのラン。</summary>
+    public bool isEndless;
+    /// <summary>エンドレスモードで、自己ベストを更新した。</summary>
+    public bool isNewBest;
 
     public void Clear()
     {
@@ -22,6 +26,8 @@ public class IngameRecordData
         damageDealt = 0;
         isCleared = false;
         stageTime = 0f;
+        isEndless = false;
+        isNewBest = false;
     }
 
     public BigInteger GetResourceCount(ResourceType type)
@@ -122,6 +128,9 @@ public class IngameRecordManager : MonoBehaviour
         {
             Record.isCleared = stage.isStageCleared;
             Record.stageTime = stage.stageTime;
+            Record.isEndless = stage.isEndlessMode && !stage.isStageCleared;
+            Record.isNewBest = Record.isEndless && SaveLoader.Inst != null
+                && SaveLoader.Inst.Request_SaveEndlessBest(Record.stageTime);
         }
 
         isRecording = false;

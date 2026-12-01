@@ -11,8 +11,15 @@ public static class VaccineRuntime
 {
     /// <summary>ゲージを満たすまでに注ぐ回数。1 回でゲージが 10% 進む。</summary>
     public const int PourCount = 10;
-    /// <summary>ワクチンの合計の値段（DD）。試しの値。</summary>
-    public const long TotalCost = 1000;
+    /// <summary>ワクチンの合計の値段（DD）。SO_VaccineData の totalCost。</summary>
+    public static long TotalCost
+    {
+        get
+        {
+            var data = SOLoader.VaccineData;
+            return RoundTotalCost(data != null ? data.totalCost : SO_VaccineData.DefaultTotalCost);
+        }
+    }
     /// <summary>工程の数。注いだ回数 PourCount / StageCount ごと（20%）に 1 工程が終わる。</summary>
     public const int StageCount = 5;
 
@@ -36,6 +43,13 @@ public static class VaccineRuntime
     public static bool Cleared => cleared;
     /// <summary>1 回に注ぐ DD。</summary>
     public static long PourCost => TotalCost / PourCount;
+
+    /// <summary>合計の値段を、1 回ぶんに端数が出ないよう PourCount の倍数に切り上げる。1 回ぶんは 1 DD 以上。</summary>
+    public static int RoundTotalCost(int cost)
+    {
+        int perPour = Mathf.Clamp((int)(((long)cost + PourCount - 1) / PourCount), 1, int.MaxValue / PourCount);
+        return perPour * PourCount;
+    }
 
     /// <summary>終わった工程の数（0〜StageCount）。最後の工程が終わると満タン。</summary>
     public static int StagesDone

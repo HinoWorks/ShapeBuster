@@ -16,6 +16,8 @@ public class UI_ResultManager : MonoBehaviour
     [SerializeField] TextMeshProUGUI tmp_title;
     [SerializeField] Image progressFill;
     [SerializeField] TextMeshProUGUI tmp_progress;
+    [Tooltip("エンドレスモードの自己ベスト。ほかのステージでは出さない")]
+    [SerializeField] TextMeshProUGUI tmp_endlessBest;
     [SerializeField] UI_ResourceCounter[] resourceCounters;
     [Tooltip("アウトゲームへ進むボタン。クリアしたときは中央に出す")]
     [SerializeField] RectTransform outGameButton;
@@ -60,12 +62,13 @@ public class UI_ResultManager : MonoBehaviour
     void Apply(IngameRecordData record)
     {
         bool cleared = record != null && record.isCleared;
+        bool endless = record != null && record.isEndless;
         float stageTime = record != null ? record.stageTime : 0f;
 
         if (tmp_title != null)
         {
             Loc.UseFont(tmp_title);
-            tmp_title.text = Loc.Text(cleared ? "ui.result.clear" : "ui.result.end");
+            tmp_title.text = Loc.Text(cleared ? "ui.result.clear" : endless ? "ui.endless" : "ui.result.end");
         }
 
         if (background != null)
@@ -75,9 +78,10 @@ public class UI_ResultManager : MonoBehaviour
 
         int sec = Mathf.Max(0, Mathf.FloorToInt(stageTime));
         if (progressFill != null)
-            progressFill.fillAmount = ProgressRatio(stageTime);
+            progressFill.fillAmount = endless ? EndlessRatio(stageTime) : ProgressRatio(stageTime);
         if (tmp_progress != null)
-            tmp_progress.text = $"{sec / 60}:{sec % 60:00}";
+            tmp_progress.text = endless ? StageTimeManager.FormatRecordTime(stageTime) : $"{sec / 60}:{sec % 60:00}";
+        ApplyEndlessBest(record, endless);
 
         // 今回のプレイで手に入れた資源だけを出す。ボスの FF のように、拾わずに直接もらった分も記録に入っている。
         if (resourceCounters == null) return;
@@ -108,6 +112,28 @@ public class UI_ResultManager : MonoBehaviour
         }
         position.x = cleared ? 0f : outGameButtonX;
         outGameButton.anchoredPosition = position;
+    }
+
+    /// <summary>エンドレスモードだけ、自己ベストか「新記録」を出す。</summary>
+    void ApplyEndlessBest(IngameRecordData record, bool endless)
+    {
+        if (tmp_endlessBest == null) return;
+        tmp_endlessBest.gameObject.SetActive(endless);
+        if (!endless) return;
+
+        Loc.UseFont(tmp_endlessBest);
+        tmp_endlessBest.text = record.isNewBest
+            ? Loc.Text("ui.endless.newBest")
+            : Loc.Format("ui.endless.best", StageTimeManager.FormatRecordTime(EndlessBest()));
+    }
+
+    static float EndlessBest() => SaveLoader.Inst != null ? SaveLoader.Inst.EndlessBestTime : 0f;
+
+    /// <summary>エンドレスモードのゲージは、自己ベストに対する割合。</summary>
+    static float EndlessRatio(float stageTime)
+    {
+        float best = EndlessBest();
+        return best <= 0f ? 1f : Mathf.Clamp01(stageTime / best);
     }
 
     static float ProgressRatio(float stageTime)

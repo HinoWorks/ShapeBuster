@@ -12,6 +12,8 @@ public class UI_StageSelect : MonoBehaviour
     readonly List<int> stageIndexes = new();
 
     [SerializeField] TextMeshProUGUI tmp_stageLevel;
+    [Tooltip("クリア済みのステージに付ける星")]
+    [SerializeField] GameObject obj_clearStar;
     [SerializeField] HButton button_prev;
     [SerializeField] HButton button_next;
     [SerializeField] HButton button_start;
@@ -97,9 +99,18 @@ public class UI_StageSelect : MonoBehaviour
 
         int index = IndexOf(selectedStageIndex);
         bool hasStage = index >= 0;
+        RefreshClearStar(hasStage);
         SetInteractable(button_prev, hasStage && index > 0);
         SetInteractable(button_next, hasStage && index + 1 < stageIndexes.Count && CanSelect(stageIndexes[index + 1]));
         SetInteractable(button_start, hasStage && CanSelect(selectedStageIndex));
+    }
+
+    /// <summary>選んでいるステージがクリア済みなら、星を出す。</summary>
+    void RefreshClearStar(bool hasStage)
+    {
+        var save = SaveLoader.Inst;
+        if (obj_clearStar != null)
+            obj_clearStar.SetActive(hasStage && save != null && selectedStageIndex <= save.ClearedStageIndex);
     }
 
     static void SetInteractable(HButton button, bool interactable)

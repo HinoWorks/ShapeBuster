@@ -409,7 +409,7 @@ public class BlockSession : MonoBehaviour
             DropResources(point, reward, ResourceType.AA, piece.IsChest);
     }
 
-    /// <summary>落とす数にマイルストーンとステージの倍率（EE はスキルの倍率も）を掛ける。rate はブロックごとの倍率で、ステージの倍率と掛け合わせてから 1 回だけ丸める。</summary>
+    /// <summary>落とす数にマイルストーンとステージの倍率（AA・EE はスキルの倍率も）を掛ける。rate はブロックごとの倍率で、ステージの倍率と掛け合わせてから 1 回だけ丸める。</summary>
     int ScaleBreakCount(int count, ResourceType type, float rate = 1f)
     {
         if (count <= 0 || rate <= 0f) return 0;
@@ -425,6 +425,8 @@ public class BlockSession : MonoBehaviour
         }
         if (type == ResourceType.EE)
             rate *= 1f + SkillTreeBonus.EEDropRate;
+        else if (type == ResourceType.AA)
+            rate *= 1f + SkillTreeBonus.AADropRate;
         return StageEnemyScale.ScaleResourceCount(count, rate);
     }
 

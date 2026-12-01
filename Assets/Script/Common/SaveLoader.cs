@@ -229,6 +229,12 @@ public class SaveLoader : MonoBehaviour
     private bool clearedStageLoadFailed;
     public int ClearedStageIndex => clearedStageIndex;
 
+    private const string KEY_ENDLESS_BEST = "key_endlessBest";
+    /// <summary>エンドレスモードで生き残った時間の自己ベスト（秒）。まだ無ければ 0。</summary>
+    private float endlessBestTime;
+    private bool endlessBestLoadFailed;
+    public float EndlessBestTime => endlessBestTime;
+
     private readonly HashSet<ResourceType> corruptResources = new();
     private readonly Queue<Func<UniTask>> allQueue = new();
     private bool isProcessingQueue;
@@ -330,6 +336,7 @@ public class SaveLoader : MonoBehaviour
         LoadArtifactBlockCount();
         LoadTutorialShown();
         LoadClearedStage();
+        LoadEndlessBest();
         LoadMilestoneProgress();
         MilestoneRuntime.Bind();
         LoadBestiary();
@@ -739,6 +746,46 @@ public class SaveLoader : MonoBehaviour
     public int GetMaxSelectableStageIndex(int firstStageIndex)
     {
         return Mathf.Max(firstStageIndex, clearedStageIndex + 1);
+    }
+    #endregion
+
+
+    #region -- Endless --
+    /// <summary>
+    /// エンドレスモードの自己ベストを読む。失敗したら上書きしない。
+    /// </summary>
+    private void LoadEndlessBest()
+    {
+        endlessBestTime = 0f;
+        endlessBestLoadFailed = false;
+        try
+        {
+            if (!ES3.KeyExists(KEY_ENDLESS_BEST)) return;
+            endlessBestTime = Mathf.Max(0f, ES3.Load<float>(KEY_ENDLESS_BEST));
+        }
+        catch (Exception exception)
+        {
+            endlessBestLoadFailed = true;
+            endlessBestTime = 0f;
+            Debug.LogException(exception);
+        }
+    }
+
+    /// <summary>
+    /// 自己ベストを超えていれば保存して true を返す。
+    /// </summary>
+    public bool Request_SaveEndlessBest(float seconds)
+    {
+        if (seconds <= endlessBestTime) return false;
+        if (endlessBestLoadFailed)
+        {
+            Debug.LogError("Skip endless best save because loaded data is corrupt.");
+            return false;
+        }
+
+        endlessBestTime = seconds;
+        EnqueueMethod(() => ES3.Save(KEY_ENDLESS_BEST, endlessBestTime));
+        return true;
     }
     #endregion
 
