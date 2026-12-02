@@ -89,6 +89,8 @@ public static class SkillTreeBonus
     public static bool BestiaryUnlocked => Sum(SkillParamTarget.Block, SkillParamStat.BestiaryUnlock) >= 1f;
     /// <summary>ワクチンのタブを出す（スキルツリーの「ワクチン研究所」）。</summary>
     public static bool VaccineLabUnlocked => Sum(SkillParamTarget.Block, SkillParamStat.VaccineLabUnlock) >= 1f;
+    /// <summary>「わすれもの」のタブを出す（スキルツリーの「奥のかぎ」）。</summary>
+    public static bool ForgottenUnlocked => Sum(SkillParamTarget.Block, SkillParamStat.ForgottenUnlock) >= 1f;
     public static bool OwnsTurret => Sum(SkillParamTarget.Player, SkillParamStat.TurretUnlock) >= 1f;
     /// <summary>自動回収機が出る。</summary>
     public static bool OwnsCollector => Sum(SkillParamTarget.Player, SkillParamStat.CollectorUnlock) >= 1f;

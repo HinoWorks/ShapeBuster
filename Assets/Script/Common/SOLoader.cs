@@ -138,6 +138,19 @@ public static class SOLoader
         }
     }
 
+    private static SO_ForgottenData so_forgottenData;
+    public static SO_ForgottenData ForgottenData
+    {
+        get
+        {
+            if (so_forgottenData == null)
+            {
+                so_forgottenData = LoadSO<SO_ForgottenData>(pathBase + nameof(SO_ForgottenData));
+            }
+            return so_forgottenData;
+        }
+    }
+
     private static SO_VaccineData so_vaccineData;
     public static SO_VaccineData VaccineData
     {

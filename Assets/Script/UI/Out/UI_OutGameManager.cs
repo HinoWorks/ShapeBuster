@@ -11,6 +11,7 @@ public enum OutGame_MenuType
     Convert,
     Bestiary,
     Vaccine,
+    Forgotten,
 }
 
 public class UI_OutGameManager : MonoBehaviour
@@ -40,6 +41,10 @@ public class UI_OutGameManager : MonoBehaviour
     [SerializeField] GameObject obj_bestiaryNew;
 
     [SerializeField] UI_VaccineManager ui_vaccineManager;
+
+    [SerializeField] UI_ForgottenManager ui_forgottenManager;
+    [Tooltip("わすれものタブの「NEW」の印。見つけて、まだ開いていない物があるときに出す")]
+    [SerializeField] GameObject obj_forgottenNew;
 
     [SerializeField] UI_StageSelect ui_stageSelect;
     [SerializeField] UI_ConvertPanel convertPanel;
@@ -71,6 +76,9 @@ public class UI_OutGameManager : MonoBehaviour
         BestiaryRuntime.Changed.Subscribe(_ => RefreshBestiaryNew()).AddTo(this);
         if (ui_vaccineManager != null)
             ui_vaccineManager.Init_Once();
+        if (ui_forgottenManager != null)
+            ui_forgottenManager.Init_Once();
+        ForgottenRuntime.Changed.Subscribe(_ => RefreshForgottenNew()).AddTo(this);
         convertPanel?.Setup();
         GameEvent.AchieveEvent.SkillTreeUnlock.Subscribe(_ =>
         {
@@ -105,6 +113,7 @@ public class UI_OutGameManager : MonoBehaviour
 
         RefreshUnlockTabs();
         RefreshBestiaryNew();
+        RefreshForgottenNew();
         ActiveTabChange(OutGame_MenuType.SkillTree);
     }
 
@@ -112,6 +121,14 @@ public class UI_OutGameManager : MonoBehaviour
     {
         if (obj_bestiaryNew != null)
             obj_bestiaryNew.SetActive(BestiaryRuntime.HasUnseen);
+    }
+
+
+    /// <summary>わすれものタブの「NEW」。スキルを取って最後の物が見つかったときも出るよう、アウトゲームに入るたびにも見直す。</summary>
+    void RefreshForgottenNew()
+    {
+        if (obj_forgottenNew != null)
+            obj_forgottenNew.SetActive(ForgottenRuntime.HasUnseen);
     }
 
 
@@ -161,6 +178,8 @@ public class UI_OutGameManager : MonoBehaviour
         RefreshHeaderTab(OutGame_MenuType.Convert, SkillTreeBonus.ConvertUnlocked);
         RefreshHeaderTab(OutGame_MenuType.Bestiary, SkillTreeBonus.BestiaryUnlocked);
         RefreshHeaderTab(OutGame_MenuType.Vaccine, VaccineRuntime.Unlocked);
+        RefreshHeaderTab(OutGame_MenuType.Forgotten, ForgottenRuntime.Unlocked);
+        RefreshForgottenNew();
     }
 
     void RefreshHeaderTab(OutGame_MenuType menuType, bool open)
@@ -182,6 +201,8 @@ public class UI_OutGameManager : MonoBehaviour
             menuType = OutGame_MenuType.SkillTree;
         if (menuType == OutGame_MenuType.Vaccine && !VaccineRuntime.Unlocked)
             menuType = OutGame_MenuType.SkillTree;
+        if (menuType == OutGame_MenuType.Forgotten && !ForgottenRuntime.Unlocked)
+            menuType = OutGame_MenuType.SkillTree;
         if (currentState == menuType) return;
         currentState = menuType;
         foreach (var ui_outGameTab in ui_outGameTabs)
@@ -195,6 +216,8 @@ public class UI_OutGameManager : MonoBehaviour
             ui_bestiaryManager.Init(menuType == OutGame_MenuType.Bestiary);
         if (ui_vaccineManager != null)
             ui_vaccineManager.Init(menuType == OutGame_MenuType.Vaccine);
+        if (ui_forgottenManager != null)
+            ui_forgottenManager.Init(menuType == OutGame_MenuType.Forgotten);
         if (convertPanel != null)
             convertPanel.Show(menuType == OutGame_MenuType.Convert);
     }

@@ -68,6 +68,7 @@ public enum SkillParamStat
     MilestoneUnlock = 60, // 1以上で Milestone タブを出す
     VaccineLabUnlock = 66, // 1以上でワクチンのタブを出す。FF で開く不穏な一本道の先にある
     BestiaryUnlock = 67, // 1以上でゾンビ図鑑のタブを出す
+    ForgottenUnlock = 81, // 1以上で「わすれもの」のタブを出す。ワクチンを撒いたあとに出る「奥のかぎ」
 
     // == Player ==
     GlassSpawnRate = 27, // 敵が1体出るときの、ガラスカプセルの出現率。0.05 で 5%

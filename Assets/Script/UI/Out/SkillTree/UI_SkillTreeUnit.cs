@@ -269,6 +269,8 @@ public class UI_SkillTreeUnit : MonoBehaviour
         {
             case SkillTreeUnlockGate.LastJournalPage:
                 return JournalRuntime.UnlockedPages >= JournalRuntime.PageCount;
+            case SkillTreeUnlockGate.VaccineCleared:
+                return VaccineRuntime.Cleared;
             default:
                 return true;
         }

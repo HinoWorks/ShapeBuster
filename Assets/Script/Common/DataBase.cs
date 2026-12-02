@@ -47,6 +47,7 @@ public class DataBase : MonoBehaviour
         await DataLoad_BallData();
         await DataLoad_BestiaryData();
         await DataLoad_ConvertData();
+        await DataLoad_ForgottenData();
 
 #if UNITY_EDITOR
         Debug.Log($"<color=yellow>End Master Data update!</color>");
@@ -65,6 +66,8 @@ public class DataBase : MonoBehaviour
             EditorUtility.SetDirty(mSO_BestiaryData);
         if (SOLoader.ConvertData != null)
             EditorUtility.SetDirty(SOLoader.ConvertData);
+        if (SOLoader.ForgottenData != null)
+            EditorUtility.SetDirty(SOLoader.ForgottenData);
         Loc.Reload();
 
         // -- save --
@@ -176,6 +179,33 @@ public class DataBase : MonoBehaviour
         catch (Exception e)
         {
             Debug.LogWarning($"Convert の読み込みをスキップしました。{e.Message}");
+        }
+    }
+
+    // わすれもの（真相を匂わせる物）の調べる値段。Convert と同じく、間違いがあれば今の中身を残す。
+    private async UniTask DataLoad_ForgottenData()
+    {
+        var data = SOLoader.ForgottenData;
+        if (data == null)
+        {
+            Debug.LogWarning("SO_ForgottenData が無いので、Forgotten の読み込みをスキップしました。");
+            return;
+        }
+
+        try
+        {
+            var rows = CSVSerializer.ParseCSV(await DataLoad("Forgotten"));
+            if (!data.TryImport(rows, out string error))
+            {
+                Debug.LogWarning($"Forgotten は読み込まず、今の中身を残しました。{error}");
+                return;
+            }
+            foreach (var warning in data.Warnings())
+                Debug.LogWarning($"Forgotten：{warning}");
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"Forgotten の読み込みをスキップしました。{e.Message}");
         }
     }
 

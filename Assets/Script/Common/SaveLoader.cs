@@ -170,6 +170,9 @@ public class SaveLoader : MonoBehaviour
     private const string KEY_VACCINE = "key_vaccine"; // ゾンビワクチン
     private bool vaccineLoadFailed;
     private bool vaccineSaveQueued;
+    private const string KEY_FORGOTTEN = "key_forgotten"; // わすれもの（真相を匂わせる物）
+    private bool forgottenLoadFailed;
+    private bool forgottenSaveQueued;
     private const string KEY_CONVERT = "key_convert"; // 変換の途中経過
     private bool convertLoadFailed = true; // 読み終えるまでは、空の状態で上書きしないように書かせない
     private const string KEY_PLAY_TIME = "key_playTime"; // 総プレイ時間
@@ -273,6 +276,7 @@ public class SaveLoader : MonoBehaviour
         MilestoneRuntime.Flush();
         BestiaryRuntime.Flush();
         VaccineRuntime.Flush();
+        ForgottenRuntime.Flush();
         PlayTimeRecord.Flush();
         FlushQueue();
         if (Inst == this) Inst = null;
@@ -289,6 +293,7 @@ public class SaveLoader : MonoBehaviour
             MilestoneRuntime.Flush();
             BestiaryRuntime.Flush();
             VaccineRuntime.Flush();
+            ForgottenRuntime.Flush();
             FlushQueue();
         }
     }
@@ -302,6 +307,7 @@ public class SaveLoader : MonoBehaviour
         MilestoneRuntime.Flush();
         BestiaryRuntime.Flush();
         VaccineRuntime.Flush();
+        ForgottenRuntime.Flush();
         PlayTimeRecord.Flush();
         FlushQueue();
     }
@@ -342,6 +348,7 @@ public class SaveLoader : MonoBehaviour
         LoadBestiary();
         BestiaryRuntime.Bind();
         LoadVaccine();
+        LoadForgotten();
         LoadConvert();
         LoadPlayTime();
         SteamAchievements.Bind();
@@ -1249,6 +1256,62 @@ public class SaveLoader : MonoBehaviour
     #endregion
 
 
+    #region -- Forgotten --
+    /// <summary>
+    /// わすれもの（調べた数と開いた数）を読む。壊れているときは上書きしない。
+    /// </summary>
+    private void LoadForgotten()
+    {
+        forgottenLoadFailed = false;
+        try
+        {
+            if (!ES3.KeyExists(KEY_FORGOTTEN))
+            {
+                ForgottenRuntime.Replace(null);
+                return;
+            }
+
+            var save = ES3.Load<ForgottenSave>(KEY_FORGOTTEN);
+            if (save == null)
+            {
+                forgottenLoadFailed = true;
+                Debug.LogError("Forgotten save is corrupt.");
+                return;
+            }
+            ForgottenRuntime.Replace(save);
+        }
+        catch (Exception exception)
+        {
+            forgottenLoadFailed = true;
+            Debug.LogException(exception);
+        }
+    }
+
+    /// <summary>
+    /// 変化があればわすれものを保存する。連続した要求は1回にまとめる。
+    /// </summary>
+    public void Request_SaveForgotten()
+    {
+        if (forgottenLoadFailed || forgottenSaveQueued || !ForgottenRuntime.IsDirty) return;
+
+        forgottenSaveQueued = true;
+        EnqueueMethod(SaveForgotten);
+    }
+
+    private void SaveForgotten()
+    {
+        forgottenSaveQueued = false;
+        if (forgottenLoadFailed || !ForgottenRuntime.IsDirty) return;
+
+        int version = ForgottenRuntime.EditVersion;
+        ES3.Save(KEY_FORGOTTEN, ForgottenRuntime.Capture());
+        ForgottenRuntime.MarkSaved(version);
+        if (ForgottenRuntime.IsDirty)
+            Request_SaveForgotten();
+    }
+    #endregion
+
+
     #region -- Convert --
     /// <summary>
     /// 変換の途中経過を読む。壊れているときは上書きしない。
@@ -1537,6 +1600,7 @@ public class SaveLoader : MonoBehaviour
         MilestoneRuntime.Flush();
         BestiaryRuntime.Flush();
         VaccineRuntime.Flush();
+        ForgottenRuntime.Flush();
         PlayTimeRecord.Flush();
         FlushQueue();
     }

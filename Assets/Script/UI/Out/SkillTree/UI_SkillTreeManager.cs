@@ -28,6 +28,8 @@ public enum SkillTreeUnlockGate
     None,
     /// <summary>にっきの最後のページ（段 12 のクリアで読める journal.13）が出ている。</summary>
     LastJournalPage,
+    /// <summary>ワクチンを撒き終えた（エンディングを見た）。「奥のかぎ」に使う。</summary>
+    VaccineCleared,
 }
 
 /// <summary>スキルツリーの前提の方向（画面の見た目で上下左右と斜め）。</summary>

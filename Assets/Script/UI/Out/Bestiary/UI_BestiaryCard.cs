@@ -53,6 +53,12 @@ public class UI_BestiaryCard : MonoBehaviour
 
     public void Setup(int id, Action<int> select)
     {
+        Setup(id, UI_BestiaryManager.Portrait(id), select);
+    }
+
+    /// <summary>図鑑のほかの一覧（わすれもの）でカードを使うときの準備。絵を外から渡す。</summary>
+    public void Setup(int id, Sprite portrait, Action<int> select)
+    {
         Id = id;
         onSelect = select;
         if (button == null)
@@ -64,7 +70,7 @@ public class UI_BestiaryCard : MonoBehaviour
         }
         if (image_portrait != null)
         {
-            image_portrait.sprite = UI_BestiaryManager.Portrait(id);
+            image_portrait.sprite = portrait;
             image_portrait.preserveAspect = true;
             image_portrait.enabled = image_portrait.sprite != null;
         }
@@ -107,6 +113,28 @@ public class UI_BestiaryCard : MonoBehaviour
             var block = BestiaryRuntime.CheckResearch(Id);
             obj_ready.SetActive(block == BestiaryResearchBlock.None);
         }
+        if (obj_selected != null)
+            obj_selected.SetActive(selected);
+    }
+
+    /// <summary>
+    /// 図鑑のほかの一覧（わすれもの）で、中身を外から入れる。Lv は出さない。
+    /// revealed が false なら絵をシルエットにし、名前の代わりに name（「???」など）を出す。mark は「研究できる」の印の場所に出す印。
+    /// </summary>
+    public void Show(string name, bool revealed, bool isNew, bool mark, bool selected)
+    {
+        if (image_portrait != null)
+            image_portrait.color = revealed ? Color.white : Silhouette;
+        if (tmp_name != null)
+        {
+            Loc.UseFont(tmp_name);
+            tmp_name.SetText(name);
+        }
+        SetLevelVisible(false);
+        if (obj_new != null)
+            obj_new.SetActive(isNew);
+        if (obj_ready != null)
+            obj_ready.SetActive(mark);
         if (obj_selected != null)
             obj_selected.SetActive(selected);
     }
