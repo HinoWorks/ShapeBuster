@@ -1,0 +1,426 @@
+{
+	"key_playTime" : {
+		"__type" : "PlayTimeSave,Assembly-CSharp",
+		"value" : {
+			"totalSeconds" : 3084.4860584218986,
+			"ingameSeconds" : 1987.6301102309953
+		}
+	},
+	"key_bestiary" : {
+		"__type" : "BestiarySave,Assembly-CSharp",
+		"value" : {
+			"entries" : [
+				{
+					"id" : 1,
+					"count" : 1503,
+					"level" : 0,
+					"found" : true,
+					"seen" : true,
+					"bossStage" : -1,
+					"bossSeconds" : 0
+				},{
+					"id" : 101,
+					"count" : 3,
+					"level" : 0,
+					"found" : true,
+					"seen" : true,
+					"bossStage" : 0,
+					"bossSeconds" : 25.8186951
+				},{
+					"id" : 9,
+					"count" : 552,
+					"level" : 0,
+					"found" : true,
+					"seen" : true,
+					"bossStage" : -1,
+					"bossSeconds" : 0
+				},{
+					"id" : 7,
+					"count" : 133,
+					"level" : 0,
+					"found" : true,
+					"seen" : true,
+					"bossStage" : -1,
+					"bossSeconds" : 0
+				},{
+					"id" : 3,
+					"count" : 47,
+					"level" : 0,
+					"found" : true,
+					"seen" : true,
+					"bossStage" : -1,
+					"bossSeconds" : 0
+				},{
+					"id" : 900,
+					"count" : 4,
+					"level" : 0,
+					"found" : true,
+					"seen" : true,
+					"bossStage" : -1,
+					"bossSeconds" : 0
+				},{
+					"id" : 2,
+					"count" : 55,
+					"level" : 0,
+					"found" : true,
+					"seen" : true,
+					"bossStage" : -1,
+					"bossSeconds" : 0
+				},{
+					"id" : 102,
+					"count" : 1,
+					"level" : 0,
+					"found" : true,
+					"seen" : true,
+					"bossStage" : 3,
+					"bossSeconds" : 25.918869
+				}
+			]
+		}
+	},
+	"key_milestoneProgress" : {
+		"__type" : "MilestoneProgressSave,Assembly-CSharp",
+		"value" : {
+			"counters" : [
+				{
+					"track" : 10,
+					"key" : 0,
+					"value" : "1797"
+				},{
+					"track" : 2,
+					"key" : 0,
+					"value" : "208058"
+				},{
+					"track" : 3,
+					"key" : 0,
+					"value" : "76058"
+				},{
+					"track" : 1,
+					"key" : 0,
+					"value" : "1609"
+				},{
+					"track" : 8,
+					"key" : 0,
+					"value" : "12915"
+				},{
+					"track" : 11,
+					"key" : 0,
+					"value" : "1724"
+				},{
+					"track" : 12,
+					"key" : 0,
+					"value" : "26617"
+				},{
+					"track" : 13,
+					"key" : 0,
+					"value" : "15"
+				},{
+					"track" : 7,
+					"key" : 0,
+					"value" : "27"
+				},{
+					"track" : 8,
+					"key" : 5,
+					"value" : "4"
+				},{
+					"track" : 4,
+					"key" : 0,
+					"value" : "195"
+				},{
+					"track" : 5,
+					"key" : 0,
+					"value" : "4"
+				},{
+					"track" : 6,
+					"key" : 0,
+					"value" : "1"
+				},{
+					"track" : 14,
+					"key" : 0,
+					"value" : "45000"
+				},{
+					"track" : 15,
+					"key" : 0,
+					"value" : "4"
+				},{
+					"track" : 3,
+					"key" : 1,
+					"value" : "104573"
+				},{
+					"track" : 6,
+					"key" : 1,
+					"value" : "1"
+				},{
+					"track" : 14,
+					"key" : 1,
+					"value" : "45000"
+				},{
+					"track" : 8,
+					"key" : 1,
+					"value" : "200"
+				},{
+					"track" : 6,
+					"key" : 2,
+					"value" : "1"
+				},{
+					"track" : 14,
+					"key" : 2,
+					"value" : "50000"
+				},{
+					"track" : 8,
+					"key" : 2,
+					"value" : "219"
+				},{
+					"track" : 6,
+					"key" : 3,
+					"value" : "1"
+				},{
+					"track" : 14,
+					"key" : 3,
+					"value" : "55000"
+				},{
+					"track" : 3,
+					"key" : 2,
+					"value" : "27427"
+				},{
+					"track" : 9,
+					"key" : 0,
+					"value" : "195"
+				}
+			]
+		}
+	},
+	"SkillTreeData-3051" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-3051",
+			"level" : 1
+		}
+	},
+	"key_resource_ff" : {
+		"__type" : "string",
+		"value" : "2"
+	},
+	"SkillTreeData-3050" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-3050",
+			"level" : 2
+		}
+	},
+	"key_resource_bb" : {
+		"__type" : "string",
+		"value" : "13"
+	},
+	"SkillTreeData-4000" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-4000",
+			"level" : 2
+		}
+	},
+	"key_resource_aa" : {
+		"__type" : "string",
+		"value" : "1318"
+	},
+	"key_gameRecordData" : {
+		"__type" : "GameRecordDataSave,Assembly-CSharp",
+		"value" : {
+			"total_ingameCount" : "27",
+			"total_blockBreakCount" : "0",
+			"total_playerLevel" : "1",
+			"total_treasureCount" : "0",
+			"total_playerExp" : "0",
+			"total_totalDamage" : "193199",
+			"total_enemyDefeatCount" : "0",
+			"total_skillTreeCount" : "0",
+			"total_artifactCount" : "0",
+			"total_pickaxeCount" : "0",
+			"oneGame_blockBreakCount" : "0",
+			"oneGame_treasureCount" : "0",
+			"oneGame_playerExp" : "0",
+			"oneGame_totalDamage" : "14348",
+			"oneGame_enemyDefeatCount" : "0",
+			"oneGame_maxDepth" : "0"
+		}
+	},
+	"key_resource_cc" : {
+		"__type" : "string",
+		"value" : "114"
+	},
+	"SkillTreeData-5001" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-5001",
+			"level" : 1
+		}
+	},
+	"SkillTreeData-2013" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-2013",
+			"level" : 1
+		}
+	},
+	"SkillTreeData-1010" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-1010",
+			"level" : 1
+		}
+	},
+	"SkillTreeData-3010" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-3010",
+			"level" : 3
+		}
+	},
+	"SkillTreeData-2001" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-2001",
+			"level" : 3
+		}
+	},
+	"SkillTreeData-2012" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-2012",
+			"level" : 1
+		}
+	},
+	"SkillTreeData-1002" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-1002",
+			"level" : 3
+		}
+	},
+	"SkillTreeData-3070" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-3070",
+			"level" : 1
+		}
+	},
+	"SkillTreeData-1001" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-1001",
+			"level" : 3
+		}
+	},
+	"SkillTreeData-2011" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-2011",
+			"level" : 1
+		}
+	},
+	"SkillTreeData-2010" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-2010",
+			"level" : 1
+		}
+	},
+	"key_clearedStage" : {
+		"__type" : "int",
+		"value" : 3
+	},
+	"SkillTreeData-5000" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-5000",
+			"level" : 1
+		}
+	},
+	"SkillTreeData-1070" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-1070",
+			"level" : 1
+		}
+	},
+	"SkillTreeData-1040" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-1040",
+			"level" : 4
+		}
+	},
+	"SkillTreeData-2003" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-2003",
+			"level" : 1
+		}
+	},
+	"SkillTreeData-1030" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-1030",
+			"level" : 5
+		}
+	},
+	"SkillTreeData-1080" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-1080",
+			"level" : 1
+		}
+	},
+	"SkillTreeData-2002" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-2002",
+			"level" : 2
+		}
+	},
+	"SkillTreeData-1000" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-1000",
+			"level" : 5
+		}
+	},
+	"SkillTreeData-2000" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-2000",
+			"level" : 1
+		}
+	},
+	"SkillTreeData-5002" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-5002",
+			"level" : 1
+		}
+	},
+	"SkillTreeData-3000" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-3000",
+			"level" : 1
+		}
+	},
+	"SkillTreeData-1100" : {
+		"__type" : "SkillTreeData,Assembly-CSharp",
+		"value" : {
+			"key" : "SkillTreeData-1100",
+			"level" : 1
+		}
+	},
+	"key_tutorialShown" : {
+		"__type" : "System.Collections.Generic.List`1[[System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]],mscorlib",
+		"value" : [
+			1000
+		]
+	},
+	"key_createInitialData" : {
+		"__type" : "bool",
+		"value" : true
+	}
+}
