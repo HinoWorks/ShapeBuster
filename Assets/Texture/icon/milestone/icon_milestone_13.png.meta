@@ -1,10 +1,16 @@
 fileFormatVersion: 2
-guid: 01a9d781005c843a291cca9a39f4903a
+guid: ed8e2a7b2f8d242228e695e9bbd8163e
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8165556379043575182
-    second: icon_milestone_40005_0
+      213: 5583172765774594556
+    second: icon_milestone_13_0
+  - first:
+      213: -4470089692056702483
+    second: icon_milestone_13_1
+  - first:
+      213: 5317022157221345330
+    second: icon_milestone_13_2
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +106,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: icon_milestone_40005_0
+      name: icon_milestone_13_0
       rect:
         serializedVersion: 2
         x: 0
-        y: 0
-        width: 32
-        height: 32
+        y: 1
+        width: 12
+        height: 12
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +121,52 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e8531568342e15170800000000000000
-      internalID: 8165556379043575182
+      spriteID: cf141afac0a6b7d40800000000000000
+      internalID: 5583172765774594556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_milestone_13_1
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 11
+        width: 22
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de133decb1d07f1c0800000000000000
+      internalID: -4470089692056702483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_milestone_13_2
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 1
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2383f003b7bd9c940800000000000000
+      internalID: 5317022157221345330
       vertices: []
       indices: 
       edges: []
@@ -135,7 +185,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      icon_milestone_40005_0: 8165556379043575182
+      icon_milestone_13_0: 5583172765774594556
+      icon_milestone_13_1: -4470089692056702483
+      icon_milestone_13_2: 5317022157221345330
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

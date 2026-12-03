@@ -1,13 +1,10 @@
 fileFormatVersion: 2
-guid: c70dfdf666e9048ff81f87bad8c2e5d9
+guid: ebd69702c84f3482ca569e77568fdefa
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4799216513823240226
-    second: icon_milestone_30008_0
-  - first:
-      213: 1510782797803382139
-    second: icon_milestone_30008_1
+      213: -4495435937370896991
+    second: icon_milestone_15_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -103,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: icon_milestone_30008_0
+      name: icon_milestone_15_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 5
-        width: 19
-        height: 27
+        x: 4
+        y: 1
+        width: 27
+        height: 30
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -118,30 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: edf806d0202c56db0800000000000000
-      internalID: -4799216513823240226
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: icon_milestone_30008_1
-      rect:
-        serializedVersion: 2
-        x: 23
-        y: 0
-        width: 9
-        height: 14
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b7567db33f067f410800000000000000
-      internalID: 1510782797803382139
+      spriteID: 1a58b7235d00d91c0800000000000000
+      internalID: -4495435937370896991
       vertices: []
       indices: 
       edges: []
@@ -160,8 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      icon_milestone_30008_0: -4799216513823240226
-      icon_milestone_30008_1: 1510782797803382139
+      icon_milestone_15_0: -4495435937370896991
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

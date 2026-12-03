@@ -60,24 +60,12 @@ MonoBehaviour:
   - key: milestone.2.bonus
     ja: "\u30AF\u30EA\u30C6\u30A3\u30AB\u30EB\u7387"
     en: Critical Rate
-  - key: milestone.3.title
-    ja: "\u7DCF\u30AF\u30EA\u30A2\u6642\u9593"
-    en: Total Clear Time
-  - key: milestone.3.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.4.title
-    ja: "\u7DCF\u30AF\u30EA\u30A2"
-    en: Total Clears
-  - key: milestone.4.bonus
-    ja: "\u767A\u5C04\u9593\u9694"
-    en: Shot Interval
   - key: milestone.5.title
     ja: "\u7DCF\u30D7\u30EC\u30A4"
     en: Total Plays
   - key: milestone.5.bonus
-    ja: "\u7403\u901F"
-    en: Ball Speed
+    ja: "\u5168\u30DC\u30FC\u30EB\u306E\u653B\u6483\u529B"
+    en: All Ball Damage
   - key: milestone.6.title
     ja: "\u30AF\u30EA\u30C6\u30A3\u30AB\u30EB\u56DE\u6570"
     en: Total Criticals
@@ -90,24 +78,36 @@ MonoBehaviour:
   - key: milestone.7.bonus
     ja: "\u30CE\u30FC\u30DE\u30EB\u306E\u6570"
     en: Normal Balls
-  - key: milestone.8.title
-    ja: "\u56DE\u53CE\u56DE\u6570"
-    en: Returns
-  - key: milestone.8.bonus
-    ja: "\u62FE\u3046\u7BC4\u56F2"
+  - key: milestone.12.title
+    ja: "\u30B9\u30C6\u30FC\u30B8\u30AF\u30EA\u30A2"
+    en: Stage Clear
+  - key: milestone.12.bonus
+    ja: "\u767A\u5C04\u9593\u9694"
+    en: Shot Interval
+  - key: milestone.13.title
+    ja: "\u9023\u7D9A\u30D2\u30C3\u30C8"
+    en: Hit Chain
+  - key: milestone.13.bonus
+    ja: "\u30AF\u30EA\u30C6\u30A3\u30AB\u30EB\u7387"
+    en: Critical Rate
+  - key: milestone.14.title
+    ja: "\u30B9\u30AD\u30EB\u306E\u5F37\u5316"
+    en: Skill Upgrades
+  - key: milestone.14.bonus
+    ja: "AA\u306E\u5165\u624B"
+    en: AA Gain
+  - key: milestone.15.title
+    ja: "\u56F3\u9451\u306E\u7814\u7A76"
+    en: Bestiary Research
+  - key: milestone.15.bonus
+    ja: "\u62FE\u3048\u308B\u7BC4\u56F2"
     en: Pickup Range
-  - key: milestone.9.title
-    ja: "\u6700\u9AD8\u30C0\u30E1\u30FC\u30B8\u66F4\u65B0"
-    en: Best Damage Updates
-  - key: milestone.9.bonus
+  - key: milestone.16.title
+    ja: "\u6700\u9AD8\u30C0\u30E1\u30FC\u30B8"
+    en: Best Hit
+  - key: milestone.16.bonus
     ja: "\u7403\u901F"
     en: Ball Speed
-  - key: milestone.10.title
-    ja: "\u6700\u77ED\u30AF\u30EA\u30A2\u66F4\u65B0"
-    en: Best Clear Updates
-  - key: milestone.10.bonus
-    ja: "\u5168\u30DC\u30FC\u30EB\u306E\u653B\u6483\u529B"
-    en: All Ball Damage
   - key: milestone.10000.title
     ja: "\u901A\u5E38\u30D6\u30ED\u30C3\u30AF\u7834\u58CA"
     en: Normal Block Breaks
@@ -192,120 +192,6 @@ MonoBehaviour:
   - key: milestone.20011.bonus
     ja: "\u30AA\u30FC\u30C8\u30D3\u30FC\u30E0\u306E\u653B\u6483\u529B"
     en: Auto Beam Attack
-  - key: milestone.30000.title
-    ja: "\u30B9\u30C6\u30FC\u30B80\u30AF\u30EA\u30A2"
-    en: Stage 0 Clears
-  - key: milestone.30000.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.30001.title
-    ja: "\u30B9\u30C6\u30FC\u30B81\u30AF\u30EA\u30A2"
-    en: Stage 1 Clears
-  - key: milestone.30001.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.30002.title
-    ja: "\u30B9\u30C6\u30FC\u30B82\u30AF\u30EA\u30A2"
-    en: Stage 2 Clears
-  - key: milestone.30002.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.30003.title
-    ja: "\u30B9\u30C6\u30FC\u30B83\u30AF\u30EA\u30A2"
-    en: Stage 3 Clears
-  - key: milestone.30003.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.30004.title
-    ja: "\u30B9\u30C6\u30FC\u30B84\u30AF\u30EA\u30A2"
-    en: Stage 4 Clears
-  - key: milestone.30004.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.30005.title
-    ja: "\u30B9\u30C6\u30FC\u30B85\u30AF\u30EA\u30A2"
-    en: Stage 5 Clears
-  - key: milestone.30005.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.30006.title
-    ja: "\u30B9\u30C6\u30FC\u30B86\u30AF\u30EA\u30A2"
-    en: Stage 6 Clears
-  - key: milestone.30006.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.30007.title
-    ja: "\u30B9\u30C6\u30FC\u30B87\u30AF\u30EA\u30A2"
-    en: Stage 7 Clears
-  - key: milestone.30007.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.30008.title
-    ja: "\u30B9\u30C6\u30FC\u30B88\u30AF\u30EA\u30A2"
-    en: Stage 8 Clears
-  - key: milestone.30008.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.30009.title
-    ja: "\u30B9\u30C6\u30FC\u30B89\u30AF\u30EA\u30A2"
-    en: Stage 9 Clears
-  - key: milestone.30009.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.30010.title
-    ja: "\u30B9\u30C6\u30FC\u30B810\u30AF\u30EA\u30A2"
-    en: Stage 10 Clears
-  - key: milestone.30010.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.30011.title
-    ja: "\u30B9\u30C6\u30FC\u30B811\u30AF\u30EA\u30A2"
-    en: Stage 11 Clears
-  - key: milestone.30011.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.30012.title
-    ja: "\u30B9\u30C6\u30FC\u30B812\u30AF\u30EA\u30A2"
-    en: Stage 12 Clears
-  - key: milestone.30012.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.40000.title
-    ja: "AA\u306E\u7372\u5F97"
-    en: Total AA Gained
-  - key: milestone.40000.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.40001.title
-    ja: "BB\u306E\u7372\u5F97"
-    en: Total BB Gained
-  - key: milestone.40001.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.40002.title
-    ja: "CC\u306E\u7372\u5F97"
-    en: Total CC Gained
-  - key: milestone.40002.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.40003.title
-    ja: "DD\u306E\u7372\u5F97"
-    en: Total DD Gained
-  - key: milestone.40003.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.40004.title
-    ja: "EE\u306E\u7372\u5F97"
-    en: Total EE Gained
-  - key: milestone.40004.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
-  - key: milestone.40005.title
-    ja: "FF\u306E\u7372\u5F97"
-    en: Total FF Gained
-  - key: milestone.40005.bonus
-    ja: "AA\u306E\u5165\u624B"
-    en: AA Gain
   - key: bestiary.1.name
     ja: "\u30BE\u30F3\u30D3"
     en: Zombie
@@ -2027,12 +1913,6 @@ MonoBehaviour:
   - key: option.version
     ja: "\u30D0\u30FC\u30B8\u30E7\u30F3 {0}"
     en: Version {0}
-  - key: milestone.11.title
-    ja: "\u30DC\u30B9\u6483\u7834"
-    en: Boss Clears
-  - key: milestone.11.bonus
-    ja: "\u30DC\u30B9\u3078\u306E\u653B\u6483\u529B"
-    en: Boss Damage
   - key: ui.guide.hold
     ja: "\u9577\u62BC\u3057\uFF1A\u767A\u5C04\u4F4D\u7F6E\u3068\u65B9\u5411\u3092\u6C7A\u3081\u308B"
     en: 'Hold: set launch point and direction'
@@ -2405,3 +2285,9 @@ MonoBehaviour:
     ja: "\u308F\u3059\u308C\u3082\u306E\u306E\u30BF\u30D6\u304C\u958B\u304F\u3002\u7814\u7A76\u6240\u306E\u5965\u306B\u3001\u307E\u3060\u958B\u3051\u3066\u3044\u306A\u3044\u90E8\u5C4B\u304C\u3042\u308B\u3002\u304B\u304E\u306F\u305A\u3063\u3068\u6301\u3063\u3066\u3044\u305F\u6C17\u304C\u3059\u308B\u3002"
     en: Opens the Left Behind tab. There's a room deep in the lab I haven't opened
       yet. I feel like I've had the key all along.
+  - key: ui.unit.piece
+    ja: "\u500B"
+    en: 
+  - key: ui.unit.times
+    ja: "\u500D"
+    en: x

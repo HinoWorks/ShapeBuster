@@ -321,6 +321,7 @@ public class BlockBall : MonoBehaviour
             }
 
             hitsBefore++;
+            MilestoneRuntime.NoteHitChain(hitsBefore);
             var splash = SkillTreeBonus.RollHit(Kind, 0, boss);
             int area = splash.damage;
             float proc = SkillTreeBonus.ProcChance(Kind);

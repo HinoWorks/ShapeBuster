@@ -34,6 +34,74 @@ public static class MilestoneRuntime
         GameEvent.UI.ResourceMod_Ingame.Subscribe(OnResource).AddTo(subscriptions);
         GameEvent.Stage.Cleared.Subscribe(_ => OnStageCleared()).AddTo(subscriptions);
         GameEvent.GameState.SetGameState.Subscribe(OnGameState).AddTo(subscriptions);
+        BestiaryRuntime.Changed.Subscribe(_ => SyncBestiaryLevels()).AddTo(subscriptions);
+        bestHitChain = -1;
+        bestHitDamage = -1;
+        // 前のセーブでクリア済みのステージも、到達として数える。
+        SyncStageReached();
+        SyncSkillLevels();
+    }
+
+    /// <summary>
+    /// クリアした最後のステージ（SaveLoader.ClearedStageIndex）を、StageReached に合わせる。値は増えるだけで、減らさない。
+    /// ステージをクリアしたときと、デバッグでステージを解放したときにも呼ぶ。
+    /// </summary>
+    public static void SyncStageReached()
+    {
+        if (!bound || SaveLoader.Inst == null) return;
+        RaiseTo(MilestoneTrack.StageReached, SaveLoader.Inst.ClearedStageIndex + 1);
+    }
+
+    /// <summary>買ったスキルの Lv の合計（SkillTreeBonus.TotalLevel）に合わせる。スキルを強化したときと、起動して復元したときに呼ばれる。</summary>
+    public static void SyncSkillLevels()
+    {
+        if (!bound) return;
+        RaiseTo(MilestoneTrack.SkillLevelTotal, SkillTreeBonus.TotalLevel);
+    }
+
+    /// <summary>図鑑の研究 Lv の合計に合わせる。研究したときと、セーブを読み込んだときに呼ぶ。</summary>
+    public static void SyncBestiaryLevels()
+    {
+        if (!bound) return;
+        int total = 0;
+        foreach (var state in BestiaryRuntime.All)
+            total += Mathf.Max(0, state.level);
+        RaiseTo(MilestoneTrack.BestiaryLevelTotal, total);
+    }
+
+    static int bestHitChain = -1;
+    static int bestHitDamage = -1;
+
+    /// <summary>1 回の攻撃のダメージ。自己ベストを超えたら記録する。攻撃のたびに呼ばれるので、記録は手元に持って比べる。</summary>
+    static void NoteBestHit(int damage)
+    {
+        if (bestHitDamage < 0)
+            bestHitDamage = MilestoneProgress.GetInt(MilestoneTrack.BestHitDamage, 0);
+        if (damage <= bestHitDamage) return;
+        bestHitDamage = damage;
+        RaiseTo(MilestoneTrack.BestHitDamage, damage);
+    }
+
+    /// <summary>ボールが当てた回数（発射から数えて hits 回目）。自己ベストを超えたら記録する。ヒットのたびに呼ばれるので、記録は手元に持って比べる。</summary>
+    public static void NoteHitChain(int hits)
+    {
+        if (!bound) return;
+        if (bestHitChain < 0)
+            bestHitChain = MilestoneProgress.GetInt(MilestoneTrack.BestHitChain, 0);
+        if (hits <= bestHitChain) return;
+        bestHitChain = hits;
+        RaiseTo(MilestoneTrack.BestHitChain, hits);
+    }
+
+    /// <summary>
+    /// 「今の値」を数える記録を、target まで引き上げる。下げることはない。
+    /// 差の分だけ Add するので、段階に届いたときの通知もふつうの記録と同じように出る。
+    /// </summary>
+    static void RaiseTo(MilestoneTrack track, BigInteger target)
+    {
+        var current = MilestoneProgress.Get(track, 0);
+        if (target > current)
+            Add(track, 0, target - current);
     }
 
     public static BigInteger GetProgress(MilestoneTrack track, int key)
@@ -102,6 +170,7 @@ public static class MilestoneRuntime
 
         var amount = new BigInteger(info.damage);
         Add(MilestoneTrack.TotalDamage, 0, amount);
+        NoteBestHit(info.damage);
         if (info.attackIndex >= 0)
             Add(MilestoneTrack.BallDamage, info.attackIndex, amount);
     }

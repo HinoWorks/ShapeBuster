@@ -190,6 +190,9 @@ public class UI_MileStoneUnit : MonoBehaviour
         if (value < 0) value = BigInteger.Zero;
         if (unit == MilestoneUnit.Seconds)
             return FormatSeconds(value);
+        // 値はクリアしたステージの数。0 から数えるステージ番号にして出す。
+        if (unit == MilestoneUnit.Stage)
+            return value <= 0 ? "-" : (value - 1).ToString();
         return StaticManager.Get_BigintegerToString(value);
     }
 

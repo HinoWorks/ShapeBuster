@@ -347,6 +347,7 @@ public class SaveLoader : MonoBehaviour
         MilestoneRuntime.Bind();
         LoadBestiary();
         BestiaryRuntime.Bind();
+        MilestoneRuntime.SyncBestiaryLevels();
         LoadVaccine();
         LoadForgotten();
         LoadConvert();
@@ -745,6 +746,7 @@ public class SaveLoader : MonoBehaviour
 
         clearedStageIndex = stageIndex;
         EnqueueMethod(() => ES3.Save(KEY_CLEARED_STAGE, clearedStageIndex));
+        MilestoneRuntime.SyncStageReached();
     }
 
     /// <summary>

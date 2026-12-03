@@ -22,6 +22,11 @@ public enum MilestoneTrack
     BestClearMillis = 14, //内部記録。ステージごとの最短クリア（ミリ秒）
     BestClearUpdates = 15, //ステージの最短クリアを更新した回数。記録値そのものは BestClearMillis が持つ
     ClaimedTier = 16, //内部記録。受け取り済み段階
+    BestHitChain = 18, //1 個のボールが、発射から戻るまでに当てた最多の回数（自己ベスト）
+    SkillLevelTotal = 19, //買ったスキルの Lv の合計
+    BestiaryLevelTotal = 20, //ゾンビ図鑑の研究 Lv の合計
+    BestHitDamage = 21, //1 回の攻撃で与えた最大のダメージ（自己ベスト）。画面に出るダメージの数字と同じで、残り HP を超えた分も含む
+    StageReached = 17, //クリアした最後のステージ index + 1（まだなら 0）。ステージ 0 をクリアで 1。表示は MilestoneUnit.Stage
 }
 
 /// <summary>
@@ -63,6 +68,7 @@ public enum MilestoneUnit
     Count, //回数として表示
     Damage, //ダメージとして表示
     Seconds, //秒として表示。90 は 1:30
+    Stage, //ステージ番号として表示。値から 1 を引く（StageReached 用。3 はステージ 2）。0 は「-」
 }
 
 /// <summary>UI が固定IDで引くときの基準。個別枠は基準値 + index。</summary>
@@ -128,27 +134,49 @@ public struct MilestoneState
 
     public string FormatPerTier()
     {
-        return MilestoneText.Format(apply, bonusPerTier);
+        return MilestoneText.Format(apply, bonusPerTier, stat);
     }
 
     public string FormatCurrent()
     {
-        return MilestoneText.Format(apply, currentBonus);
+        return MilestoneText.Format(apply, currentBonus, stat);
     }
 }
 
 public static class MilestoneText
 {
-    public static string Format(MilestoneApply apply, float value)
+    public static string Format(MilestoneApply apply, float value, MilestoneBonusStat stat)
     {
         if (apply == MilestoneApply.AddPercent)
             return $"{value * 100f:+0.#;-0.#;0}%";
 
-        if (Math.Abs(value - Math.Round(value)) < 0.001f)
-            return $"{value:+0;-0;0}";
+        string number = Math.Abs(value - Math.Round(value)) < 0.001f
+            ? $"{value:+0;-0;0}"
+            // 発射間隔は 1 段階 0.01 秒なので、小数第 3 位まで出す。
+            : $"{value:+0.###;-0.###;0}";
+        return number + Unit(stat);
+    }
 
-        // 発射間隔は 1 段階 0.005 秒なので、小数第 3 位まで出す。
-        return $"{value:+0.###;-0.###;0}";
+    /// <summary>
+    /// 数をそのまま足す効果（Add）の単位。秒はスキルの詳細と同じく数字との間をあける。
+    /// 英語は「個」を付けない。
+    /// </summary>
+    static string Unit(MilestoneBonusStat stat)
+    {
+        switch (stat)
+        {
+            case MilestoneBonusStat.ShotInterval:
+            case MilestoneBonusStat.PoisonDuration:
+                return " " + Loc.Content("ui.unit.sec", "sec");
+            case MilestoneBonusStat.BallCount:
+            case MilestoneBonusStat.BallOrbitCount:
+                // 英語では数に単位を付けない（Locale は英語が空だと日本語を出すので、ここで分ける）。
+                return Loc.Language == GameLanguage.Ja ? Loc.Content("ui.unit.piece", "個") : "";
+            case MilestoneBonusStat.BallCritDamage:
+                return Loc.Content("ui.unit.times", "x");
+            default:
+                return "";
+        }
     }
 }
 

@@ -24,6 +24,18 @@ public static class SkillTreeBonus
     }
 
     static readonly Dictionary<int, Contribution> bySkill = new();
+    static readonly Dictionary<int, int> levels = new();
+
+    /// <summary>買ったスキルの Lv の合計。マイルストーン「スキルの強化」が数える。</summary>
+    public static int TotalLevel
+    {
+        get
+        {
+            int total = 0;
+            foreach (var level in levels.Values) total += level;
+            return total;
+        }
+    }
 
     public static float GlassSpawnRate => Mathf.Clamp01(Sum(SkillParamTarget.Player, SkillParamStat.GlassSpawnRate));
 
@@ -357,6 +369,7 @@ public static class SkillTreeBonus
     public static void Clear()
     {
         bySkill.Clear();
+        levels.Clear();
     }
 
     public static void SetLevel(int skillIndex, SkillTreeBase skill, int level)
@@ -364,8 +377,11 @@ public static class SkillTreeBonus
         if (skill == null || level <= 0)
         {
             bySkill.Remove(skillIndex);
+            levels.Remove(skillIndex);
             return;
         }
+        levels[skillIndex] = level;
+        MilestoneRuntime.SyncSkillLevels();
 
         bySkill[skillIndex] = new Contribution
         {

@@ -1,13 +1,10 @@
 fileFormatVersion: 2
-guid: 72b8612413f70480985cb50ecfc42307
+guid: 4df355d7ee75d4f42bd36ad8d6a11bf0
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -365214621209061144
-    second: icon_milestone_9_0
-  - first:
-      213: 3799096703523615014
-    second: icon_milestone_9_1
+      213: -7718067075701733361
+    second: icon_milestone_12_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -103,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: icon_milestone_9_0
+      name: icon_milestone_12_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 2
-        width: 26
-        height: 25
+        x: 1
+        y: 0
+        width: 31
+        height: 31
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -118,30 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8e81e0cac3f7eeaf0800000000000000
-      internalID: -365214621209061144
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: icon_milestone_9_1
-      rect:
-        serializedVersion: 2
-        x: 20
-        y: 19
-        width: 11
-        height: 12
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 621f1e8c25a19b430800000000000000
-      internalID: 3799096703523615014
+      spriteID: f08092003eae3e490800000000000000
+      internalID: -7718067075701733361
       vertices: []
       indices: 
       edges: []
@@ -160,8 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      icon_milestone_9_0: -365214621209061144
-      icon_milestone_9_1: 3799096703523615014
+      icon_milestone_12_0: -7718067075701733361
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
