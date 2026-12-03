@@ -914,8 +914,8 @@ MonoBehaviour:
     paramStat: 0
     deltaValue: 0
   - baseSkillIndex: 9004
-    skillName: "\u7A7A\u3063\u307D\u306E\u6ABB"
-    jpSkillName: "\u7A7A\u3063\u307D\u306E\u6ABB"
+    skillName: "\u7DD1\u306E\u304B\u3051\u3089"
+    jpSkillName: "\u7DD1\u306E\u304B\u3051\u3089"
     icon: {fileID: 21300000, guid: bc4f8fae0c1144ae59fcb6dbf8a22068, type: 3}
     maxLevel: 1
     unit: NA
