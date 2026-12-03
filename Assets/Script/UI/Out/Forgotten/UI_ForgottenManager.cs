@@ -209,7 +209,7 @@ public class UI_ForgottenManager : MonoBehaviour
         if (obj_paper != null && obj_paper.activeSelf != !string.IsNullOrEmpty(text))
             obj_paper.SetActive(!string.IsNullOrEmpty(text));
         SetText(tmp_text, text);
-        // ひとことの無い物（ボールの箱など）は、空の枠を出さない。
+        // ひとことの無い物（黒こげの部屋など）は、空の枠を出さない。
         string comment = found ? Loc.Content(Key(selectedIndex, "comment"), "") : "";
         SetText(tmp_comment, comment);
         if (commentScroll != null && commentScroll.gameObject.activeSelf == string.IsNullOrEmpty(comment))
