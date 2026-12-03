@@ -206,8 +206,9 @@ public class UI_SkillTreeDetail : MonoBehaviour
 
         if (obj_complete != null)
             obj_complete.SetActive(isMaxLevel);
+        // 値段のない段（奥のかぎ 9007 など、何も払わずに取れるもの）は、値段の段ごと隠す。
         if (obj_resourceRoot != null)
-            obj_resourceRoot.SetActive(!isMaxLevel);
+            obj_resourceRoot.SetActive(!isMaxLevel && requredResources.Count > 0);
         gameObject.SetActive(true);
     }
 

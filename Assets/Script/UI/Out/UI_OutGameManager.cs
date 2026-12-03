@@ -35,6 +35,8 @@ public class UI_OutGameManager : MonoBehaviour
 
     [SerializeField] UI_MileStoneManager ui_mileStoneManager;
     public UI_MileStoneManager UI_MileStoneManager => ui_mileStoneManager;
+    [Tooltip("マイルストーンタブの「！」の印。受け取れる段階が 1 つでもあるときに出す")]
+    [SerializeField] GameObject obj_milestoneClaim;
 
     [SerializeField] UI_BestiaryManager ui_bestiaryManager;
     [Tooltip("図鑑タブの「NEW」の印。発見して、まだ開いていない項目があるときに出す")]
@@ -74,6 +76,11 @@ public class UI_OutGameManager : MonoBehaviour
         if (ui_bestiaryManager != null)
             ui_bestiaryManager.Init_Once();
         BestiaryRuntime.Changed.Subscribe(_ => RefreshBestiaryNew()).AddTo(this);
+        // 受け取ったとき（ClaimedTier）と、新しく段階に届いたときに出し直す。ダメージなどの記録は毎回来るので、見ない。
+        MilestoneRuntime.ProgressChanged
+            .Where(change => change.track == MilestoneTrack.ClaimedTier)
+            .Subscribe(_ => RefreshMilestoneClaim()).AddTo(this);
+        MilestoneRuntime.TierReached.Subscribe(_ => RefreshMilestoneClaim()).AddTo(this);
         if (ui_vaccineManager != null)
             ui_vaccineManager.Init_Once();
         if (ui_forgottenManager != null)
@@ -114,7 +121,16 @@ public class UI_OutGameManager : MonoBehaviour
         RefreshUnlockTabs();
         RefreshBestiaryNew();
         RefreshForgottenNew();
+        RefreshMilestoneClaim();
         ActiveTabChange(OutGame_MenuType.SkillTree);
+    }
+
+    /// <summary>受け取れるマイルストーンがあれば、タブに印を出す。インゲーム中は画面が出ていないので、アウトゲームに戻ったときにまとめて見る。</summary>
+    void RefreshMilestoneClaim()
+    {
+        if (obj_milestoneClaim == null) return;
+        if (canvas != null && !canvas.enabled) return;
+        obj_milestoneClaim.SetActive(MilestoneRuntime.HasClaimable);
     }
 
     void RefreshBestiaryNew()

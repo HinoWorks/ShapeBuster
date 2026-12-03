@@ -40,6 +40,8 @@ public static class MilestoneRuntime
         // 前のセーブでクリア済みのステージも、到達として数える。
         SyncStageReached();
         SyncSkillLevels();
+        // 目標を変えて段階が減ったときの、受け取りすぎの記録を直す。
+        TrimClaims();
     }
 
     /// <summary>
@@ -107,6 +109,43 @@ public static class MilestoneRuntime
     public static BigInteger GetProgress(MilestoneTrack track, int key)
     {
         return MilestoneProgress.Get(track, key);
+    }
+
+    /// <summary>
+    /// 受け取り済みの記録が、今届いている段階より多い項目は、届いている段階まで下げる。
+    /// 目標を変えて段階が減ったとき（11 段階で 10 受け取った → 10 段階にして 9 しか届かない など）に起きる。
+    /// そのままだと、次の段階に届いた瞬間に受け取り済みとして扱われ、ボタンもタブの印も出ない。
+    /// 効果はもともと届いた段階までしか効かない（AppliedTier）ので、下げても強さは変わらない。
+    /// </summary>
+    static void TrimClaims()
+    {
+        bool changed = false;
+        var defs = MilestoneCatalog.All;
+        for (int i = 0; i < defs.Count; i++)
+        {
+            var def = defs[i];
+            int stored = MilestoneProgress.GetInt(MilestoneTrack.ClaimedTier, def.id);
+            int applied = AppliedTier(def);
+            if (stored <= applied) continue;
+            MilestoneProgress.Set(MilestoneTrack.ClaimedTier, def.id, new BigInteger(applied));
+            changed = true;
+        }
+        if (changed)
+            Flush();
+    }
+
+    /// <summary>受け取れる段階のある項目が 1 つでもあるか（まだ持っていないボールの項目は除く）。</summary>
+    public static bool HasClaimable
+    {
+        get
+        {
+            var defs = MilestoneCatalog.All;
+            for (int i = 0; i < defs.Count; i++)
+            {
+                if (Build(defs[i]).canClaim) return true;
+            }
+            return false;
+        }
     }
 
     public static bool TryGetState(int id, out MilestoneState state)

@@ -4,8 +4,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// マイルストーン一覧。カタログの件数に合わせてユニットを並べ、表示時に進捗を読み直す。
-/// 並びは、進行中（次の目標に近い順。受け取れるものが先頭）→ 全部受け取ったもの → ロック中。
-/// 並べ替えるのは画面を開いたときだけ。受け取った直後に行が動くと、続けて押すときに押し間違えるため。
+/// 並びは固定（Compare）。共通の項目が上、ボールごとのダメージが下で、それぞれの中はシートの行の順。
 /// </summary>
 public class UI_MileStoneManager : MonoBehaviour
 {
@@ -67,25 +66,21 @@ public class UI_MileStoneManager : MonoBehaviour
         order.Sort(Compare);
     }
 
+    /// <summary>
+    /// 並びは固定。共通の項目（id が 20000 より小さい）を上に、ボールごとのダメージを下にまとめ、それぞれの中はシートの行の順。
+    /// 進み具合や受け取りの状態では動かさない（探しやすくするため）。
+    /// </summary>
     int Compare(int a, int b)
     {
-        int group = Group(states[a]).CompareTo(Group(states[b]));
-        if (group != 0) return group;
-
-        // 進行中だけ、次の目標に近い順にする。同じならデータの順。
-        if (Group(states[a]) == 0)
-        {
-            int ratio = states[b].ratioToNext.CompareTo(states[a].ratioToNext);
-            if (ratio != 0) return ratio;
-        }
+        int section = Section(states[a]).CompareTo(Section(states[b]));
+        if (section != 0) return section;
         return a.CompareTo(b);
     }
 
-    /// <summary>0 進行中、1 全部受け取ったもの、2 ロック中。</summary>
-    static int Group(MilestoneState state)
+    /// <summary>0 共通の項目、1 ボールごとのダメージ。</summary>
+    static int Section(MilestoneState state)
     {
-        if (state.isLocked) return 2;
-        return state.isComplete ? 1 : 0;
+        return state.id >= MilestoneId.BallDamageBase ? 1 : 0;
     }
 
     void Awake()
