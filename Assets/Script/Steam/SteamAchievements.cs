@@ -23,6 +23,9 @@ public static class SteamAchievements
     /// <summary>条件をたしかめる間隔（秒）。</summary>
     const float CheckInterval = 1f;
 
+    /// <summary>ACH_ENDLESS_TIME の目標（エンドレスモードで生き残る秒数）。</summary>
+    const float EndlessTimeGoal = 120f;
+
     class Def
     {
         public string id;
@@ -41,13 +44,10 @@ public static class SteamAchievements
     {
         new Def("ACH_FIRST_RUN", "はじめて 1 回遊んだ", () => Track(MilestoneTrack.PlayCount) >= 1),
         new Def("ACH_FIRST_CLEAR", "ステージを初めてクリア", () => ClearedStages >= 1),
-        new Def("ACH_STAGE_5", "ステージ 5 までクリア", () => ClearedStages >= 5),
+        new Def("ACH_STAGE_5", "ステージ 5 までクリア（表示は 0 から数える）", () => ClearedStages >= 6),
         new Def("ACH_STAGE_ALL", "全ステージをクリア", () => ClearedStages >= BlockCampaign.StageCount),
-        new Def("ACH_BOSS_101", "大ゾンビを倒した", () => BossDown(101)),
-        new Def("ACH_BOSS_102", "甲羅ボスを倒した", () => BossDown(102)),
-        new Def("ACH_BOSS_103", "再生ボスを倒した", () => BossDown(103)),
         new Def("ACH_DEFEAT_1000", "ブロックを合計 1,000 個壊した", () => Track(MilestoneTrack.TotalDefeat) >= 1000),
-        new Def("ACH_DEFEAT_100000", "ブロックを合計 100,000 個壊した", () => Track(MilestoneTrack.TotalDefeat) >= 100000),
+        new Def("ACH_DEFEAT_10000", "ブロックを合計 10,000 個壊した", () => Track(MilestoneTrack.TotalDefeat) >= 10000),
         new Def("ACH_SKILL_FIRST", "スキルを初めて覚えた", () => SkillTreeBonus.AnyLearned),
         new Def("ACH_MILESTONE_FIRST", "マイルストーンを初めて受け取った", () => AnyMilestoneClaimed()),
         new Def("ACH_BESTIARY_ALL", "図鑑の項目をすべて発見", () => Bestiary(BestiaryGoal.AllFound)),
@@ -58,6 +58,10 @@ public static class SteamAchievements
         new Def("ACH_VACCINE_POUR", "ワクチンに初めて注いだ", () => VaccineRuntime.Pours > 0 || VaccineRuntime.Cleared),
         new Def("ACH_VACCINE_FULL", "ワクチンが完成した", () => VaccineRuntime.IsFull || VaccineRuntime.Cleared),
         new Def("ACH_VACCINE_CLEAR", "ワクチンを撒いた（エンディング）", () => VaccineRuntime.Cleared),
+        new Def("ACH_ENDLESS_FIRST", "エンドレスモードを遊んだ", () => EndlessBest > 0f),
+        new Def("ACH_ENDLESS_TIME", $"エンドレスモードで {EndlessTimeGoal} 秒生き残った", () => EndlessBest >= EndlessTimeGoal),
+        new Def("ACH_FORGOTTEN_FIRST", "わすれものを初めて見つけた", () => ForgottenRuntime.FoundCount >= 1),
+        new Def("ACH_FORGOTTEN_ALL", "わすれものをすべて見つけた", () => ForgottenRuntime.Count > 0 && ForgottenRuntime.FoundCount >= ForgottenRuntime.Count),
     };
 
     enum BestiaryGoal { AllFound, AnyResearch, AnyMax, AllMax }
@@ -77,6 +81,7 @@ public static class SteamAchievements
 
         BestiaryRuntime.Changed.Subscribe(_ => dirty = true).AddTo(subscriptions);
         VaccineRuntime.Changed.Subscribe(_ => dirty = true).AddTo(subscriptions);
+        ForgottenRuntime.Changed.Subscribe(_ => dirty = true).AddTo(subscriptions);
         MilestoneRuntime.ProgressChanged.Subscribe(_ => dirty = true).AddTo(subscriptions);
         GameEvent.Stage.Cleared.Subscribe(_ => dirty = true).AddTo(subscriptions);
         GameEvent.GameState.SetGameState.Subscribe(_ => dirty = true).AddTo(subscriptions);
@@ -161,10 +166,8 @@ public static class SteamAchievements
     /// <summary>クリアしたステージの数（最初から続けてクリアした数）。</summary>
     static int ClearedStages => SaveLoader.Inst != null ? SaveLoader.Inst.ClearedStageIndex + 1 : 0;
 
-    static bool BossDown(int id)
-    {
-        return BestiaryRuntime.Get(id).bossStage >= 0;
-    }
+    /// <summary>エンドレスモードの自己ベスト（秒）。遊んでいなければ 0。</summary>
+    static float EndlessBest => SaveLoader.Inst != null ? SaveLoader.Inst.EndlessBestTime : 0f;
 
     static bool AnyMilestoneClaimed()
     {

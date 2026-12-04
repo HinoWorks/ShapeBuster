@@ -13,7 +13,7 @@
 コードはコンパイルが通ることまで確かめた。Steam で実際に解除されるかは、まだ確かめていない（AppID が 480 のあいだは、Steam 側がすべて「未登録」になるため）。
 
 - [ ] 本番の AppID を設定する（下の「本番の AppID が決まったら」の 1・2）
-- [ ] Steamworks に 19 個の実績を登録して公開する（アイコンも含む）
+- [ ] Steamworks に 20 個の実績を登録して公開する（アイコンも含む）
 - [ ] **Steam で実績を確認する**：Steam を起動してエディタで遊び、次を確かめる
   - [ ] コンソールに `[Steam] つながりました。` と出る
   - [ ] デバッグメニューの「Steamの実績をログに出す」で、登録した実績がすべて「未登録」ではなくなっている
@@ -21,7 +21,6 @@
   - [ ] Steam を切った状態でスキルを覚え、Steam をつないで起動し直すと `ACH_SKILL_FIRST` が解除される（セーブから判定できているか）
   - [ ] 「Steamの実績をすべて消す」のあと、条件を満たしている実績がまた解除される
   - [ ] Steam を通さず起動したビルドで、Steam から起動し直される（`ReleaseAppId` を入れたあと）
-- [ ] ブロックの数（1,000 / 100,000）を、遊んだ感触に合わせて決める
 
 ## 本番の AppID が決まったら
 1. `steam_appid.txt` を本番の AppID にする。
@@ -34,31 +33,53 @@ API 名は変えない。足すときは `SteamAchievements.defs` の末尾に�
 
 | API 名 | 条件 | 名前（日本語） | 説明（日本語） | Name (EN) | Description (EN) | 隠す |
 |---|---|---|---|---|---|---|
-| ACH_FIRST_RUN | 1 回遊ぶ | はじめての出勤 | 1 回遊んだ。おつかれさま。 | First Shift | Finish your first run. Nice work. | |
-| ACH_FIRST_CLEAR | ステージを 1 つクリア | ひとまず片づいた | ステージを初めてクリアした。 | Tidied Up, Sort Of | Clear a stage for the first time. | |
-| ACH_STAGE_5 | ステージ 5 までクリア | だいぶ慣れてきた | ステージ 5 までクリアした。 | Getting the Hang of It | Clear stage 5. | |
+| ACH_FIRST_RUN | 1 回遊ぶ | はんぶんの世界 | はじめて 1 回遊んだ。 | Half a World | Finish your first run. | |
+| ACH_FIRST_CLEAR | ステージを 1 つクリア | 道があいた | ステージをはじめてクリアした。 | The Road's Clear | Clear a stage for the first time. | |
+| ACH_STAGE_5 | ステージ 5 をクリア（6 段目） | だいぶ慣れてきた | ステージ 5 までクリアした。 | Getting the Hang of It | Clear stage 5. | |
 | ACH_STAGE_ALL | 全ステージ（13）をクリア | 町内ひとまわり | すべてのステージをクリアした。 | Around the Block | Clear every stage. | |
-| ACH_BOSS_101 | 大ゾンビを倒す | 大きいのもいた | 大ゾンビを倒した。 | There Was a Big One | Defeat the Big Zombie. | ○ |
-| ACH_BOSS_102 | 甲羅ボスを倒す | かたい殻のなか | 甲羅ボスを倒した。 | Inside the Shell | Defeat the Shell Boss. | ○ |
-| ACH_BOSS_103 | 再生ボスを倒す | 治るより早く | 再生ボスを倒した。 | Faster Than It Heals | Defeat the Regen Boss. | ○ |
-| ACH_DEFEAT_1000 | ブロックを合計 1,000 個壊す | 千の出会い | ブロックを合計 1,000 個壊した。 | A Thousand Meetings | Break 1,000 blocks in total. | |
-| ACH_DEFEAT_100000 | ブロックを合計 100,000 個壊す | もう数えていない | ブロックを合計 100,000 個壊した。 | Stopped Counting | Break 100,000 blocks in total. | |
-| ACH_SKILL_FIRST | スキルを 1 つ覚える | 手に職 | スキルを初めて覚えた。 | Learned a Trade | Learn your first skill. | |
-| ACH_MILESTONE_FIRST | マイルストーンを 1 回受け取る | 記念日 | マイルストーンを初めて受け取った。 | An Anniversary | Claim your first milestone. | |
-| ACH_BESTIARY_ALL | 図鑑の 24 項目（雑魚 11、ボス 13）をすべて発見 | ご近所さん全員 | 図鑑の項目をすべて発見した。 | Met the Whole Neighborhood | Discover every bestiary entry. | |
-| ACH_RESEARCH_FIRST | 図鑑で 1 回研究する | 観察はじめ | 図鑑の研究を初めてした。 | Field Notes, Page One | Research a bestiary entry. | |
-| ACH_RESEARCH_MAX | どれか 1 つを最大 Lv にする | くわしい人 | ひとつの項目を最大 Lv まで研究した。 | Local Expert | Max out research on one entry. | |
-| ACH_RESEARCH_ALL | ボス以外すべてを最大 Lv にする | ゾンビ博士 | すべての項目を最大 Lv まで研究した。 | Doctor of Zombies | Max out research on every entry. | |
-| ACH_VACCINE_LAB | ワクチン研究所を開く | 研究所、はじめました | ワクチン研究所を開いた。 | Lab Now Open | Open the Vaccine Lab. | |
-| ACH_VACCINE_POUR | ワクチンに 1 回注ぐ | ひとしずく目 | ワクチンに初めて注いだ。 | The First Drop | Pour into the vaccine for the first time. | |
-| ACH_VACCINE_FULL | ゲージを満タンにする | できちゃった | ワクチンが完成した。 | Well, It's Done | Complete the vaccine. | ○ |
-| ACH_VACCINE_CLEAR | ワクチンを撒いてエンディングを見る | Dead Friendly | ワクチンを撒いた。みんな、ちょっと元気。 | Dead Friendly | Spread the vaccine. Everyone feels a bit better. | ○ |
+| ACH_DEFEAT_1000 | ブロックを合計 1,000 個壊す | 千回のこんにちは | ゾンビを合計 1,000 体倒した。 | A Thousand Hellos | Defeat 1,000 zombies in total. | |
+| ACH_DEFEAT_10000 | ブロックを合計 10,000 個壊す | もう数えていない | ゾンビを合計 10,000 体倒した。 | Stopped Counting | Defeat 10,000 zombies in total. | |
+| ACH_SKILL_FIRST | スキルを 1 つ覚える | ひとつおぼえた | スキルをはじめて覚えた。 | Learned One Thing | Learn your first skill. | |
+| ACH_MILESTONE_FIRST | マイルストーンを 1 回受け取る | きょうはいい日 | マイルストーンをはじめて受け取った。 | A Good Day | Claim your first milestone. | |
+| ACH_BESTIARY_ALL | 図鑑の 24 項目（雑魚 11、ボス 13）をすべて発見 | ご近所さん全員 | ゾンビ図鑑の項目をすべて見つけた。 | Met the Whole Neighborhood | Discover every entry in the Zombie Log. | |
+| ACH_RESEARCH_FIRST | 図鑑で 1 回研究する | 観察はじめ | ゾンビ図鑑ではじめて研究した。 | Field Notes, Page One | Research an entry in the Zombie Log. | |
+| ACH_RESEARCH_MAX | どれか 1 つを最大 Lv にする | ちょっとくわしい | ゾンビ図鑑の項目をひとつ研究完了にした。 | Kind of an Expert | Complete research on one Zombie Log entry. | |
+| ACH_RESEARCH_ALL | ボス以外すべてを最大 Lv にする | ゾンビ博士 | 研究できる項目をすべて研究完了にした。 | Doctor of Zombies | Complete research on every Zombie Log entry. | |
+| ACH_VACCINE_LAB | ワクチン研究所を開く | おじゃまします | ワクチン研究所を開いた。 | Pardon the Intrusion | Unlock the Vaccine Lab. | |
+| ACH_VACCINE_POUR | ワクチンに 1 回注ぐ | ひとしずく目 | ワクチンにはじめて注いだ。 | The First Drop | Pour into the vaccine for the first time. | |
+| ACH_VACCINE_FULL | ゲージを満タンにする | できあがり | ワクチンが完成した。 | All Done | Complete the vaccine. | ○ |
+| ACH_VACCINE_CLEAR | ワクチンを撒いてエンディングを見る | Dead Friendly | ワクチンを撒いた。みんなちょっと元気。 | Dead Friendly | Spread the vaccine. Everyone feels a bit better. | ○ |
+| ACH_ENDLESS_FIRST | エンドレスモードを 1 回遊ぶ | まだ終わらない | エンドレスをはじめて遊んだ。 | Not Over Yet | Play Endless. | |
+| ACH_ENDLESS_TIME | エンドレスモードで 2 分（120 秒）生き残る | おかわり自由 | エンドレスで 2 分生き残った。 | Free Refills | Survive 2 minutes in Endless. | |
+| ACH_FORGOTTEN_FIRST | わすれものを 1 つ見つける | だれかのわすれもの | わすれものをはじめて見つけた。 | Someone Left This | Find something left behind. | ○ |
+| ACH_FORGOTTEN_ALL | わすれものを全部（11 個）見つける | おねがいどおり | わすれものをすべて見つけた。 | As Wished | Find everything left behind. | ○ |
 
-- ACH_BOSS_101〜103 は、各タイプの基本の形（図鑑の id 101〜103。段 0・3・6 のボス）を倒したとき。図鑑のボスを形ごとに分けたあとも、id はそのまま。
+- ボスを倒した実績（ACH_BOSS_101〜103）は、ステージクリアの実績と同じタイミングで取れるため外した（2026-12-04）。まだ Steamworks に登録していないので、API 名を消しても問題ない。
+- ステージの番号は画面と同じく 0 から数える。ACH_STAGE_5 は「ステージ 5 をクリアした（6 段クリア）」とき。
+- **名前で世界観を匂わせる実績**（2026-12-04 に決定）：真相の見せ方（`TrueStory.md` の 3 章）と同じく、取った時点では意味がわからず、わすれものを読んだあとに意味が変わる名前にする。説明はのんきなままにして、名前との温度差で違和感を出す。チルな前半とのギャップを薄めないよう、次の 3 つだけにする。
+  - ACH_FIRST_RUN「はんぶんの世界」：主人公の薬は「死んだ人がもどる」と「人をきずつけない」の半分しか効かなかった。最初の 1 回は、その半分だけ叶った世界から始まる。
+  - ACH_VACCINE_CLEAR「Dead Friendly」：タイトルそのものが薬の 2 つの半分になっている。Dead は「死んだ人がもどる」（爆発で効いた半分＝はんぶんの世界）、Friendly は「人をきずつけない」（ワクチンで補う半分）。ここで世界がそろう。
+  - ACH_FORGOTTEN_ALL「おねがいどおり」（As Wished）：取った時点では「全部見つけられた」くらいに読める。真相を知ると、町がこうなったのは昔の自分のおねがいどおりだった、と読み変わる（`TrueStory.md` の、声に従った結果、世界は昔の自分が望んだ形になった、とにっき 11 のおねがい）。
+  - 3 つを取る順（はじまり → エンディング → 答え合わせ）に並べると、1 本の話になる。
+- **名前の調子**（2026-12-04 に見直した）：名前は、町に一人残った子どもが日記に書きそうな、やわらかくて少しとぼけた言葉にする。大人の慣用句（手に職など）や、お店の貼り紙のもじり（〜はじめました）は使わない。ほかの意味にとれる言葉（できちゃった）も避ける。ゾンビはご近所さんなので、「片づける」のような冷たい言い方もしない。
+  - ACH_VACCINE_LAB「おじゃまします」は、研究所が実は主人公の働いていた場所なので、真相を知ると少しだけ読み変わる。目立つ 3 つ（上）の邪魔にならない、ごく小さな読み変わりにとどめる。
+  - ACH_ENDLESS_TIME「おかわり自由」は大人の言葉だが、エンドレスのとぼけた冗談として残した。
+- **説明の書き方**（2026-12-04 に決めた）：説明は、何をすれば取れるかがわかる条件の 1 文だけにする。名前でとぼけて、説明は平らにすることで、名前との温度差を出す。
+  - 呼び方はゲーム内にそろえる（ゾンビ図鑑／Zombie Log、エンドレス／Endless、研究完了、わすれもの／Left Behind）。「初めて」はひらがなの「はじめて」にし、短い文に読点を打たない。
+  - 2 文目（日記のひとこと）は ACH_VACCINE_CLEAR の「みんなちょっと元気。」だけにする。エンディングのしめで、名前が日本語でも英語の「Dead Friendly」なので、日本語のことばの手ざわりはこの一言だけになる。死んでいる（Dead）のに元気、で Friendly の半分がそろった世界を表す。ほかに 2 文目を足すと、この一言が目立たなくなる。
 - 名前と説明は Steamworks 側で設定する（ゲーム内の言語データ `SO_Locale` には入れない）。
-- 「隠す」に ○ のものは、Steamworks で「隠し実績」にするのがおすすめ（ボスの名前とエンディングを先に見せない）。
-- ブロックの数（1,000 / 100,000）は仮の値。遊んだ感触に合わせて変えてよい（変えるのは `SteamAchievements.defs` の数字だけ）。
+- 「隠す」に ○ のものは、Steamworks で「隠し実績」にするのがおすすめ（エンディングと、クリア後のわすれものを先に見せない）。
+- エンドレスの実績は、セーブの自己ベスト（`SaveLoader.EndlessBestTime`）で判定する。0 より大きければ 1 回遊んだことになる。目標の秒数は `SteamAchievements.EndlessTimeGoal`（120 秒）。自己ベストは全クリアのセーブで 31 秒、クリア後に少し遊んだセーブで 111 秒だったので、クリア後に少し強くすれば届く 2 分にした（2026-12-04）。HP が 10 秒ごとに 1.2 倍になるため、3 分は 111 秒の 3.6 倍ほどのダメージが要り、現実的でない。
+- わすれものの実績は、見つけた数（`ForgottenRuntime.FoundCount`）で判定する。1 つ目は値段が 0 なので、奥のかぎ（9007）を取った時点で見つかる。
+- ブロックの数は、全クリアまで遊んだセーブ（約 140 分）の数から決めた（2026-12-04）。
+  - そのセーブでは、ステージ 8 までで 3,282 個、全クリアで 7,533 個。クリア後に少し遊んだ今のセーブで 8,434 個。
+  - 1,000 個は序盤（20 分ほど）に取れる。10,000 個はクリア後のやりこみ（エンドレスやわすれもの集め）で取れる。
+  - 前の 100,000 個は、クリアの 13 倍ほどで、30 時間近くかかるため下げた。API 名も `ACH_DEFEAT_10000` に変えた。
 - アイコンは Steamworks に 1 実績につき「解除後」「解除前」の 2 枚（64×64 の JPG）が要る。
+  - `python3 IconGen/achievement_icons.py` で作る（2026-12-04。試作）。32×32 のドット絵を 2 倍にして暗い地に置き、`StoreArt/Achievements/<API 名>.jpg`（解除後）と `<API 名>_locked.jpg`（解除前。灰色で暗い）に書き出す。一覧は `IconGen/_preview_achievement.png`。
+  - 絵は、スキル・マイルストーン・わすれもののアイコンを流用したものと、新しく描いたもの（はんぶんの世界の丸い世界、おじゃましますのドア、Dead Friendly のゾンビとハート、おねがいどおりの、色がそろって点線のつなぎ目が残る丸い世界（はんぶんの世界と対）など）がある。何を描いたかは、スクリプトの関数ごとの説明に書いた。
+  - 余白：絵（輪郭まで）は、地のふち（1 ドット）から 2 ドット空けた 26×26 ドットの枠の真ん中に置く（統一感のため）。収まらない絵があると、書き出すときに警告が出るので、描き方を直す。道しるべ・観察ノート・フラスコは、元のアイコンが大きいので、この枠に収まるよう描き直してある。
+  - ゾンビの絵（`game_zombie`）はゲーム中のゾンビに合わせる。地はドットごとに明るさを少しずらし、腐敗は黄緑に寄った暗いまだらのかたまり、そのところどころに赤い傷のドットを置く。地・腐敗・縁・目の色はゲーム画面のスクショから測った色で、マテリアルの値をそのまま使うと暗くなる（リニアの色空間のため）。アイコンは小さいので、口のまわりには腐敗を置かない。
 
 ## 試し方
 - エディタで試すときは、Steam を起動しておく。つながると、コンソールに `[Steam] つながりました。` と出る。
