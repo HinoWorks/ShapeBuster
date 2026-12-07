@@ -15,7 +15,7 @@ public class UI_ForgottenManager : MonoBehaviour
     [Header("一覧")]
     [SerializeField] RectTransform grid;
     [SerializeField] UI_BestiaryCard cardPrefab;
-    [Tooltip("「研究所の奥　n / 10」")]
+    [Tooltip("「研究所の奥　n / 12」")]
     [SerializeField] TextMeshProUGUI tmp_header;
     [SerializeField] ScrollRect scroll;
     [Tooltip("「次を調べる」のまとまり（文字とボタン）。資源を払って調べる物が残っていないときは、まとめて隠す")]
@@ -32,7 +32,7 @@ public class UI_ForgottenManager : MonoBehaviour
     [Header("詳細")]
     [SerializeField] Image image_portrait;
     [SerializeField] TextMeshProUGUI tmp_name;
-    [Tooltip("「n / 10」")]
+    [Tooltip("「n / 12」")]
     [SerializeField] TextMeshProUGUI tmp_index;
     [Tooltip("物に書いてある字・声の枠（紙の色）。字の無い物では隠す")]
     [SerializeField] GameObject obj_paper;

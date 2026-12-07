@@ -11,12 +11,12 @@ using Steamworks;
 /// Steam とのつなぎ。起動時に自分で 1 つ作り、シーンをまたいで残る。
 /// Steam が動いていない（エディタで Steam を起動していない、など）ときは Initialized が false のままで、何もしない。
 /// エディタと、Steam を通さず起動したビルドの AppID は、プロジェクト直下（ビルドでは exe の横）の steam_appid.txt で決まる。
-/// 今は試し用の 480（Spacewar）。本番の AppID が決まったら、steam_appid.txt と ReleaseAppId を書き換える。
+/// 本番の AppID は 5732400（Dead Friendly）。steam_appid.txt と ReleaseAppId の 2 か所にある。
 /// </summary>
 public class SteamManager : MonoBehaviour
 {
     /// <summary>本番の AppID。0 のあいだは「Steam から起動し直す」処理をしない。</summary>
-    const uint ReleaseAppId = 0;
+    const uint ReleaseAppId = 5732400;
 
     static SteamManager inst;
     static bool initialized;

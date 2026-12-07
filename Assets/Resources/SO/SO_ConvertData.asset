@@ -77,3 +77,11 @@ MonoBehaviour:
     speed: 150
     costResource: 4
     cost: 2500
+  - level: 16
+    speed: 180
+    costResource: 4
+    cost: 3500
+  - level: 17
+    speed: 200
+    costResource: 4
+    cost: 5000

@@ -3741,7 +3741,7 @@ MonoBehaviour:
     cost_AA: 0
     cost_BB: 0
     cost_CC: 0
-    cost_DD: 15
+    cost_DD: 10
     cost_EE: 0
     cost_FF: 0
   - skillTreeIndex: 2041
@@ -3930,7 +3930,7 @@ MonoBehaviour:
     cost_AA: 0
     cost_BB: 0
     cost_CC: 0
-    cost_DD: 30
+    cost_DD: 15
     cost_EE: 0
     cost_FF: 0
   - skillTreeIndex: 2100
@@ -4127,8 +4127,8 @@ MonoBehaviour:
     maxLevel: 5
     cost_AA: 0
     cost_BB: 0
-    cost_CC: 0
-    cost_DD: 5
+    cost_CC: 200
+    cost_DD: 0
     cost_EE: 0
     cost_FF: 0
   - skillTreeIndex: 3002
@@ -4136,8 +4136,8 @@ MonoBehaviour:
     maxLevel: 5
     cost_AA: 0
     cost_BB: 0
-    cost_CC: 0
-    cost_DD: 10
+    cost_CC: 500
+    cost_DD: 0
     cost_EE: 0
     cost_FF: 0
   - skillTreeIndex: 3002
@@ -4145,8 +4145,8 @@ MonoBehaviour:
     maxLevel: 5
     cost_AA: 0
     cost_BB: 0
-    cost_CC: 0
-    cost_DD: 25
+    cost_CC: 1000
+    cost_DD: 0
     cost_EE: 0
     cost_FF: 0
   - skillTreeIndex: 3002
@@ -4154,8 +4154,8 @@ MonoBehaviour:
     maxLevel: 5
     cost_AA: 0
     cost_BB: 0
-    cost_CC: 0
-    cost_DD: 35
+    cost_CC: 1500
+    cost_DD: 0
     cost_EE: 0
     cost_FF: 0
   - skillTreeIndex: 3002
@@ -4163,8 +4163,8 @@ MonoBehaviour:
     maxLevel: 5
     cost_AA: 0
     cost_BB: 0
-    cost_CC: 0
-    cost_DD: 50
+    cost_CC: 2000
+    cost_DD: 0
     cost_EE: 0
     cost_FF: 0
   - skillTreeIndex: 3010
@@ -4341,8 +4341,8 @@ MonoBehaviour:
   - skillTreeIndex: 3070
     level: 1
     maxLevel: 5
-    cost_AA: 500
-    cost_BB: 0
+    cost_AA: 0
+    cost_BB: 30
     cost_CC: 0
     cost_DD: 0
     cost_EE: 0
@@ -4350,8 +4350,8 @@ MonoBehaviour:
   - skillTreeIndex: 3070
     level: 2
     maxLevel: 5
-    cost_AA: 1500
-    cost_BB: 0
+    cost_AA: 0
+    cost_BB: 200
     cost_CC: 0
     cost_DD: 0
     cost_EE: 0
@@ -4359,8 +4359,8 @@ MonoBehaviour:
   - skillTreeIndex: 3070
     level: 3
     maxLevel: 5
-    cost_AA: 4000
-    cost_BB: 0
+    cost_AA: 0
+    cost_BB: 750
     cost_CC: 0
     cost_DD: 0
     cost_EE: 0
@@ -4368,8 +4368,8 @@ MonoBehaviour:
   - skillTreeIndex: 3070
     level: 4
     maxLevel: 5
-    cost_AA: 10000
-    cost_BB: 0
+    cost_AA: 0
+    cost_BB: 2000
     cost_CC: 0
     cost_DD: 0
     cost_EE: 0
@@ -4377,8 +4377,8 @@ MonoBehaviour:
   - skillTreeIndex: 3070
     level: 5
     maxLevel: 5
-    cost_AA: 15000
-    cost_BB: 0
+    cost_AA: 0
+    cost_BB: 3500
     cost_CC: 0
     cost_DD: 0
     cost_EE: 0
@@ -4386,45 +4386,45 @@ MonoBehaviour:
   - skillTreeIndex: 3071
     level: 1
     maxLevel: 5
-    cost_AA: 800
+    cost_AA: 0
     cost_BB: 0
-    cost_CC: 0
+    cost_CC: 30
     cost_DD: 0
     cost_EE: 0
     cost_FF: 0
   - skillTreeIndex: 3071
     level: 2
     maxLevel: 5
-    cost_AA: 2500
+    cost_AA: 0
     cost_BB: 0
-    cost_CC: 0
+    cost_CC: 200
     cost_DD: 0
     cost_EE: 0
     cost_FF: 0
   - skillTreeIndex: 3071
     level: 3
     maxLevel: 5
-    cost_AA: 5000
+    cost_AA: 0
     cost_BB: 0
-    cost_CC: 0
+    cost_CC: 750
     cost_DD: 0
     cost_EE: 0
     cost_FF: 0
   - skillTreeIndex: 3071
     level: 4
     maxLevel: 5
-    cost_AA: 10000
+    cost_AA: 0
     cost_BB: 0
-    cost_CC: 0
+    cost_CC: 2000
     cost_DD: 0
     cost_EE: 0
     cost_FF: 0
   - skillTreeIndex: 3071
     level: 5
     maxLevel: 5
-    cost_AA: 15000
+    cost_AA: 0
     cost_BB: 0
-    cost_CC: 0
+    cost_CC: 3500
     cost_DD: 0
     cost_EE: 0
     cost_FF: 0
@@ -4683,8 +4683,8 @@ MonoBehaviour:
   - skillTreeIndex: 4002
     level: 1
     maxLevel: 2
-    cost_AA: 10000
-    cost_BB: 0
+    cost_AA: 0
+    cost_BB: 2000
     cost_CC: 0
     cost_DD: 0
     cost_EE: 0
@@ -4692,8 +4692,8 @@ MonoBehaviour:
   - skillTreeIndex: 4002
     level: 2
     maxLevel: 2
-    cost_AA: 30000
-    cost_BB: 0
+    cost_AA: 0
+    cost_BB: 30000
     cost_CC: 0
     cost_DD: 0
     cost_EE: 0
