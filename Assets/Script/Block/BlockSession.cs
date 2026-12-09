@@ -2390,7 +2390,7 @@ public class BlockSession : MonoBehaviour
 
     public void BeamRow(BlockPiece source, int damage, bool critical = false, LaunchBonus bonus = LaunchBonus.None)
     {
-        SoundManager.SE(SEType.Laser);
+        SoundManager.SE(SEType.LaserRow);
         float y = SkillOrigin(source).y;
         float pad = cell * 0.55f;
         for (int i = pieces.Count - 1; i >= 0; i--)
@@ -2406,7 +2406,7 @@ public class BlockSession : MonoBehaviour
 
     public void BeamCross(BlockPiece source, int damage, bool critical = false, LaunchBonus bonus = LaunchBonus.None)
     {
-        SoundManager.SE(SEType.Laser);
+        SoundManager.SE(SEType.LaserCross);
         Vector2 origin = SkillOrigin(source);
         float pad = cell * 0.55f;
         var upRight = new Vector2(0.70710678f, 0.70710678f);

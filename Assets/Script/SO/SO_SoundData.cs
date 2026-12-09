@@ -13,10 +13,19 @@ public class SESetting
     [Range(0f, 1f)] public float volume = 1f;
     [Tooltip("ピッチのランダム幅（連続で鳴らしたときの単調さを減らす）")]
     public Vector2 pitch = new Vector2(0.95f, 1.05f);
-    [Tooltip("同じ音を続けて鳴らせる最短の間隔（秒）。これより短い間隔の再生は捨てる")]
+    [Tooltip("同じ音を続けて鳴らせる最短の間隔（秒）。これより短い間隔の再生は捨てる。0 なら間引かず全部鳴らす")]
     public float minInterval = 0.05f;
     [Tooltip("同じ音を同時に鳴らせる数。超えたときは一番古いものを止めて鳴らす")]
     public int maxVoices = 3;
+    [Header("続けて鳴ったとき")]
+    [Tooltip("前の呼び出しからこの秒数以内に呼ばれたら「続けて鳴った」と数える。0 なら使わない（毎回同じ大きさ）")]
+    public float repeatWindow;
+    [Tooltip("続けて鳴った回数 1 回ごとに、音量にこの値を掛ける。0.8 なら 2 回目 80%、3 回目 64%…")]
+    [Range(0f, 1f)] public float repeatVolumeStep = 0.8f;
+    [Tooltip("続けて鳴ったときの音量の下限（1 回目に対する割合）")]
+    [Range(0f, 1f)] public float repeatMinVolume = 0.35f;
+    [Tooltip("続けて鳴った回数 1 回ごとに、音の高さをこの割合だけ下げる（4 回分まで）。0.02 なら最大 8% 下がる")]
+    [Range(0f, 0.1f)] public float repeatPitchStep = 0.02f;
 
     public AudioClip PickClip()
     {
@@ -159,7 +168,8 @@ public class SO_SoundData : ScriptableObject
                 s.volume = 0.6f; s.minInterval = 0.04f; s.maxVoices = 3;
                 break;
             case SEType.BlockHit:
-                s.volume = 0.5f; s.minInterval = 0.03f; s.maxVoices = 4; s.pitch = new Vector2(0.9f, 1.1f);
+                // 当たりは間引かず全部鳴らす。細かく重なるのが心地よい（2026-12-10）。音は 0.01 秒と短いので、重なり続けない。
+                s.volume = 0.5f; s.minInterval = 0f; s.maxVoices = 6; s.pitch = new Vector2(0.9f, 1.1f);
                 break;
             case SEType.Transition:
                 s.volume = 0.7f; s.minInterval = 0.3f; s.maxVoices = 1; s.pitch = new Vector2(0.97f, 1.03f);
@@ -179,8 +189,20 @@ public class SO_SoundData : ScriptableObject
             case SEType.RegenHeal:
                 s.volume = 0.6f; s.minInterval = 0.1f; s.maxVoices = 2;
                 break;
-            case SEType.Explosion:
+            case SEType.ChestHit:
+                s.volume = 0.6f; s.minInterval = 0.04f; s.maxVoices = 3; s.pitch = new Vector2(0.92f, 1.08f);
+                break;
+            case SEType.ChestBreak:
+                s.volume = 0.8f; s.minInterval = 0.1f; s.maxVoices = 2;
+                break;
             case SEType.Laser:
+            case SEType.LaserRow:
+            case SEType.LaserCross:
+                // レーザーは当たるたびに鳴るので、続けて鳴るほど小さく・少し低くする。
+                s.volume = 0.7f; s.minInterval = 0.08f; s.maxVoices = 2; s.pitch = new Vector2(0.94f, 1.06f);
+                s.repeatWindow = 0.35f; s.repeatVolumeStep = 0.8f; s.repeatMinVolume = 0.35f; s.repeatPitchStep = 0.02f;
+                break;
+            case SEType.Explosion:
             case SEType.Poison:
                 s.volume = 0.7f; s.minInterval = 0.06f; s.maxVoices = 2;
                 break;

@@ -42,6 +42,9 @@ public class SoundManager : MonoBehaviour
     float[] seStarted;
     float[] seBaseVolume;
     readonly System.Collections.Generic.Dictionary<SEType, float> lastPlayed = new();
+    // 続けて鳴った回数。間引いて鳴らさなかった呼び出しも数えるので、時刻は鳴らしたときとは別に持つ。
+    readonly System.Collections.Generic.Dictionary<SEType, float> lastRequested = new();
+    readonly System.Collections.Generic.Dictionary<SEType, int> repeatCount = new();
 
     // BGM は場面によらず同じ一覧（SO_SoundData の bgmTracks）からランダムに流し続ける。
     // 曲は最後まで鳴らし切り、TrackGap 秒の無音をはさんで次の曲を始める。場面が変わったときは音量だけ変える。
@@ -192,6 +195,7 @@ public class SoundManager : MonoBehaviour
         if (clip == null) return;
 
         float now = Time.unscaledTime;
+        int repeat = CountRepeat(type, setting, now);
         if (lastPlayed.TryGetValue(type, out var last) && now - last < setting.minInterval) return;
 
         int index = FindSESource(type, Mathf.Max(1, setting.maxVoices));
@@ -203,12 +207,49 @@ public class SoundManager : MonoBehaviour
         source.clip = clip;
         seTypes[index] = type;
         seStarted[index] = now;
-        seBaseVolume[index] = setting.volume * Mathf.Max(0f, volumeScale);
+        // 続けて鳴るほど、少しずつ小さく・少し低くする。1 回目はそのまま。
+        float repeatVolume = 1f, repeatPitch = 1f;
+        if (repeat > 0)
+        {
+            repeatVolume = Mathf.Max(setting.repeatMinVolume, Mathf.Pow(setting.repeatVolumeStep, repeat));
+            repeatPitch = 1f - setting.repeatPitchStep * Mathf.Min(repeat, 4);
+        }
+        seBaseVolume[index] = setting.volume * Mathf.Max(0f, volumeScale) * repeatVolume;
         source.volume = seBaseVolume[index] * VolumeMaster * VolumeSE;
         float lo = Mathf.Min(setting.pitch.x, setting.pitch.y);
         float hi = Mathf.Max(setting.pitch.x, setting.pitch.y);
-        source.pitch = UnityEngine.Random.Range(lo, hi) * pitchScale;
+        source.pitch = UnityEngine.Random.Range(lo, hi) * pitchScale * repeatPitch;
         source.Play();
+    }
+
+    /// <summary>
+    /// 前の呼び出しから repeatWindow 秒以内なら続けて鳴った回数を 1 増やし、空いていれば 0 に戻す。
+    /// 間引いて鳴らさない呼び出しも数える（たくさん呼ばれている間は小さいままにする）。
+    /// レーザーの縦・横・十字は、まとめて 1 つとして数える。
+    /// </summary>
+    int CountRepeat(SEType type, SESetting setting, float now)
+    {
+        if (setting.repeatWindow <= 0f) return 0;
+        var key = RepeatKey(type);
+        int count = 0;
+        if (lastRequested.TryGetValue(key, out var prev) && now - prev <= setting.repeatWindow)
+            count = repeatCount.TryGetValue(key, out var c) ? c + 1 : 1;
+        lastRequested[key] = now;
+        repeatCount[key] = count;
+        return count;
+    }
+
+    /// <summary>続けて鳴った回数をまとめて数える音。違う種類が交互に鳴っても、まとめて小さくする。</summary>
+    static SEType RepeatKey(SEType type)
+    {
+        switch (type)
+        {
+            case SEType.LaserRow:
+            case SEType.LaserCross:
+                return SEType.Laser;
+            default:
+                return type;
+        }
     }
 
     /// <summary>

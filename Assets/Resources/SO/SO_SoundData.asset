@@ -61,6 +61,10 @@ MonoBehaviour:
     pitch: {x: 1, y: 1}
     minInterval: 0.04
     maxVoices: 2
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 2
     memo: UI_Hover
     clips:
@@ -69,6 +73,10 @@ MonoBehaviour:
     pitch: {x: 1, y: 1}
     minInterval: 0.04
     maxVoices: 1
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 3
     memo: UI_Cancel
     clips: []
@@ -76,6 +84,10 @@ MonoBehaviour:
     pitch: {x: 1, y: 1}
     minInterval: 0.04
     maxVoices: 2
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 4
     memo: UI_Purchase
     clips:
@@ -84,6 +96,10 @@ MonoBehaviour:
     pitch: {x: 0.98, y: 1.02}
     minInterval: 0.03
     maxVoices: 3
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 5
     memo: UI_PurchaseMax
     clips:
@@ -92,6 +108,10 @@ MonoBehaviour:
     pitch: {x: 0.98, y: 1.02}
     minInterval: 0.03
     maxVoices: 3
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 6
     memo: UI_PopupOpen
     clips: []
@@ -99,6 +119,10 @@ MonoBehaviour:
     pitch: {x: 1, y: 1}
     minInterval: 0.04
     maxVoices: 2
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 7
     memo: UI_Error
     clips: []
@@ -106,6 +130,10 @@ MonoBehaviour:
     pitch: {x: 1, y: 1}
     minInterval: 0.04
     maxVoices: 2
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 100
     memo: BallLaunch
     clips:
@@ -114,14 +142,22 @@ MonoBehaviour:
     pitch: {x: 0.95, y: 1.05}
     minInterval: 0.04
     maxVoices: 3
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 101
     memo: BlockHit
     clips:
     - {fileID: 8300000, guid: 1199bdffb311e4a9e88fb5246bf6b900, type: 3}
     volume: 0.5
     pitch: {x: 0.9, y: 1.1}
-    minInterval: 0.03
-    maxVoices: 4
+    minInterval: 0
+    maxVoices: 6
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 102
     memo: BlockHitCritical
     clips:
@@ -130,6 +166,10 @@ MonoBehaviour:
     pitch: {x: 0.95, y: 1.05}
     minInterval: 0.05
     maxVoices: 2
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 103
     memo: BlockBreak
     clips:
@@ -138,6 +178,10 @@ MonoBehaviour:
     pitch: {x: 0.9, y: 1.1}
     minInterval: 0.04
     maxVoices: 4
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 104
     memo: ArmorDeflect
     clips:
@@ -146,6 +190,10 @@ MonoBehaviour:
     pitch: {x: 0.92, y: 1.08}
     minInterval: 0.05
     maxVoices: 2
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 105
     memo: RegenHeal
     clips:
@@ -154,6 +202,10 @@ MonoBehaviour:
     pitch: {x: 0.95, y: 1.05}
     minInterval: 0.1
     maxVoices: 2
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 106
     memo: Explosion
     clips:
@@ -162,21 +214,34 @@ MonoBehaviour:
     pitch: {x: 0.95, y: 1.05}
     minInterval: 0.06
     maxVoices: 2
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 107
     memo: Laser
     clips:
-    - {fileID: 8300000, guid: 693d1175f108043169d26bd4b52b3d7b, type: 3}
+    - {fileID: 8300000, guid: a65dd7ae5a1434511a3d7120b96d5e1b, type: 3}
     volume: 0.7
-    pitch: {x: 0.95, y: 1.05}
-    minInterval: 0.06
+    pitch: {x: 0.94, y: 1.06}
+    minInterval: 0.08
     maxVoices: 2
+    repeatWindow: 0.35
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 108
     memo: Poison
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 679b247405a0041a38801f35345534c3, type: 3}
     volume: 0.7
     pitch: {x: 0.95, y: 1.05}
     minInterval: 0.06
     maxVoices: 2
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 109
     memo: ResourceCollect
     clips: []
@@ -184,6 +249,10 @@ MonoBehaviour:
     pitch: {x: 0.95, y: 1.15}
     minInterval: 0.03
     maxVoices: 3
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 110
     memo: BossSpawn
     clips: []
@@ -191,6 +260,10 @@ MonoBehaviour:
     pitch: {x: 1, y: 1}
     minInterval: 0.5
     maxVoices: 1
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 111
     memo: BossDefeat
     clips: []
@@ -198,6 +271,10 @@ MonoBehaviour:
     pitch: {x: 1, y: 1}
     minInterval: 0.5
     maxVoices: 1
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 112
     memo: StageClear
     clips:
@@ -206,6 +283,10 @@ MonoBehaviour:
     pitch: {x: 1, y: 1}
     minInterval: 0.5
     maxVoices: 1
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 113
     memo: StageFail
     clips:
@@ -214,6 +295,10 @@ MonoBehaviour:
     pitch: {x: 1, y: 1}
     minInterval: 0.5
     maxVoices: 1
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 114
     memo: GlassHit
     clips:
@@ -222,6 +307,10 @@ MonoBehaviour:
     pitch: {x: 0.92, y: 1.1}
     minInterval: 0.04
     maxVoices: 3
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
   - type: 115
     memo: Transition
     clips: []
@@ -229,3 +318,55 @@ MonoBehaviour:
     pitch: {x: 0.97, y: 1.03}
     minInterval: 0.3
     maxVoices: 1
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
+  - type: 116
+    memo: LaserRow
+    clips:
+    - {fileID: 8300000, guid: a65dd7ae5a1434511a3d7120b96d5e1b, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
+    minInterval: 0.08
+    maxVoices: 2
+    repeatWindow: 0.35
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
+  - type: 117
+    memo: LaserCross
+    clips:
+    - {fileID: 8300000, guid: 8a984f18ecd684b2fb48298125d6342e, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
+    minInterval: 0.08
+    maxVoices: 2
+    repeatWindow: 0.35
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
+  - type: 118
+    memo: ChestHit
+    clips:
+    - {fileID: 8300000, guid: 1199bdffb311e4a9e88fb5246bf6b900, type: 3}
+    volume: 0.5
+    pitch: {x: 0.92, y: 1.08}
+    minInterval: 0.04
+    maxVoices: 3
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
+  - type: 119
+    memo: ChestBreak
+    clips:
+    - {fileID: 8300000, guid: 571998b8cb5bb42bdb14d1bed61dc15c, type: 3}
+    volume: 0.8
+    pitch: {x: 0.95, y: 1.05}
+    minInterval: 0.1
+    maxVoices: 2
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02

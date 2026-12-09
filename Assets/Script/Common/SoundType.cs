@@ -23,6 +23,7 @@ public enum SEType
     ArmorDeflect = 104,
     RegenHeal = 105,
     Explosion = 106,
+    /// <summary>縦のレーザー。横は LaserRow、十字は LaserCross。</summary>
     Laser = 107,
     Poison = 108,
     ResourceCollect = 109,
@@ -34,6 +35,14 @@ public enum SEType
     GlassHit = 114,
     /// <summary>画面切り替えの幕が閉じ始めた。</summary>
     Transition = 115,
+    /// <summary>横のレーザー。</summary>
+    LaserRow = 116,
+    /// <summary>斜め十字のレーザー。</summary>
+    LaserCross = 117,
+    /// <summary>宝箱に当たった（壊れていないとき）。</summary>
+    ChestHit = 118,
+    /// <summary>宝箱を壊した。</summary>
+    ChestBreak = 119,
 }
 
 /// <summary>

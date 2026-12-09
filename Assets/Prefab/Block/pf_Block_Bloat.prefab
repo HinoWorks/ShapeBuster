@@ -110,7 +110,7 @@ MonoBehaviour:
   weight: 10
   hpScale: 1
   bestiaryId: 4
-  bodyColor: {r: 0.64, g: 0.72, b: 0.6, a: 1}
+  bodyColor: {r: 0.745283, g: 0.60075843, b: 0.43943575, a: 1}
   bossIndex: -1
   armorBottom: 0
   armorBottomOnly: 0

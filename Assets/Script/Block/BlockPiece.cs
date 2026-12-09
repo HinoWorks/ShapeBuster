@@ -739,9 +739,11 @@ public class BlockPiece : MonoBehaviour
         UI_DamageNumberPool.Show(popupPoint, applied, ballKind, critical);
         if (level > 0)
         {
-            // ガラスは専用の音。会心でもガラスの音にする。
+            // ガラスと宝箱は専用の音。会心でも同じ音にする。
             if (ReleasesContents)
                 SoundManager.SE(SEType.GlassHit);
+            else if (chest)
+                SoundManager.SE(SEType.ChestHit);
             else
                 SoundManager.SE(critical ? SEType.BlockHitCritical : SEType.BlockHit);
             RefreshColor();
@@ -764,8 +766,8 @@ public class BlockPiece : MonoBehaviour
         if (BossIndex >= 0 && session != null && session.BeginBossDefeat(this))
             return;
 
-        // ガラスは壊れたときもガラスの音。
-        SoundManager.SE(ReleasesContents ? SEType.GlassHit : SEType.BlockBreak);
+        // ガラスは壊れたときもガラスの音。宝箱は専用の音。
+        SoundManager.SE(ReleasesContents ? SEType.GlassHit : chest ? SEType.ChestBreak : SEType.BlockBreak);
         if (Bursts && session != null)
             session.QueueBurst(this);
         if (Splits && session != null)
