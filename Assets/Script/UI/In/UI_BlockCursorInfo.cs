@@ -33,6 +33,17 @@ public class UI_BlockCursorInfo : MonoBehaviour
         StopNotLaunch();
     }
 
+    // 輪が出ている間は、マウスの矢印を隠す（輪の中心が狙う点なので、矢印が重なると見えにくい）。
+    void OnEnable()
+    {
+        if (CursorManager.Inst != null) CursorManager.Inst.SetPointerHidden(true);
+    }
+
+    void OnDisable()
+    {
+        if (CursorManager.Inst != null) CursorManager.Inst.SetPointerHidden(false);
+    }
+
     /// <summary>発射できない場所で F を押した。文を点滅させて、少したったら消す。</summary>
     public void FlashNotLaunch()
     {

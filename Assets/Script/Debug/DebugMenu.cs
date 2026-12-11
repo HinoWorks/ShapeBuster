@@ -9,6 +9,7 @@ using UnityEngine.UI;
 /// <summary>
 /// SRDebugger の左端トリプルタップでパネルを開き、Options に解放ボタンを出す。
 /// SRDebugger がプロジェクトに無いときは何もしない。
+/// エディタと Development Build だけで出す。製品版のビルドでは SRDebugger ごと起こさない（DisableInRelease）。
 /// </summary>
 public static class DebugMenu
 {
@@ -18,20 +19,46 @@ public static class DebugMenu
 
     static bool registered;
 
+#if !UNITY_EDITOR && !DEVELOPMENT_BUILD
+    // 製品版：SRDebugger を起こさない（パネル・左端トリプルタップ・キーボードのショートカットを全部出さない）。
+    // SRDebugger は AfterSceneLoad で起動するので、その前に設定を切る。設定の IsEnabled はエディタでしか書けないので、フィールドを直接書く。
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void DisableInRelease()
+    {
+        try
+        {
+            var settingsType = FindType("SRDebugger.Settings");
+            var instance = settingsType?.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            if (instance == null) return;
+            SetBool(instance, "_isEnabled", false);
+            SetBool(instance, "_enableKeyboardShortcuts", false);
+            SetEnum(instance, "_triggerEnableMode", "Off");
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning($"SRDebugger を切れませんでした: {exception.Message}");
+        }
+    }
+#else
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+#endif
     static void ConfigureTriggerEarly()
     {
         registered = false;
         ApplyTrigger();
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+#endif
     static void ConfigureTrigger()
     {
         ApplyTrigger();
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+#endif
     static void RegisterOptions()
     {
         if (registered) return;

@@ -22,6 +22,8 @@ public class CursorManager : MonoBehaviour
     Sprite cursorSprite;
     Texture2D hiddenCursorTexture;
     bool isSoftwareCursorActive;
+    // インゲームで照準の輪（UI_BlockCursorInfo）が出ている間は、矢印を隠す。輪と矢印が重なって見えにくいため。
+    bool pointerHidden;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void EnsureInstance()
@@ -65,7 +67,7 @@ public class CursorManager : MonoBehaviour
         if (texture == null) return;
 
         EnsureCursorView(texture);
-        if (cursorImage != null) cursorImage.enabled = true;
+        if (cursorImage != null) cursorImage.enabled = !pointerHidden;
 
         isSoftwareCursorActive = true;
         HideHardwareCursor();
@@ -78,6 +80,14 @@ public class CursorManager : MonoBehaviour
         if (cursorImage != null) cursorImage.enabled = false;
         Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
         Cursor.visible = true;
+    }
+
+    /// <summary>矢印を隠す／戻す。OS のカーソルは隠したまま（輪だけが見える）。</summary>
+    public void SetPointerHidden(bool hidden)
+    {
+        pointerHidden = hidden;
+        if (cursorImage != null && isSoftwareCursorActive)
+            cursorImage.enabled = !hidden;
     }
 
     void EnsureCursorView(Texture2D texture)

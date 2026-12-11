@@ -6411,7 +6411,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 36a233ada13cb4087a5ab26486437d8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CursorManager
-  cursorTexture: {fileID: 2800000, guid: 5a2cc5cd851ee489397ba38c43b332d2, type: 3}
+  cursorTexture: {fileID: 2800000, guid: 3ff772f2019184b88b7f534a9e454f6b, type: 3}
   hotspot: {x: 0, y: 0}
   resourcePath: Cursor/GameCursor
 --- !u!114 &1871639607
