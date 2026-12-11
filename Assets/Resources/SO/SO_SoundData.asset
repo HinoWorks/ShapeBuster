@@ -370,3 +370,27 @@ MonoBehaviour:
     repeatVolumeStep: 0.8
     repeatMinVolume: 0.35
     repeatPitchStep: 0.02
+  - type: 120
+    memo: AimPin
+    clips:
+    - {fileID: 8300000, guid: 9c83b5e6e81e04b9bb74c4a44e3ae1f2, type: 3}
+    volume: 0.6
+    pitch: {x: 0.95, y: 1.05}
+    minInterval: 0.05
+    maxVoices: 1
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
+  - type: 121
+    memo: AimPinPowerArea
+    clips:
+    - {fileID: 8300000, guid: 7a09c29b7095f4f7e806d1eadc4866dc, type: 3}
+    volume: 0.6
+    pitch: {x: 0.95, y: 1.05}
+    minInterval: 0.05
+    maxVoices: 1
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02

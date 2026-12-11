@@ -1812,7 +1812,9 @@ public class BlockSession : MonoBehaviour
             if (ready == null) return;
 
             launchAnchor = ClampLaunch((Vector2)PointerWorld.Position);
-            aimGuide?.PinLaunch(launchAnchor, powerArea != null && powerArea.Contains(launchAnchor));
+            bool inPowerArea = powerArea != null && powerArea.Contains(launchAnchor);
+            aimGuide?.PinLaunch(launchAnchor, inPowerArea);
+            SoundManager.SE(inPowerArea ? SEType.AimPinPowerArea : SEType.AimPin);
             pinnedScreen = mouse.position.ReadValue();
             pinCursorUi = true;
             aimingBall = ready;

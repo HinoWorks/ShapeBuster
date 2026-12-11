@@ -43,6 +43,10 @@ public enum SEType
     ChestHit = 118,
     /// <summary>宝箱を壊した。</summary>
     ChestBreak = 119,
+    /// <summary>F を押して発射場所が決まった。</summary>
+    AimPin = 120,
+    /// <summary>パワーアップエリアの中で発射場所が決まった（AimPin の代わりに鳴る）。</summary>
+    AimPinPowerArea = 121,
 }
 
 /// <summary>

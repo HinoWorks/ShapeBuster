@@ -195,6 +195,10 @@ public class SO_SoundData : ScriptableObject
             case SEType.ChestBreak:
                 s.volume = 0.8f; s.minInterval = 0.1f; s.maxVoices = 2;
                 break;
+            case SEType.AimPin:
+            case SEType.AimPinPowerArea:
+                s.volume = 0.6f; s.minInterval = 0.05f; s.maxVoices = 1;
+                break;
             case SEType.Laser:
             case SEType.LaserRow:
             case SEType.LaserCross:
