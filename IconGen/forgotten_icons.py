@@ -215,23 +215,40 @@ def item_9(cv):
 
 
 def item_10(cv):
-    """ボールの箱：リボンのかかったふたが少しずれて、中に赤いボール。"""
-    cv.rect(5, 14, 26, 28, (120, 170, 220, 255))
-    cv.rect(5, 14, 26, 15, (90, 140, 200, 255))
-    cv.rect(14, 14, 17, 28, GOLD)      # リボン
-    # ふた（少し持ち上がっている）
-    cv.rect(4, 6, 27, 10, (150, 196, 236, 255))
-    cv.rect(14, 6, 17, 10, GOLD)
-    cv.put(13, 5, GOLD); cv.put(12, 4, GOLD); cv.put(18, 5, GOLD); cv.put(19, 4, GOLD)
-    # すき間から見えるボール
-    for y in range(11, 14):
-        for x in range(8, 13):
-            cv.put(x, y, BALL_HI if (x, y) == (9, 11) else BALL)
+    """ボールの箱：ふたが横にずれて、中はからっぽ。前の面にボールの絵（中のボールはポケットにある）。"""
+    cv.rect(5, 13, 26, 28, (120, 170, 220, 255))
+    cv.rect(6, 13, 25, 15, (60, 80, 110, 255))     # からっぽの中（暗い）
+    cv.rect(14, 16, 17, 28, GOLD)      # リボン
+    # 横にずらしたふた
+    cv.rect(2, 7, 21, 10, (150, 196, 236, 255))
+    cv.rect(10, 7, 13, 10, GOLD)
+    cv.put(9, 6, GOLD); cv.put(8, 5, GOLD); cv.put(14, 6, GOLD); cv.put(15, 5, GOLD)
+    # 前の面にかいてあるボールの絵
+    for y in range(19, 25):
+        for x in range(7, 13):
+            if (x in (7, 12)) and (y in (19, 24)):
+                continue
+            cv.put(x, y, BALL_HI if (x, y) == (8, 20) else BALL)
 
 
-# id と絵。id は SO_ForgottenData の並び順（2026-12-03 に、だれかのノートを 8 番目に入れた）。
-ITEMS = {1: item_1, 2: item_2, 3: item_3, 4: item_4, 5: item_5,
-         6: item_6, 7: item_7, 8: item_note, 9: item_8, 10: item_9, 11: item_10}
+def item_footprints(cv):
+    """小さな足あと：黒こげの部屋の戸口から、すすの足あとが右へ左へふらふらと下へつづく。"""
+    floor = (196, 188, 170, 255)
+    cv.rect(3, 3, 28, 28, floor)
+    cv.rect(3, 3, 28, 7, BLACK)        # 黒こげの部屋の戸口
+    cv.rect(9, 3, 22, 7, CHAR)
+    steps = [(14, 9), (18, 12), (12, 15), (17, 17), (21, 20), (15, 23), (19, 26)]
+    for i, (x, y) in enumerate(steps):
+        c = CHAR if i < 3 else (GRAY_DK if i < 5 else GRAY)   # 遠くなるほど、すすがうすくなる
+        cv.rect(x, y, x + 1, y + 1, c)
+        cv.put(x, y - 1, c)
+        cv.put(x + 1, y + 2, c)
+
+
+# id と絵。id は SO_ForgottenData の並び順（2026-12-03 に、だれかのノートを 8 番目に入れた。
+# 2026-12-07 に、ボールの箱を 5 番目へ動かし、最後に小さな足あとを足した。2026-12-08 に、ボールの箱と所長の日誌を入れ替えた。関数名は古い番号のまま）。
+ITEMS = {1: item_1, 2: item_2, 3: item_3, 4: item_10, 5: item_4,
+         6: item_5, 7: item_6, 8: item_7, 9: item_note, 10: item_8, 11: item_9, 12: item_footprints}
 
 
 def render(fn):

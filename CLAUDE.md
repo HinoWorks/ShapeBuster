@@ -19,7 +19,7 @@ ShapeBuster は Unity **6000.2.7f2**（URP・2D）のゲーム。インゲーム
 - `Assets/Script/`：ゲームコードはすべてここ。asmdef はなく、既定の `Assembly-CSharp` に入る。サブフォルダは `Block`（インゲーム）、`Common`（マネージャー類）、`Milestone`、`Bestiary`（ゾンビ図鑑）、`Vaccine`（ゾンビワクチン＝最終目標とエンディング）、`Forgotten`（わすれもの＝クリア後に集める物）、`Steam`（Steamworks の接続と実績）、`Enemy`／`Resource`（敵の生成と、倒したときに落ちるリソースのプール）、`Effect`、`SO`（ScriptableObject の定義）、`UI/{Base,Title,Out,In}`、`IF`（`IDamagable` などのインターフェース）、`Debug`。
 - `Assets/Resources/SO/`：ScriptableObject のデータアセット。実行時に名前で読み込む。
 - `Assets/Scenes/SampleScene.unity`：シーンはこれ一つだけ。
-- `Assets/Plugins/`：DOTween（Demigiant）と Easy Save 3。`Assets/StompyRobot/` は SRDebugger。git から入れているパッケージは UniTask・UniRx・Coffee UIParticle・Steamworks.NET。
+- `Assets/Plugins/`：DOTween（Demigiant）と Easy Save 3。`Assets/StompyRobot/` は SRDebugger（デバッグメニュー。左端トリプルタップで開く。エディタと Development Build だけで出て、製品版のビルドでは `DebugMenu.DisableInRelease` が SRDebugger ごと切る）。git から入れているパッケージは UniTask・UniRx・Coffee UIParticle・Steamworks.NET。
 - `Assets/asset/CSVSerializer/`：マスターデータの読み込みに使う CSV パーサー。
 
 ## アーキテクチャ
@@ -45,7 +45,7 @@ ShapeBuster は Unity **6000.2.7f2**（URP・2D）のゲーム。インゲーム
 
 **セーブ。** `SaveLoader`（シングルトン）は Easy Save 3（`ES3`）で保存する。セクションごとに読み込み失敗フラグを持ち、読み込めなかったデータを上書きしないようにしている。変換の途中経過（`ConvertMine`）は、資源の増減と片方だけが残らないように、`SaveConvert` で 1 回の書き込みにまとめて保存する。`PlayerPrefs` に保存するのは設定だけ（言語は `Loc` のキー `key_language`、音量は `SoundManager`、ほかは `GameOptions`）。進行データは置かない。
 
-**Steam。** `SteamManager` は `RuntimeInitializeOnLoadMethod` で自動生成され、Steam が動いていなければ何もしない（ゲームはそのまま動く）。Windows／macOS／Linux 以外では `DISABLESTEAMWORKS` で無効になる。AppID はプロジェクト直下の `steam_appid.txt`（今は試し用の 480）と `SteamManager.ReleaseAppId`。実績は `SteamAchievements` が持ち、`SaveLoader` の読み込み後に `Bind` され、セーブの状態から条件を判定する。詳細は `LevelDesign/Achievements.md`。
+**Steam。** `SteamManager` は `RuntimeInitializeOnLoadMethod` で自動生成され、Steam が動いていなければ何もしない（ゲームはそのまま動く）。Windows／macOS／Linux 以外では `DISABLESTEAMWORKS` で無効になる。AppID はプロジェクト直下の `steam_appid.txt` と `SteamManager.ReleaseAppId`（どちらも本番の 5732400）。実績は `SteamAchievements` が持ち、`SaveLoader` の読み込み後に `Bind` され、セーブの状態から条件を判定する。詳細は `LevelDesign/Achievements.md`。
 
 **多言語対応。** `Loc` は `SO_Locale`（列は `key`／`ja`／`en`）からキーで文字列を引き、言語が変わると `Changed` イベントを出す。固定のラベルには `UI_LocalizedText` コンポーネントを使う。TMP の日本語フォントアトラスにない文字は四角で表示されるので、**Tools → 日本語フォントを更新**（`Assets/Editor/JapaneseFontBake.cs`）で焼き込む。
 

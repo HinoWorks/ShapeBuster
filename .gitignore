@@ -110,3 +110,16 @@ InitTestScene*.unity*
 
 # エディタのデバッグで撮ったスクショ（DebugScreenshot）
 /Screenshots/
+
+# Mac の Finder と Python が作るファイル
+.DS_Store
+__pycache__/
+
+# 確認用の画像（IconGen の各プログラムで作り直せる）
+IconGen/_preview_*.png
+
+# ストアのステージ背景（1 枚 8MB と大きい。撮り直したものも git の外で持つ）
+StoreArt/StageBackground/
+
+# メディアの連絡先（プレスリリースの送り先。git には入れない）
+LevelDesign/press_contacts.tsv
