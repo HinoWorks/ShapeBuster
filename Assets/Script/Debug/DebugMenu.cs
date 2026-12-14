@@ -563,6 +563,14 @@ public static class DebugMenu
         [SRDebugger.Sort(1)]
         public string インゲームの時間 => PlayTimeRecord.Format(PlayTimeRecord.IngameSeconds);
 
+        [Category("記録")]
+        [SRDebugger.Sort(2)]
+        public void 初めての案内をもう一度出す()
+        {
+            // 撃ち方・拾い方・初めての負けの案内（TutorialHints）だけ。オープニングの記録は残す。
+            SaveLoader.Inst?.Request_ForgetTutorials(TutorialHints.FirstShotIndex, TutorialHints.CollectIndex, TutorialHints.FirstLossIndex);
+        }
+
         [Category("ワクチン")]
         [SRDebugger.Sort(0)]
         public bool ワクチンを撒いた

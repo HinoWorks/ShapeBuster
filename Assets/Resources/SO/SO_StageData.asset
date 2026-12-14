@@ -17,7 +17,7 @@ MonoBehaviour:
     stageTime: 45
     blockColumns: 7
     blockHpRate: 1
-    blockSpeedRate: 1
+    blockSpeedRate: 1.1
     blockResourceRate: 1
     bossIndex: 0
     bossHpRate: 1
@@ -39,7 +39,7 @@ MonoBehaviour:
     stageTime: 45
     blockColumns: 7
     blockHpRate: 4
-    blockSpeedRate: 1
+    blockSpeedRate: 1.1
     blockResourceRate: 2
     bossIndex: 7
     bossHpRate: 1

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using DG.Tweening;
 
@@ -62,6 +63,11 @@ public class ResourceCont : MonoBehaviour
     public float PickPadding => Tier == 2 ? 0.11f : Tier == 1 ? 0.08f : 0f;
     public ResourceCont SourcePrefab { get; private set; }
 
+    /// <summary>場に出ている資源（拾われる前と、吸い込まれている途中）。案内の矢印（TutorialCollectArrow）が一番近いものを探すのに使う。</summary>
+    public static readonly HashSet<ResourceCont> Active = new();
+    /// <summary>絵（SpriteRenderer）。塊は段階で大きさが変わる。</summary>
+    public SpriteRenderer Sprite => sprite;
+
     void Awake()
     {
         body = GetComponent<Rigidbody2D>();
@@ -98,6 +104,8 @@ public class ResourceCont : MonoBehaviour
         linger = 0f;
         burstDuration = 0f;
         gameObject.SetActive(true);
+        Active.Add(this);
+        TutorialHints.NotifyResourceDropped();
         transform.DOKill();
         transform.localScale = Vector3.one;
         transform.position = worldPosition;
@@ -237,6 +245,12 @@ public class ResourceCont : MonoBehaviour
         Vector2 delta = (Vector2)PointerWorld.Position - (Vector2)transform.position;
         if (delta.sqrMagnitude > range * range) return;
         Collect();
+        TutorialHints.NotifyCursorCollected();
+    }
+
+    void OnDestroy()
+    {
+        Active.Remove(this);
     }
 
     void FixedUpdate()
@@ -359,6 +373,7 @@ public class ResourceCont : MonoBehaviour
     {
         if (inPool) return;
 
+        Active.Remove(this);
         inPool = true;
         isCollecting = false;
         collector = null;

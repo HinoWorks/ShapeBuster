@@ -709,6 +709,20 @@ public class SaveLoader : MonoBehaviour
         tutorialShownIndices.Add(_index);
         ES3.Save(KEY_TUTORIAL_SHOWN, tutorialShownIndices);
     }
+
+    /// <summary>
+    /// 指定したチュートリアルを、まだ出していないことにする（デバッグ用）。破損時は書かない。
+    /// </summary>
+    public void Request_ForgetTutorials(params int[] _indices)
+    {
+        EnqueueMethod(() =>
+        {
+            if (tutorialLoadFailed || tutorialShownIndices == null) return;
+            foreach (var index in _indices)
+                tutorialShownIndices.Remove(index);
+            ES3.Save(KEY_TUTORIAL_SHOWN, tutorialShownIndices);
+        });
+    }
     #endregion
 
 

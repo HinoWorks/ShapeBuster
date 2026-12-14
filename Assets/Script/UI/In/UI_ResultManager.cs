@@ -21,12 +21,14 @@ public class UI_ResultManager : MonoBehaviour
     [SerializeField] UI_ResourceCounter[] resourceCounters;
     [Tooltip("アウトゲームへ進むボタン。クリアしたときは中央に出す")]
     [SerializeField] RectTransform outGameButton;
-    [Tooltip("リトライのボタン。クリアしたときは出さない")]
+    [Tooltip("リトライのボタン。クリアしたときと、初めて負けたとき（強化へ進ませる）は出さない")]
     [SerializeField] GameObject retryButton;
 
     IngameRecordData shown;
     bool showing;
     bool placeSaved;
+    /// <summary>今出しているリザルトでリトライを隠すか（初めて負けたとき）。言語を変えて出し直しても変えない。</summary>
+    bool hideRetry;
     float outGameButtonX;
 
     void OnEnable()
@@ -55,6 +57,8 @@ public class UI_ResultManager : MonoBehaviour
     {
         shown = record;
         showing = true;
+        bool lost = record != null && !record.isCleared && !record.isEndless;
+        hideRetry = lost && TutorialHints.TakeFirstLoss();
         gameObject.SetActive(true);
         Apply(record);
     }
@@ -74,7 +78,7 @@ public class UI_ResultManager : MonoBehaviour
         if (background != null)
             background.color = cleared ? clearColor : endColor;
 
-        ApplyButtons(cleared);
+        ApplyButtons(cleared || hideRetry);
 
         int sec = Mathf.Max(0, Mathf.FloorToInt(stageTime));
         if (progressFill != null)
@@ -97,11 +101,11 @@ public class UI_ResultManager : MonoBehaviour
         }
     }
 
-    /// <summary>クリアしたときはリトライを隠し、残ったボタンを中央に置く。失敗したときは、プレハブのとおり 2 つ並べる。</summary>
-    void ApplyButtons(bool cleared)
+    /// <summary>リトライを隠すとき（クリアしたとき、初めて負けたとき）は、残ったボタンを中央に置く。ほかは、プレハブのとおり 2 つ並べる。</summary>
+    void ApplyButtons(bool noRetry)
     {
         if (retryButton != null)
-            retryButton.SetActive(!cleared);
+            retryButton.SetActive(!noRetry);
         if (outGameButton == null) return;
 
         var position = outGameButton.anchoredPosition;
@@ -110,7 +114,7 @@ public class UI_ResultManager : MonoBehaviour
             placeSaved = true;
             outGameButtonX = position.x;
         }
-        position.x = cleared ? 0f : outGameButtonX;
+        position.x = noRetry ? 0f : outGameButtonX;
         outGameButton.anchoredPosition = position;
     }
 

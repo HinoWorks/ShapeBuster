@@ -2604,7 +2604,7 @@ MonoBehaviour:
   - skillTreeIndex: 1100
     level: 1
     maxLevel: 1
-    cost_AA: 50
+    cost_AA: 30
     cost_BB: 0
     cost_CC: 0
     cost_DD: 0

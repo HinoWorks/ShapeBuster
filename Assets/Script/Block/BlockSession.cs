@@ -599,6 +599,7 @@ public class BlockSession : MonoBehaviour
 
     void Clear()
     {
+        TutorialHints.ResetRun();
         running = false;
         pendingFail = false;
         failHoldLeft = 0f;
@@ -750,6 +751,7 @@ public class BlockSession : MonoBehaviour
             false);
         PlaceDeadline(fieldRight - fieldLeft);
         PlaceLaunchLimit();
+        CreateLaunchHighlight();
         CreateAimGuide();
         CreateCursorBase();
         CreateCursorInfo();
@@ -1683,6 +1685,7 @@ public class BlockSession : MonoBehaviour
             : mouse.position.ReadValue();
         int launchable = CountLaunchable();
         cursorInfo.Show(launchable, total, screen, CannotFire(), !pinCursorUi && launchable <= 0);
+        cursorInfo.SetHint(TutorialHints.CursorHintKey(aiming));
     }
 
     bool CannotFire()
@@ -1734,6 +1737,7 @@ public class BlockSession : MonoBehaviour
         TickAim();
         TickCursorBase();
         TickCursorInfo();
+        TickLaunchHighlight();
         TickFlashes();
         TickBursts();
         TickPoisons();
@@ -1939,6 +1943,7 @@ public class BlockSession : MonoBehaviour
 
         BeginVolley(ball, pull);
         aimGuide?.FireLaunch(volleyBonus);
+        TutorialHints.NotifyFired();
     }
 
     void BeginVolley(BlockBall first, Vector2 direction)
@@ -2081,6 +2086,84 @@ public class BlockSession : MonoBehaviour
             line = instance.AddComponent<BlockLaunchLimit>();
         line.Place(fieldLeft, fieldRight, LaunchOriginMaxY());
         arena.Add(instance);
+    }
+
+    /// <summary>撃ち方の案内（TutorialHints の 1001）の間だけ光らせる、発射できる範囲。中の板と、縁の 4 本。</summary>
+    GameObject launchHighlight;
+    SpriteRenderer launchHighlightFill;
+    readonly List<SpriteRenderer> launchHighlightEdges = new();
+    /// <summary>発射できる範囲の表示順。発射ラインと同じ番号（重なっても見た目は変わらない）。LevelDesign/README.md の「インゲームの表示順」。</summary>
+    const int LaunchHighlightOrder = -6;
+    /// <summary>中は半透明の緑。</summary>
+    static readonly Color LaunchHighlightFill = new Color(0.35f, 0.85f, 0.4f, 0.22f);
+    /// <summary>縁は濃い緑。</summary>
+    static readonly Color LaunchHighlightEdge = new Color(0.1f, 0.5f, 0.18f, 0.95f);
+    const float LaunchHighlightEdgeWidth = 0.05f;
+    const float LaunchHighlightPulse = 3f;
+
+    /// <summary>発射できる範囲（左右の壁の間、デッドラインから発射ラインまで）を覆う板と縁。ふだんは隠しておく。</summary>
+    void CreateLaunchHighlight()
+    {
+        float bottom = deadlineY;
+        float top = LaunchOriginMaxY();
+        float width = fieldRight - fieldLeft;
+        float height = top - bottom;
+        if (height < 0.05f || width < 0.05f) return;
+
+        launchHighlight = new GameObject("LaunchHighlight");
+        launchHighlight.transform.position = new Vector3((fieldLeft + fieldRight) * 0.5f, (bottom + top) * 0.5f, 0f);
+        arena.Add(launchHighlight);
+
+        // 発射ラインと同じ材質にして、光の当たり方をそろえる。
+        var props = SOLoader.BlockSession;
+        var line = props != null && props.launchLimit != null ? props.launchLimit.GetComponent<SpriteRenderer>() : null;
+        var material = line != null ? line.sharedMaterial : null;
+
+        launchHighlightFill = AddHighlightRect("Fill", Vector2.zero, new Vector2(width, height), LaunchHighlightFill, LaunchHighlightOrder, material);
+
+        // 縁は板の内側に収める（壁やデッドラインに重ねない）。
+        float w = LaunchHighlightEdgeWidth;
+        launchHighlightEdges.Clear();
+        launchHighlightEdges.Add(AddHighlightRect("EdgeTop", new Vector2(0f, (height - w) * 0.5f), new Vector2(width, w), LaunchHighlightEdge, LaunchHighlightOrder, material));
+        launchHighlightEdges.Add(AddHighlightRect("EdgeBottom", new Vector2(0f, -(height - w) * 0.5f), new Vector2(width, w), LaunchHighlightEdge, LaunchHighlightOrder, material));
+        launchHighlightEdges.Add(AddHighlightRect("EdgeLeft", new Vector2(-(width - w) * 0.5f, 0f), new Vector2(w, height - w * 2f), LaunchHighlightEdge, LaunchHighlightOrder, material));
+        launchHighlightEdges.Add(AddHighlightRect("EdgeRight", new Vector2((width - w) * 0.5f, 0f), new Vector2(w, height - w * 2f), LaunchHighlightEdge, LaunchHighlightOrder, material));
+
+        launchHighlight.SetActive(false);
+    }
+
+    SpriteRenderer AddHighlightRect(string name, Vector2 local, Vector2 size, Color color, int order, Material material)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(launchHighlight.transform, false);
+        go.transform.localPosition = local;
+        go.transform.localScale = new Vector3(size.x, size.y, 1f);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = SquareSprite;
+        sr.sortingOrder = order;
+        if (material != null)
+            sr.sharedMaterial = material;
+        sr.color = color;
+        return sr;
+    }
+
+    void TickLaunchHighlight()
+    {
+        if (launchHighlight == null) return;
+        bool show = TutorialHints.CursorHintKey(aiming) == TutorialHints.FireHintKey;
+        if (launchHighlight.activeSelf != show)
+            launchHighlight.SetActive(show);
+        if (!show) return;
+
+        // ゆっくり明滅させる（カーソルの横の文と同じ速さ）。中は大きく、縁は小さく揺らす。
+        float wave = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * LaunchHighlightPulse);
+        var fill = LaunchHighlightFill;
+        fill.a *= 0.45f + 0.55f * wave;
+        launchHighlightFill.color = fill;
+        var edge = LaunchHighlightEdge;
+        edge.a *= 0.7f + 0.3f * wave;
+        for (int i = 0; i < launchHighlightEdges.Count; i++)
+            launchHighlightEdges[i].color = edge;
     }
 
     /// <summary>
