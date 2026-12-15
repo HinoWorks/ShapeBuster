@@ -101,14 +101,12 @@ public class SO_BlockSession : ScriptableObject
 
     [Space(10)]
     [Header("当たったときのびくっ")]
-    [Tooltip("ボールなどが当たって倒れなかったゾンビが、目を見開いて口を開け、小さく震える。オフにすると、前の見た目（白く光って膨らむだけ）に戻る。")]
+    [Tooltip("ボールなどが当たって倒れなかったゾンビが、目を見開いて口を開ける（顔だけ。体は動かさない）。オフにすると、前の見た目（白く光って膨らむだけ）に戻る。")]
     public bool hitFlinch = true;
-    [Tooltip("びくっが続く秒数。続けて当たると、そこから数え直す。")]
+    [Tooltip("びくっが続く秒数。続けて当たっても数え直さない。")]
     public float hitFlinchTime = 0.3f;
-    [Tooltip("震えの幅（1 マスに対する割合）。だんだん小さくなる。")]
-    public float hitFlinchShake = 0.04f;
-    [Tooltip("1 秒に何回震えるか。")]
-    public float hitFlinchShakeRate = 30f;
+    [Tooltip("びくっが終わってから、次にびくっとできるまでの秒数。撃たれ続けても、ずっと驚いた顔にならないようにする。")]
+    public float hitFlinchCooldown = 1.2f;
 
     [Space(10)]
     [Header("盤面")]

@@ -163,7 +163,8 @@ public class BlockPiece : MonoBehaviour
     float pushedFlinch = -1f;
     /// <summary>当たったときのびくっの残り秒数（SO_BlockSession.hitFlinch）。0 以下なら、していない。</summary>
     float flinchLeft;
-    float flinchTotal;
+    /// <summary>びくっが終わってから、次にびくっとできるまでの残り秒数。</summary>
+    float flinchCooldown;
     /// <summary>殻が弾いたときの白さ。0〜1。</summary>
     float plateWhite;
     /// <summary>はみ出して描く殻。下は Shell、左右は ShellLeft と ShellRight。</summary>
@@ -243,7 +244,6 @@ public class BlockPiece : MonoBehaviour
 
         var pos = slotLocal;
         pos.y += hold + stepOffset;
-        pos.x += FlinchShake();
         transform.localPosition = pos;
     }
 
@@ -818,30 +818,30 @@ public class BlockPiece : MonoBehaviour
     }
 
     /// <summary>
-    /// 当たったときのびくっ（倒れなかったときだけ）。顔はシェーダーの _Flinch で、目を見開いて口を開ける。
-    /// 体は TickStumble の位置に、だんだん小さくなる横の震えを足す。SO_BlockSession.hitFlinch で切れる。
+    /// 当たったときのびくっ（倒れなかったときだけ）。顔だけ（シェーダーの _Flinch で、目を見開いて口を開ける）。
+    /// 続けて当たっても数え直さず、終わってから hitFlinchCooldown 秒はしない。SO_BlockSession.hitFlinch で切れる。
     /// </summary>
     void StartFlinch()
     {
+        if (flinchLeft > 0f || flinchCooldown > 0f) return;
         var props = SOLoader.BlockSession;
         if (props == null || !props.hitFlinch || props.hitFlinchTime <= 0f) return;
-        bool was = flinchLeft > 0f;
-        flinchTotal = props.hitFlinchTime;
-        flinchLeft = flinchTotal;
-        if (!was)
-        {
-            InvalidateFill();
-            PushFill();
-        }
+        flinchLeft = props.hitFlinchTime;
+        InvalidateFill();
+        PushFill();
     }
 
     void TickFlinch()
     {
+        if (flinchCooldown > 0f)
+            flinchCooldown -= Time.deltaTime;
         if (flinchLeft <= 0f) return;
         flinchLeft -= Time.deltaTime;
         if (flinchLeft > 0f && IsAlive) return;
 
         flinchLeft = 0f;
+        var props = SOLoader.BlockSession;
+        flinchCooldown = props != null ? props.hitFlinchCooldown : 0f;
         InvalidateFill();
         PushFill();
     }
@@ -850,17 +850,6 @@ public class BlockPiece : MonoBehaviour
     float FlinchFace()
     {
         return flinchLeft > 0f ? 1f : 0f;
-    }
-
-    /// <summary>震えの横のずれ（親の中の座標）。</summary>
-    float FlinchShake()
-    {
-        if (flinchLeft <= 0f || flinchTotal <= 0f || session == null) return 0f;
-        var props = SOLoader.BlockSession;
-        if (props == null) return 0f;
-        float fade = flinchLeft / flinchTotal;
-        float elapsed = flinchTotal - flinchLeft;
-        return Mathf.Sin(elapsed * props.hitFlinchShakeRate * Mathf.PI * 2f) * props.hitFlinchShake * session.CellSize * fade;
     }
 
     void PlayReact(bool willBreak)
