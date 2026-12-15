@@ -28,6 +28,15 @@ struct ZombieMask
     float sweat;
 };
 
+// 顔の動き（秒）。まばたきと、口のもぐもぐ。
+#define ZOMBIE_BLINK_MIN 2.5
+#define ZOMBIE_BLINK_MAX 5.5
+#define ZOMBIE_BLINK_CLOSED 0.13
+#define ZOMBIE_CHEW_MIN 4.0
+#define ZOMBIE_CHEW_MAX 8.0
+#define ZOMBIE_CHEW_TIME 0.9
+#define ZOMBIE_CHEW_RATE 2.2
+
 float Box(float2 p, float x0, float y0, float w, float h)
 {
     return step(x0, p.x) * step(p.x, x0 + w - 0.5) * step(y0, p.y) * step(p.y, y0 + h - 0.5);
@@ -104,6 +113,18 @@ ZombieMask BuildZombieSeeded(float2 cell, float2 total, float2 cells, float seed
     float eye = saturate(Box(p, leftCol, leftRow, leftSize, leftSize) + Box(p, rightCol, rightRow, rightSize, rightSize));
     float shadow = saturate(Box(p, leftCol, leftRow - 1.0, leftSize, 1.0) + Box(p, rightCol, rightRow - 1.0, rightSize, 1.0));
 
+    // まばたき：ゾンビごとに間隔（ZOMBIE_BLINK_MIN〜MAX 秒）と始まりをずらし、ZOMBIE_BLINK_CLOSED 秒だけ目を閉じる。
+    // 閉じた目は、目の真ん中の段を影の色の横線にする（1 ドットの目は、影の色の点になる）。
+    {
+        float period = lerp(ZOMBIE_BLINK_MIN, ZOMBIE_BLINK_MAX, Hash21(float2(seed * 13.3, 4.4)));
+        float phase = frac(_Time.y / period + Hash21(float2(seed * 3.7, 9.1)));
+        float blink = step(phase, ZOMBIE_BLINK_CLOSED / period);
+        float lid = saturate(Box(p, leftCol, leftRow + floor(leftSize * 0.5), leftSize, 1.0)
+            + Box(p, rightCol, rightRow + floor(rightSize * 0.5), rightSize, 1.0));
+        shadow = lerp(shadow, saturate(shadow + lid), blink);
+        eye *= 1.0 - blink;
+    }
+
     // 眉（BLOCK_ZOMBIE_BROW のときだけ）：目の上に、内側へ下がる怒り眉を置く。
     float brow = 0.0;
 #ifdef BLOCK_ZOMBIE_BROW
@@ -130,6 +151,7 @@ ZombieMask BuildZombieSeeded(float2 cell, float2 total, float2 cells, float seed
 
     float mouth = 0.0;
     float teeth = 0.0;
+    float mouthBottom = mouthRow;   // 口のいちばん下の段。もぐもぐで、この 1 段下を開ける。
     if (mouthType < 0.5)
     {
         float row1 = Box(p, mx, mouthRow, mw, 1.0);
@@ -143,6 +165,7 @@ ZombieMask BuildZombieSeeded(float2 cell, float2 total, float2 cells, float seed
     {
         float h = mouthRow >= 2.0 ? 2.0 : 1.0;
         mouth = Box(p, mx, mouthRow - h + 1.0, mw, h);
+        mouthBottom = mouthRow - h + 1.0;
         float fangX = s2 < 0.5 ? mx : mx + mw - 1.0;
         teeth = size >= 8.0 ? mouth * Box(p, fangX, mouthRow, 1.0, 1.0) : 0.0;
         mouth *= 1.0 - teeth;
@@ -151,6 +174,16 @@ ZombieMask BuildZombieSeeded(float2 cell, float2 total, float2 cells, float seed
     {
         float endX = s2 < 0.5 ? mx - 1.0 : mx + mw;
         mouth = saturate(Box(p, mx, mouthRow, mw, 1.0) + Box(p, endX, mouthRow + 1.0, 1.0, 1.0));
+    }
+
+    // 口のもぐもぐ：ゾンビごとに間隔（ZOMBIE_CHEW_MIN〜MAX 秒）をずらし、そのはじめの ZOMBIE_CHEW_TIME 秒だけ、
+    // ZOMBIE_CHEW_RATE 回／秒で口の下に 1 段開ける。顔の下の端まで口があるときは動かさない。
+    {
+        float period = lerp(ZOMBIE_CHEW_MIN, ZOMBIE_CHEW_MAX, Hash21(float2(seed * 17.9, 6.6)));
+        float since = frac(_Time.y / period + Hash21(float2(seed * 5.1, 2.8))) * period;
+        float open = step(since, ZOMBIE_CHEW_TIME) * step(0.5, frac(since * ZOMBIE_CHEW_RATE));
+        float jaw = step(1.0, mouthBottom) * Box(p, mx, mouthBottom - 1.0, mw, 1.0);
+        mouth = saturate(mouth + jaw * open);
     }
 
     // 再生の種：額に埋まった、角を落とした 4×4 以上の塊。
