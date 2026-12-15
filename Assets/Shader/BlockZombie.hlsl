@@ -4,7 +4,7 @@
 // ゾンビの顔と腐敗。BlockLevelFill と BlockBossFill で共通。
 // 使う側の CBUFFER に次の値を宣言してから include する。
 // _DotScale, _Zombie, _Seed, _EyeColor, _MouthColor, _TeethColor, _RotColor, _RotAmount, _WoundColor,
-// _Regen, _PodColor, _PodDim, _VeinAmount, _RegenGlow, _RegenCharge, _HealPulse, _ArmorSide, _Bloat, _BoilColor, _Split, _StitchColor, _PatchTint, _SplitSide, _Ghost, _PodCrack
+// _Regen, _PodColor, _PodDim, _VeinAmount, _RegenGlow, _RegenCharge, _HealPulse, _ArmorSide, _Bloat, _BoilColor, _Split, _StitchColor, _PatchTint, _SplitSide, _Ghost, _PodCrack, _Flinch
 
 struct ZombieMask
 {
@@ -110,6 +110,11 @@ ZombieMask BuildZombieSeeded(float2 cell, float2 total, float2 cells, float seed
     float rightSize = eyeSize + (s0 < 0.35 ? big : 0.0);
     rightCol -= rightSize - eyeSize;
 
+    // 当たったときのびくっ（_Flinch が 0 より大きい間）：目を 1 ドット大きく見開く。
+    float wide = step(0.001, _Flinch) * (size >= 6.0 ? 1.0 : 0.0);
+    leftSize += wide;
+    rightSize += wide;
+    rightCol -= wide;
     float eye = saturate(Box(p, leftCol, leftRow, leftSize, leftSize) + Box(p, rightCol, rightRow, rightSize, rightSize));
     float shadow = saturate(Box(p, leftCol, leftRow - 1.0, leftSize, 1.0) + Box(p, rightCol, rightRow - 1.0, rightSize, 1.0));
 
@@ -118,7 +123,7 @@ ZombieMask BuildZombieSeeded(float2 cell, float2 total, float2 cells, float seed
     {
         float period = lerp(ZOMBIE_BLINK_MIN, ZOMBIE_BLINK_MAX, Hash21(float2(seed * 13.3, 4.4)));
         float phase = frac(_Time.y / period + Hash21(float2(seed * 3.7, 9.1)));
-        float blink = step(phase, ZOMBIE_BLINK_CLOSED / period);
+        float blink = step(phase, ZOMBIE_BLINK_CLOSED / period) * step(_Flinch, 0.001);
         float lid = saturate(Box(p, leftCol, leftRow + floor(leftSize * 0.5), leftSize, 1.0)
             + Box(p, rightCol, rightRow + floor(rightSize * 0.5), rightSize, 1.0));
         shadow = lerp(shadow, saturate(shadow + lid), blink);
@@ -182,6 +187,7 @@ ZombieMask BuildZombieSeeded(float2 cell, float2 total, float2 cells, float seed
         float period = lerp(ZOMBIE_CHEW_MIN, ZOMBIE_CHEW_MAX, Hash21(float2(seed * 17.9, 6.6)));
         float since = frac(_Time.y / period + Hash21(float2(seed * 5.1, 2.8))) * period;
         float open = step(since, ZOMBIE_CHEW_TIME) * step(0.5, frac(since * ZOMBIE_CHEW_RATE));
+        open = max(open, step(0.001, _Flinch));   // びくっの間は、口を開けたままにする
         float jaw = step(1.0, mouthBottom) * Box(p, mx, mouthBottom - 1.0, mw, 1.0);
         mouth = saturate(mouth + jaw * open);
     }

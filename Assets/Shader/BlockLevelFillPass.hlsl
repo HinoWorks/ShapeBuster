@@ -47,6 +47,7 @@ CBUFFER_START(UnityPerMaterial)
     float _Ghost;
     float _GhostFade;
     float _PodCrack;
+    float _Flinch;
     float _Glass;
     float _GlassCrack;
     half4 _GlassTint;

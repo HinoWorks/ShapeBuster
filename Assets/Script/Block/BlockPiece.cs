@@ -42,6 +42,7 @@ public class BlockPiece : MonoBehaviour
     static readonly int ShellWarnId = Shader.PropertyToID("_ShellWarn");
     static readonly int ShellHitId = Shader.PropertyToID("_ShellHit");
     static readonly int PodCrackId = Shader.PropertyToID("_PodCrack");
+    static readonly int FlinchId = Shader.PropertyToID("_Flinch");
     static readonly int GlassCrackId = Shader.PropertyToID("_GlassCrack");
     static readonly int ChestDamageId = Shader.PropertyToID("_ChestDamage");
     /// <summary>甲羅ボスの殻が回る前に、点滅して知らせる秒数。</summary>
@@ -159,6 +160,10 @@ public class BlockPiece : MonoBehaviour
     float pushedSeed = -1f;
     float pushedPlate = -1f;
     float pushedArmor = -1f;
+    float pushedFlinch = -1f;
+    /// <summary>当たったときのびくっの残り秒数（SO_BlockSession.hitFlinch）。0 以下なら、していない。</summary>
+    float flinchLeft;
+    float flinchTotal;
     /// <summary>殻が弾いたときの白さ。0〜1。</summary>
     float plateWhite;
     /// <summary>はみ出して描く殻。下は Shell、左右は ShellLeft と ShellRight。</summary>
@@ -238,6 +243,7 @@ public class BlockPiece : MonoBehaviour
 
         var pos = slotLocal;
         pos.y += hold + stepOffset;
+        pos.x += FlinchShake();
         transform.localPosition = pos;
     }
 
@@ -458,6 +464,7 @@ public class BlockPiece : MonoBehaviour
             return;
         }
         TickStep();
+        TickFlinch();
         TickStumble();
         TickSpin();
         TickPlate();
@@ -523,6 +530,7 @@ public class BlockPiece : MonoBehaviour
         failTime = 0f;
         reactTime = -1f;
         flash = 0f;
+        flinchLeft = 0f;
         ghostFade = 0f;
         SetOrder(sortingOrder);
         TickFail();
@@ -748,6 +756,7 @@ public class BlockPiece : MonoBehaviour
                 SoundManager.SE(critical ? SEType.BlockHitCritical : SEType.BlockHit);
             RefreshColor();
             PlayReact(false);
+            StartFlinch();
             return;
         }
 
@@ -808,6 +817,52 @@ public class BlockPiece : MonoBehaviour
         PlayReact(true);
     }
 
+    /// <summary>
+    /// 当たったときのびくっ（倒れなかったときだけ）。顔はシェーダーの _Flinch で、目を見開いて口を開ける。
+    /// 体は TickStumble の位置に、だんだん小さくなる横の震えを足す。SO_BlockSession.hitFlinch で切れる。
+    /// </summary>
+    void StartFlinch()
+    {
+        var props = SOLoader.BlockSession;
+        if (props == null || !props.hitFlinch || props.hitFlinchTime <= 0f) return;
+        bool was = flinchLeft > 0f;
+        flinchTotal = props.hitFlinchTime;
+        flinchLeft = flinchTotal;
+        if (!was)
+        {
+            InvalidateFill();
+            PushFill();
+        }
+    }
+
+    void TickFlinch()
+    {
+        if (flinchLeft <= 0f) return;
+        flinchLeft -= Time.deltaTime;
+        if (flinchLeft > 0f && IsAlive) return;
+
+        flinchLeft = 0f;
+        InvalidateFill();
+        PushFill();
+    }
+
+    /// <summary>顔に渡す値。びくっの間だけ 1。</summary>
+    float FlinchFace()
+    {
+        return flinchLeft > 0f ? 1f : 0f;
+    }
+
+    /// <summary>震えの横のずれ（親の中の座標）。</summary>
+    float FlinchShake()
+    {
+        if (flinchLeft <= 0f || flinchTotal <= 0f || session == null) return 0f;
+        var props = SOLoader.BlockSession;
+        if (props == null) return 0f;
+        float fade = flinchLeft / flinchTotal;
+        float elapsed = flinchTotal - flinchLeft;
+        return Mathf.Sin(elapsed * props.hitFlinchShakeRate * Mathf.PI * 2f) * props.hitFlinchShake * session.CellSize * fade;
+    }
+
     void PlayReact(bool willBreak)
     {
         if (willBreak)
@@ -866,7 +921,7 @@ public class BlockPiece : MonoBehaviour
         bool liveOutline = ((regenDelay > 0f || Ghosts || Shelled || BossHeals || StepsDown || Spins) && IsAlive) || failTime >= 0f;
         if (!liveOutline && propertyBlock != null && width == pushedWidth && spanX == pushedX && spanY == pushedY
             && flash == pushedFlash && fillColor == pushedFill && underColor == pushedUnder && faceSeed == pushedSeed
-            && plateWhite == pushedPlate && ArmorSide() == pushedArmor)
+            && plateWhite == pushedPlate && ArmorSide() == pushedArmor && FlinchFace() == pushedFlinch)
             return;
 
         pushedWidth = width;
@@ -878,6 +933,7 @@ public class BlockPiece : MonoBehaviour
         pushedSeed = faceSeed;
         pushedPlate = plateWhite;
         pushedArmor = ArmorSide();
+        pushedFlinch = FlinchFace();
         propertyBlock.Clear();
         propertyBlock.SetFloat(OutlineWidthId, width);
         // 小さいゾンビは 1 マスより小さいので、ドットの格子もその大きさに合わせる。
@@ -897,6 +953,7 @@ public class BlockPiece : MonoBehaviour
         // 壊せないブロックと宝箱には顔を描かない。
         propertyBlock.SetFloat(ZombieId, solid || chest ? 0f : 1f);
         propertyBlock.SetFloat(SeedId, faceSeed);
+        propertyBlock.SetFloat(FlinchId, pushedFlinch);
         if (armorBottom)
             propertyBlock.SetFloat(ArmorSideId, ArmorSide());
         if (Spins)
