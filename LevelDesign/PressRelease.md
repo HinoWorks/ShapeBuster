@@ -48,6 +48,7 @@
 - Steam ストアページの URL
 - トレーラーの URL（YouTube の SuzumeGames チャンネルに上げる。チャンネルはプレス用の Gmail で作る）
 - 発売のときだけ：発売日、価格、発売記念の割引、レビュー用のキー（Keymailer などで配る）
+- 価格は $3.99、発売記念は 20% オフ（$3.19）に決めた（2026-12-13）。日本円は、Steamworks で出るおすすめ価格を見て決める。
 
 mp4 は、プレスキットと SNS ではそのまま使える。メールの本文では mp4 が自動で再生されないので、メールには GIF を入れる。
 
@@ -185,7 +186,7 @@ Thanks for reading!
 報道関係者各位
 
 [開発者名] は、PC 向けゲーム『Dead Friendly』を [発売日] に Steam で発売しました。
-価格は [価格] です。発売から [期間] は、[割引率]% オフの [割引後の価格] で購入できます。
+価格は [日本円の価格]（$3.99）です。発売から [期間] は、20% オフの [日本円の割引後の価格]（$3.19）で購入できます。
 
 ■ Steam ストアページ
 [Steam URL]
@@ -212,7 +213,7 @@ Thanks for reading!
 対応機種：Windows
 対応言語：日本語、英語
 発売日：[発売日]
-価格：[価格]（発売記念セール：[期間] まで [割引率]% オフ）
+価格：[日本円の価格]（$3.99。発売記念セール：[期間] まで 20% オフ）
 開発・販売：[開発者名]
 
 ■ レビュー用のキー
@@ -242,7 +243,7 @@ Dead Friendly – a chill brick-breaker meets incremental game – out now on St
 ```
 Hi,
 
-I'm [Name], a solo developer from Japan. My game Dead Friendly is out now on Steam for [Price], with a [XX]% launch discount until [Date].
+I'm [Name], a solo developer from Japan. My game Dead Friendly is out now on Steam for $3.99, with a 20% launch discount until [Date].
 
 Steam: [Steam URL]
 Launch trailer: [Trailer URL]
@@ -262,7 +263,7 @@ Features
 Release date: [Release date]
 Platforms: Windows
 Languages: English, Japanese
-Price: [Price] ([XX]% off until [Date])
+Price: $3.99 (20% off until [Date])
 
 I'd be happy to send you a Steam key if you'd like to cover it. Just reply to this email.
 
