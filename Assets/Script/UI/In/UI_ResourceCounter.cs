@@ -71,6 +71,46 @@ public class UI_ResourceCounter : MonoBehaviour, IPointerEnterHandler, IPointerE
         tmp_resourceCount.text = StaticManager.Get_BigintegerToString(count);
     }
 
+    Tween countUp;
+
+    /// <summary>
+    /// リザルトで、0 から count まで数え上げる。delay 秒待ってから duration 秒かけて増やし、
+    /// 数え終わったら数字を弾ませて音を鳴らす（pitch は音の高さ。後のものほど少し高くする）。
+    /// </summary>
+    public void PlayCountUp(BigInteger count, float delay, float duration, float pitch = 1f)
+    {
+        SetCount(count);
+        if (tmp_resourceCount == null) return;
+        StopCountUp();
+        tmp_resourceCount.text = "0";
+        float rate = 0f;
+        countUp = DOTween.To(() => rate, x =>
+            {
+                rate = x;
+                // 大きな数でも崩れないよう、割合は 1/1000 刻みにして BigInteger で掛ける。
+                var shown = count * (BigInteger)Mathf.RoundToInt(rate * 1000f) / 1000;
+                tmp_resourceCount.text = StaticManager.Get_BigintegerToString(shown);
+            }, 1f, duration)
+            .SetDelay(delay)
+            .SetEase(Ease.OutCubic)
+            .SetUpdate(true)
+            .OnComplete(() =>
+            {
+                countUp = null;
+                tmp_resourceCount.text = StaticManager.Get_BigintegerToString(count);
+                UIPopAnim.Play(tmp_resourceCount.transform);
+                SoundManager.SE(SEType.ResourceCollect, 1f, pitch);
+            });
+    }
+
+    /// <summary>数え上げを止めて、最後の数を出す（言語を変えたときなど）。</summary>
+    public void StopCountUp()
+    {
+        if (countUp == null) return;
+        countUp.Kill(true);
+        countUp = null;
+    }
+
     /// <summary>
     /// 主にインゲームでのカウンター初期化用
     /// </summary>
@@ -123,6 +163,7 @@ public class UI_ResourceCounter : MonoBehaviour, IPointerEnterHandler, IPointerE
 
     void OnDisable()
     {
+        StopCountUp();
         UI_ResourceTooltip.Hide(this);
         SetHoverOutline(false);
     }

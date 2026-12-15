@@ -795,6 +795,25 @@ public class BlockPiece : MonoBehaviour
         PlayReact(true);
     }
 
+    /// <summary>
+    /// クリアの締めで、残ったブロックを倒す。資源は落とさず、図鑑・マイルストーンにも数えない。
+    /// 壊せないブロック（石）も倒す。血は残さず、画面も揺らさない。
+    /// </summary>
+    public void ClearOut()
+    {
+        if (!IsAlive) return;
+        IsAlive = false;
+        var collider = GetComponent<Collider2D>();
+        if (collider != null)
+            collider.enabled = false;
+        flinchLeft = 0f;
+        session?.NotifyBroken(this);
+        SoundManager.SE(ReleasesContents ? SEType.GlassHit : chest ? SEType.ChestBreak : SEType.BlockBreak);
+        if (EffectManager.Inst != null)
+            EffectManager.Inst.Rent(EffectType.BlockBreak, transform.position);
+        PlayReact(true);
+    }
+
     /// <summary>破壊直前の見た目で止める。時間はセッション側が止める。</summary>
     public void HoldBreak()
     {

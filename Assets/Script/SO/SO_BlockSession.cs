@@ -100,6 +100,15 @@ public class SO_BlockSession : ScriptableObject
     [Range(0f, 1f)] public float heavyShellDamageRate = 0.3f;
 
     [Space(10)]
+    [Header("クリアの締め")]
+    [Tooltip("ボスを倒したあと、リザルトへ進むまでの秒数。この間に残ったゾンビが近い順に倒れ、場の資源が吸い込まれる。0 にすると、前のようにすぐリザルトへ進む。")]
+    public float clearOutTime = 1.4f;
+    [Tooltip("残ったゾンビが倒れ終わるまでの秒数。ボスから遠いものほど遅れて倒れる。clearOutTime より短くする。")]
+    public float clearRippleTime = 0.7f;
+    [Tooltip("クリアしたとき、場に残っている資源を全部吸い込んでもらえるようにする。オフにすると、前のように拾っていない資源は消える。")]
+    public bool clearCollectResources = true;
+
+    [Space(10)]
     [Header("当たったときのびくっ")]
     [Tooltip("ボールなどが当たって倒れなかったゾンビが、目を見開いて口を開ける（顔だけ。体は動かさない）。オフにすると、前の見た目（白く光って膨らむだけ）に戻る。")]
     public bool hitFlinch = true;

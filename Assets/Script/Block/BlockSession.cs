@@ -219,6 +219,9 @@ public class BlockSession : MonoBehaviour
 
     void Update()
     {
+        if (TickClearOut())
+            return;
+
         if (failHoldLeft > 0f)
         {
             failHoldLeft -= Time.unscaledDeltaTime;
@@ -354,7 +357,128 @@ public class BlockSession : MonoBehaviour
         bossBreaking = null;
         if (piece != null)
             piece.FinishBreak();
+        BeginClearOut(piece != null ? (Vector2)piece.transform.position : (Vector2)PointerWorld.Position);
+    }
+
+    // ---- クリアの締め ----
+    // ボスを倒したら、場を止めて、残ったゾンビをボスに近い順に倒し、場の資源を吸い込んでからリザルトへ進む。
+    // 時間は SO_BlockSession の clearOutTime・clearRippleTime。止まった時間（timeScale）の影響を受けない。
+    float clearOutLeft;
+    readonly List<(BlockPiece piece, float at)> clearQueue = new();
+    float clearOutClock;
+    readonly List<(ResourceCont resource, float at)> clearResources = new();
+    /// <summary>資源の吸い込みをずらす幅の上限（秒）と、最後の吸い込みが終わるまでに残しておく秒数。</summary>
+    const float ClearCollectWindow = 0.6f;
+    const float ClearCollectTail = 0.4f;
+
+    /// <summary>クリアの締めの途中（場は止まっている）。</summary>
+    public bool ClearingOut => clearOutLeft > 0f;
+
+    void BeginClearOut(Vector2 origin)
+    {
+        var props = SOLoader.BlockSession;
+        float total = props != null ? props.clearOutTime : 0f;
+        if (total <= 0f)
+        {
+            StageTimeManager.Inst?.ClearByBoss();
+            return;
+        }
+
+        // 場を止める。照準をやめ、飛んでいるボールとタレットも止める。
+        running = false;
+        aiming = false;
+        aimingBall = null;
+        volley = false;
+        pinCursorUi = false;
+        if (aimGuide != null)
+        {
+            aimGuide.Hide();
+            aimGuide.CancelLaunch();
+        }
+        if (balls != null)
+        {
+            for (int i = 0; i < balls.Length; i++)
+            {
+                if (balls[i] != null)
+                    balls[i].Stop();
+            }
+        }
+        StopTurretShots();
+
+        // 残ったブロックを、ボスからの距離に合わせて遅らせて倒す。
+        clearQueue.Clear();
+        float ripple = props != null ? Mathf.Clamp(props.clearRippleTime, 0f, total) : 0f;
+        float far = 0.01f;
+        foreach (var p in pieces)
+        {
+            if (p == null || !p.IsAlive) continue;
+            far = Mathf.Max(far, Vector2.Distance(p.transform.position, origin));
+        }
+        foreach (var p in pieces)
+        {
+            if (p == null || !p.IsAlive) continue;
+            float d = Vector2.Distance(p.transform.position, origin);
+            clearQueue.Add((p, ripple * d / far));
+        }
+        clearQueue.Sort((a, b) => a.at.CompareTo(b.at));
+
+        // 場に残っている資源を、カーソルに近い順に少しずつずらして吸い込む（拾ったことになる）。
+        // 吸い込みには約 0.3 秒かかるので、終わる前にリザルトへ進まないよう、ずらす幅を残り時間から決める。
+        clearResources.Clear();
+        if (props != null && props.clearCollectResources)
+        {
+            Vector2 cursor = PointerWorld.Position;
+            foreach (var r in ResourceCont.Active)
+            {
+                if (r != null && r.CanCollect)
+                    clearResources.Add((r, ((Vector2)r.transform.position - cursor).sqrMagnitude));
+            }
+            clearResources.Sort((a, b) => a.at.CompareTo(b.at));
+            float window = Mathf.Clamp(total - ClearCollectTail, 0f, ClearCollectWindow);
+            int n = clearResources.Count;
+            for (int i = 0; i < n; i++)
+                clearResources[i] = (clearResources[i].resource, n > 1 ? window * i / (n - 1) : 0f);
+        }
+
+        clearOutClock = 0f;
+        clearOutLeft = total;
+    }
+
+    /// <summary>締めの間は true を返す（ほかの処理を止める）。</summary>
+    bool TickClearOut()
+    {
+        if (clearOutLeft <= 0f) return false;
+
+        float dt = Time.unscaledDeltaTime;
+        clearOutClock += dt;
+        while (clearQueue.Count > 0 && clearQueue[0].at <= clearOutClock)
+        {
+            var p = clearQueue[0].piece;
+            clearQueue.RemoveAt(0);
+            if (p != null)
+                p.ClearOut();
+        }
+        while (clearResources.Count > 0 && clearResources[0].at <= clearOutClock)
+        {
+            var r = clearResources[0].resource;
+            clearResources.RemoveAt(0);
+            if (r != null && r.CanCollect)
+                r.Collect();
+        }
+
+        clearOutLeft -= dt;
+        if (clearOutLeft > 0f) return true;
+
+        clearOutLeft = 0f;
+        for (int i = 0; i < clearQueue.Count; i++)
+        {
+            if (clearQueue[i].piece != null)
+                clearQueue[i].piece.ClearOut();
+        }
+        clearQueue.Clear();
+        clearResources.Clear();
         StageTimeManager.Inst?.ClearByBoss();
+        return true;
     }
 
     /// <summary>
@@ -600,6 +724,9 @@ public class BlockSession : MonoBehaviour
     void Clear()
     {
         TutorialHints.ResetRun();
+        clearOutLeft = 0f;
+        clearQueue.Clear();
+        clearResources.Clear();
         running = false;
         pendingFail = false;
         failHoldLeft = 0f;
