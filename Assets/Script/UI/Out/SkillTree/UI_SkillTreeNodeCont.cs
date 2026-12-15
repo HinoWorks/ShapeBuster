@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using DG.Tweening;
 
 public class UI_SkillTreeNodeCont : MonoBehaviour
 {
@@ -112,6 +113,58 @@ public class UI_SkillTreeNodeCont : MonoBehaviour
 
 
 
+
+    // 線の動き。スキルを買ったときだけ UI_SkillTreeManager が呼ぶ（読み込みのときは動かさない）。
+    const float RevealTime = 0.3f;
+    const float FillTime = 0.35f;
+
+    /// <summary>出てきたスキルへの線を、真ん中から両側へ伸ばす。</summary>
+    public void PlayReveal(float delay)
+    {
+        if (lineImage == null || !lineImage.gameObject.activeInHierarchy) return;
+        var t = lineImage.transform;
+        t.DOKill();
+        var scale = t.localScale;
+        scale.x = 0f;
+        t.localScale = scale;
+        t.DOScaleX(1f, RevealTime).SetDelay(delay).SetEase(Ease.OutCubic).SetUpdate(true);
+    }
+
+    /// <summary>取ったスキルどうしの線を、灰色から今の色へ色づける。</summary>
+    public void PlayFill(float delay)
+    {
+        if (lineImage == null || !lineImage.gameObject.activeInHierarchy) return;
+        var target = lineImage.color;
+        lineImage.DOKill();
+        lineImage.color = Color.gray;
+        lineImage.DOColor(target, FillTime).SetDelay(delay).SetUpdate(true);
+    }
+
+    public bool Connects(int a, int b)
+    {
+        if (targetSkillIndexes == null) return false;
+        bool hasA = false, hasB = false;
+        foreach (var i in targetSkillIndexes)
+        {
+            if (i == a) hasA = true;
+            if (i == b) hasB = true;
+        }
+        return hasA && hasB;
+    }
+
+    public bool Touches(int a)
+    {
+        return targetSkillIndexes != null && System.Array.IndexOf(targetSkillIndexes, a) >= 0;
+    }
+
+    void OnDestroy()
+    {
+        if (lineImage != null)
+        {
+            lineImage.DOKill();
+            lineImage.transform.DOKill();
+        }
+    }
 
     public void Set_LineState(SkillTreeUnlockState _unlockState, int _level,
                                     SkillTreeUnlockState _unlockState2, int _level2)

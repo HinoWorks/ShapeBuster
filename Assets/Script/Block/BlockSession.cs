@@ -1788,19 +1788,26 @@ public class BlockSession : MonoBehaviour
         return null;
     }
 
+    /// <summary>今の照準を、マウスの左ボタンで始めたか（false なら F キー）。</summary>
+    bool aimByClick;
+
     void TickAim()
     {
+        // 撃つのは F キーでも、マウスの左ボタンでもよい。押したほうを離すと撃つ。
         var mouse = Mouse.current;
-        var fire = Keyboard.current != null ? Keyboard.current.fKey : null;
-        if (mouse == null || fire == null)
+        var key = Keyboard.current != null ? Keyboard.current.fKey : null;
+        if (mouse == null)
         {
             aimGuide?.Hide();
             return;
         }
+        bool keyDown = key != null && key.wasPressedThisFrame;
+        bool clickDown = mouse.leftButton.wasPressedThisFrame;
+        bool firePressed = keyDown || clickDown;
 
         // 発射できない場所（フィールドの横、ブロックの上、発射ラインより上）で押したら、カーソルの横で知らせる。
         // UI の上や画面の外で押したときは知らせない。
-        if (fire.wasPressedThisFrame && PointerWorld.IsInsidePlayfield && aimingBall == null && !volley
+        if (firePressed && PointerWorld.IsInsidePlayfield && aimingBall == null && !volley
             && (!PointerInField() || BlockUnderPointer() != null || AboveLaunchLimit()))
         {
             SoundManager.SE(SEType.UI_Error);
@@ -1809,7 +1816,7 @@ public class BlockSession : MonoBehaviour
         }
 
         // 発射できるのは、フィールドの中で、発射ライン以下の場所だけ。
-        if (fire.wasPressedThisFrame && PointerInField() && aimingBall == null && !volley
+        if (firePressed && PointerInField() && aimingBall == null && !volley
             && BlockUnderPointer() == null && !AboveLaunchLimit())
         {
             var ready = FindReadyBall();
@@ -1823,11 +1830,15 @@ public class BlockSession : MonoBehaviour
             pinCursorUi = true;
             aimingBall = ready;
             aiming = true;
+            aimByClick = clickDown && !keyDown;
         }
 
-        if (!aiming || !fire.isPressed)
+        // 押し始めたほうのボタンで、押している・離したを見る。
+        bool held = aimByClick ? mouse.leftButton.isPressed : key != null && key.isPressed;
+        bool released = aimByClick ? mouse.leftButton.wasReleasedThisFrame : key != null && key.wasReleasedThisFrame;
+        if (!aiming || !held)
         {
-            if (aiming && fire.wasReleasedThisFrame)
+            if (aiming && released)
                 ReleaseAim();
             return;
         }

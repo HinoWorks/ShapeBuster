@@ -2326,8 +2326,8 @@ MonoBehaviour:
     ja: "\u500D"
     en: x
   - key: tutorial.fire
-    ja: "F \u3092\u9577\u62BC\u3057\u3057\u3066\u3001\u306F\u306A\u3059\u3068\u767A\u5C04"
-    en: Hold F, then release to launch
+    ja: "F \u304B\u5DE6\u30AF\u30EA\u30C3\u30AF\u3092\u9577\u62BC\u3057\u3057\u3066\u3001\u306F\u306A\u3059\u3068\u767A\u5C04"
+    en: Hold F or left-click, then release to launch
   - key: tutorial.collect
     ja: "\u843D\u3061\u305F\u3082\u306E\u306F\u3001\u30AB\u30FC\u30BD\u30EB\u3092\u8FD1\u3065\u3051\u308B\u3068\u62FE\u3048\u308B"
     en: Move the cursor near drops to pick them up

@@ -99,9 +99,8 @@ public class UI_SkillTreeDetail : MonoBehaviour
         if (parent == null || anchor == null) return;
 
         // ノードの四隅を親の座標に直す。ズームはここに入る。
-        anchor.GetWorldCorners(corners);
-        Vector2 min = parent.InverseTransformPoint(corners[0]);
-        Vector2 max = parent.InverseTransformPoint(corners[2]);
+        // ノード自身の大きさと傾き（買ったときに弾む動き）は入れない。入れると、詳細が一緒に揺れたり、上下に入れ替わったりする。
+        NodeCorners(parent, out var min, out var max);
         float nodeHeight = max.y - min.y;
         float zoom = anchor.rect.height > 0.01f ? nodeHeight / anchor.rect.height : 1f;
 
@@ -147,6 +146,30 @@ public class UI_SkillTreeDetail : MonoBehaviour
         float x = (min.x + max.x) * 0.5f;
         x = right - left >= size.x ? Mathf.Clamp(x, left + halfWidth, right - halfWidth) : (left + right) * 0.5f;
         rectTr.localPosition = new Vector3(x, y, rectTr.localPosition.z);
+    }
+
+    /// <summary>
+    /// ノードの四隅（左下と右上）を parent の座標で返す。ノード自身の localScale と回転は使わず、
+    /// ノードの親（ツリーの拡大・移動）と、ノードの位置・大きさ（rect）だけで決める。
+    /// </summary>
+    void NodeCorners(RectTransform parent, out Vector2 min, out Vector2 max)
+    {
+        var nodeParent = anchor.parent;
+        if (nodeParent == null)
+        {
+            anchor.GetWorldCorners(corners);
+            min = parent.InverseTransformPoint(corners[0]);
+            max = parent.InverseTransformPoint(corners[2]);
+            return;
+        }
+        Vector3 center = anchor.localPosition;
+        var r = anchor.rect;
+        Vector3 a = nodeParent.TransformPoint(center + new Vector3(r.xMin, r.yMin, 0f));
+        Vector3 b = nodeParent.TransformPoint(center + new Vector3(r.xMax, r.yMax, 0f));
+        Vector2 pa = parent.InverseTransformPoint(a);
+        Vector2 pb = parent.InverseTransformPoint(b);
+        min = Vector2.Min(pa, pb);
+        max = Vector2.Max(pa, pb);
     }
 
     /// <summary>target の四隅を、parent の座標の矩形にする。</summary>

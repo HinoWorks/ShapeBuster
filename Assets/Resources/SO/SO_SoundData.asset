@@ -394,3 +394,15 @@ MonoBehaviour:
     repeatVolumeStep: 0.8
     repeatMinVolume: 0.35
     repeatPitchStep: 0.02
+  - type: 122
+    memo: UI_SkillReveal
+    clips:
+    - {fileID: 8300000, guid: d38b8b0b353574ba7be5f5a2cb577d57, type: 3}
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    minInterval: 0.05
+    maxVoices: 3
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02

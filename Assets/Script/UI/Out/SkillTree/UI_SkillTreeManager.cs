@@ -548,13 +548,24 @@ public class UI_SkillTreeManager : MonoBehaviour
             if (newLevel == 1)
                 GameEvent.AchieveEvent.PublishSkillTreeUnlock();
 
+            // 取ったスキルどうしの線が色づく（初めて取ったときだけ線の色が変わる）。
+            if (newLevel == 1)
+                PlayLineFill(skillTreeUnit.skillIndex);
+
             if (skillTreeUnits != null)
             {
+                // 隠れていて、今回出てきたスキルは、順に小さい所から出す。
+                float delay = RevealFirstDelay;
                 foreach (var unit in skillTreeUnits)
                 {
                     if (unit == null || unit == skillTreeUnit) continue;
-                    if (unit.Requires(skillTreeUnit.skillIndex))
-                        await unit.Init();
+                    if (!unit.Requires(skillTreeUnit.skillIndex)) continue;
+                    bool wasHidden = unit.unlockState == SkillTreeUnlockState.Hide;
+                    await unit.Init();
+                    if (!wasHidden || unit.unlockState == SkillTreeUnlockState.Hide) continue;
+                    unit.PlayReveal(delay);
+                    PlayLineReveal(skillTreeUnit.skillIndex, unit.skillIndex, delay);
+                    delay += RevealStep;
                 }
             }
 
@@ -564,6 +575,30 @@ public class UI_SkillTreeManager : MonoBehaviour
         finally
         {
             currentState = state.Idling;
+        }
+    }
+
+    /// <summary>買ったスキルが弾んだあと、隣が出てくるまでの秒数と、隣どうしの間の秒数。</summary>
+    const float RevealFirstDelay = 0.15f;
+    const float RevealStep = 0.12f;
+
+    void PlayLineReveal(int from, int to, float delay)
+    {
+        if (nodeConts == null) return;
+        foreach (var node in nodeConts)
+        {
+            if (node != null && node.Connects(from, to))
+                node.PlayReveal(delay);
+        }
+    }
+
+    void PlayLineFill(int skillIndex)
+    {
+        if (nodeConts == null) return;
+        foreach (var node in nodeConts)
+        {
+            if (node != null && node.Touches(skillIndex))
+                node.PlayFill(0f);
         }
     }
 

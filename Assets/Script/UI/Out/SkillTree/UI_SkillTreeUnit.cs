@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using System;
 using TMPro;
 using Cysharp.Threading.Tasks;
+using DG.Tweening;
 
 
 public class UI_SkillTreeUnit : MonoBehaviour
@@ -344,6 +345,56 @@ public class UI_SkillTreeUnit : MonoBehaviour
     {
         PlayEnhanceEffect().Forget();
         await Init();
+        PlayPurchasePop(unlockState == SkillTreeUnlockState.EnhanceComplete);
+    }
+
+    // 買ったときと、隣のスキルが出てくるときの動き。どちらも DOTween で、時間の減速の影響を受けない。
+    const float PurchasePunch = 0.22f;
+    const float PurchasePunchMax = 0.35f;
+    const float PurchasePunchTime = 0.35f;
+    const float RevealTime = 0.35f;
+
+    Vector3 restScale = Vector3.one;
+    bool restScaleSaved;
+
+    Vector3 RestScale()
+    {
+        if (!restScaleSaved)
+        {
+            restScaleSaved = true;
+            restScale = transform.localScale;
+        }
+        return restScale;
+    }
+
+    /// <summary>買ったスキルを、ぽんと弾ませる。強化しきったときは大きめに、少しひねる。</summary>
+    void PlayPurchasePop(bool max)
+    {
+        var rest = RestScale();
+        transform.DOKill();
+        transform.localScale = rest;
+        transform.localRotation = Quaternion.identity;
+        float punch = max ? PurchasePunchMax : PurchasePunch;
+        transform.DOPunchScale(rest * punch, PurchasePunchTime, 6, 0.6f).SetUpdate(true)
+            .OnComplete(FlushPendingExit);
+        if (max)
+            transform.DOPunchRotation(new Vector3(0f, 0f, 12f), PurchasePunchTime, 8, 0.5f).SetUpdate(true);
+    }
+
+    /// <summary>買ったスキルの隣に出てきたときに、小さい所からふわっと出す。delay 秒待ってから出し、そのとき音を鳴らす。</summary>
+    public void PlayReveal(float delay)
+    {
+        var rest = RestScale();
+        transform.DOKill();
+        transform.localRotation = Quaternion.identity;
+        transform.localScale = Vector3.zero;
+        transform.DOScale(rest, RevealTime).SetDelay(delay).SetEase(Ease.OutBack).SetUpdate(true)
+            .OnStart(() => SoundManager.SE(SEType.UI_SkillReveal));
+    }
+
+    void OnDestroy()
+    {
+        transform.DOKill();
     }
 
     private async UniTaskVoid PlayEnhanceEffect()
@@ -363,10 +414,30 @@ public class UI_SkillTreeUnit : MonoBehaviour
         effectObj.SetActive(false);
     }
 
+    // 弾んでいる間に縮んで、カーソルが外れたことになるのを避ける。外れたのは、弾み終わってから伝える。
+    bool hovered;
+    bool exitPending;
+
     private void OnPointerEnter(bool isEnter)
     {
+        hovered = isEnter;
         if (unlockState == SkillTreeUnlockState.Hide) return;
+        if (!isEnter && DOTween.IsTweening(transform))
+        {
+            exitPending = true;
+            return;
+        }
+        exitPending = false;
         onMouseOver?.Invoke(isEnter, this);
+    }
+
+    /// <summary>弾み終わった。その間にカーソルが外れていたら、ここで伝える。</summary>
+    void FlushPendingExit()
+    {
+        if (!exitPending) return;
+        exitPending = false;
+        if (!hovered)
+            onMouseOver?.Invoke(false, this);
     }
 
     public void RebindClick()

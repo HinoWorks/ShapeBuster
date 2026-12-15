@@ -47,6 +47,8 @@ public enum SEType
     AimPin = 120,
     /// <summary>パワーアップエリアの中で発射場所が決まった（AimPin の代わりに鳴る）。</summary>
     AimPinPowerArea = 121,
+    /// <summary>スキルを買って、隣のスキルが出てきた（1 つ出るごと）。</summary>
+    UI_SkillReveal = 122,
 }
 
 /// <summary>
