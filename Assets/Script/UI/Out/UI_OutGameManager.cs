@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UniRx;
 using UnityEngine;
 using UnityEngine.UI;
@@ -122,6 +123,8 @@ public class UI_OutGameManager : MonoBehaviour
         RefreshBestiaryNew();
         RefreshForgottenNew();
         RefreshMilestoneClaim();
+        // 買えるスキルを光らせるのは、アウトゲームに入ったときだけ。タブの切り替えでは光らせない。
+        ui_skillTreeManager.RequestAffordFlash();
         ActiveTabChange(OutGame_MenuType.SkillTree);
     }
 
@@ -236,6 +239,81 @@ public class UI_OutGameManager : MonoBehaviour
             ui_forgottenManager.Init(menuType == OutGame_MenuType.Forgotten);
         if (convertPanel != null)
             convertPanel.Show(menuType == OutGame_MenuType.Convert);
+        FadeInTab(TabRoot(menuType));
+    }
+
+    // タブを切り替えたとき、新しく出た画面をふわっと出す。画面切り替えの幕が覆っている間は、そのまま出す。
+    // 画面そのものの透明度は変えない。変えると、重なった部品の下の明るい板が透けて、全体が白っぽく光って見える。
+    // 代わりに、暗い色の幕をタブの上にかぶせ、その幕を消していく。
+    // 幕を背景（back）の色にすると、パネルより明るいので、薄い白いベールがかかったように見えた。
+    const float TabFadeTime = 0.18f;
+    const float TabRise = 14f;
+    static readonly Color TabCoverColor = new Color(0.05f, 0.055f, 0.07f, 1f);
+    Image tabCover;
+
+    /// <summary>タブにかぶせる幕。画面いっぱいに広げる。色は暗くする（TabCoverColor）。</summary>
+    Image EnsureTabCover(Transform parent)
+    {
+        if (tabCover != null) return tabCover;
+        if (parent == null) return null;
+        var go = new GameObject("TabCover", typeof(RectTransform), typeof(Image));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        tabCover = go.GetComponent<Image>();
+        tabCover.raycastTarget = false;
+        tabCover.color = TabCoverColor;
+        go.SetActive(false);
+        return tabCover;
+    }
+
+    GameObject TabRoot(OutGame_MenuType menuType)
+    {
+        switch (menuType)
+        {
+            case OutGame_MenuType.SkillTree: return ui_skillTreeManager != null ? ui_skillTreeManager.gameObject : null;
+            case OutGame_MenuType.MileStone: return ui_mileStoneManager != null ? ui_mileStoneManager.gameObject : null;
+            case OutGame_MenuType.Bestiary: return ui_bestiaryManager != null ? ui_bestiaryManager.gameObject : null;
+            case OutGame_MenuType.Vaccine: return ui_vaccineManager != null ? ui_vaccineManager.gameObject : null;
+            case OutGame_MenuType.Forgotten: return ui_forgottenManager != null ? ui_forgottenManager.gameObject : null;
+            case OutGame_MenuType.Convert: return convertPanel != null ? convertPanel.gameObject : null;
+        }
+        return null;
+    }
+
+    void FadeInTab(GameObject root)
+    {
+        if (root == null || !root.activeInHierarchy) return;
+        if (TransitionCurtain.Inst != null && TransitionCurtain.Inst.IsCovering) return;
+        // 変換の画面は、見えない間も alpha 0 で置いてあるので、見えるときだけ動かす。
+        var group = root.GetComponent<CanvasGroup>();
+        if (group != null && group.alpha <= 0f) return;
+
+        var cover = EnsureTabCover(root.transform.parent);
+        if (cover != null)
+        {
+            cover.DOKill();
+            // タブのすぐ上（ヘッダーより下）に置く。幕を動かすとタブの番号がずれることがあるので、2 回合わせる。
+            cover.transform.SetSiblingIndex(root.transform.GetSiblingIndex() + 1);
+            if (cover.transform.GetSiblingIndex() != root.transform.GetSiblingIndex() + 1)
+                cover.transform.SetSiblingIndex(root.transform.GetSiblingIndex() + 1);
+            cover.gameObject.SetActive(true);
+            var c = cover.color;
+            cover.color = new Color(c.r, c.g, c.b, 1f);
+            cover.DOFade(0f, TabFadeTime).SetEase(Ease.OutQuad).SetUpdate(true)
+                .OnComplete(() => cover.gameObject.SetActive(false));
+        }
+
+        // 少し下から持ち上げる。前の動きは最後まで進めてから止めるので、位置のずれは残らない。
+        var rect = root.transform as RectTransform;
+        if (rect == null) return;
+        rect.DOKill(true);
+        var to = rect.anchoredPosition;
+        rect.anchoredPosition = to - new Vector2(0f, TabRise);
+        rect.DOAnchorPos(to, TabFadeTime).SetEase(Ease.OutCubic).SetUpdate(true);
     }
 
 
@@ -263,7 +341,8 @@ public class UI_OutGameManager : MonoBehaviour
 
     public void OnClick_ToTitle()
     {
-        GameWatcher.Inst.SetGameState(GameStateType.Title);
+        // タイトルへも、ほかの画面の切り替えと同じ幕を通す。
+        GameWatcher.Inst.ChangeScreen(GameStateType.Title);
     }
     #endregion
 }

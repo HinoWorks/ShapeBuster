@@ -392,9 +392,92 @@ public class UI_SkillTreeUnit : MonoBehaviour
             .OnStart(() => SoundManager.SE(SEType.UI_SkillReveal));
     }
 
+    // ---- 買えるスキルの光 ----
+    // スキルツリーに戻ったとき、買えるスキルを 1 回だけ光らせる。輪が広がりながら消え、土台が一瞬白く光る。
+    // 光はノードの見た目（main）の子として実行時に作る。ノード自身の大きさは変えない（詳細 UI の位置がずれないように）。
+    static readonly Color AffordRingColor = new Color(0.55f, 1f, 0.45f, 0.95f);
+    static readonly Color AffordFlashColor = new Color(1f, 1f, 1f, 0.55f);
+    const float AffordRingScale = 1.45f;
+    const float AffordTime = 0.55f;
+    Image affordRing;
+    Image affordFlash;
+
+    /// <summary>買えるスキルを 1 回だけ光らせる。delay 秒待ってから光る。</summary>
+    public void PlayAffordFlash(float delay)
+    {
+        if (!EnsureAffordFlash()) return;
+        var ring = affordRing.rectTransform;
+        affordRing.DOKill();
+        ring.DOKill();
+        affordFlash.DOKill();
+        affordRing.gameObject.SetActive(true);
+        affordFlash.gameObject.SetActive(true);
+        ring.localScale = Vector3.one;
+        affordRing.color = Clear(AffordRingColor);
+        affordFlash.color = Clear(AffordFlashColor);
+
+        DOTween.Sequence()
+            .SetTarget(affordRing)
+            .SetUpdate(true)
+            .AppendInterval(delay)
+            .AppendCallback(() => affordRing.color = AffordRingColor)
+            .Append(ring.DOScale(AffordRingScale, AffordTime).SetEase(Ease.OutCubic))
+            .Join(affordRing.DOFade(0f, AffordTime).SetEase(Ease.InQuad))
+            .OnComplete(() => affordRing.gameObject.SetActive(false));
+        DOTween.Sequence()
+            .SetTarget(affordFlash)
+            .SetUpdate(true)
+            .AppendInterval(delay)
+            .Append(affordFlash.DOFade(AffordFlashColor.a, 0.08f))
+            .Append(affordFlash.DOFade(0f, 0.3f).SetEase(Ease.OutQuad))
+            .OnComplete(() => affordFlash.gameObject.SetActive(false));
+    }
+
+    static Color Clear(Color c) => new Color(c.r, c.g, c.b, 0f);
+
+    bool EnsureAffordFlash()
+    {
+        if (affordRing != null && affordFlash != null) return true;
+        // 見た目の親（main）。なければノード自身。
+        var main = transform.Find("main");
+        var parent = main != null ? main : transform;
+        var size = ((RectTransform)transform).rect.size;
+        // 輪の絵は、選択中の枠（outline）と同じものを使う。土台は、ノードの土台（base）と同じもの。
+        Sprite ringSprite = null;
+        Sprite baseSprite = null;
+        foreach (var img in GetComponentsInChildren<Image>(true))
+        {
+            if (img.sprite == null) continue;
+            if (ringSprite == null && img.sprite.name.StartsWith("outline")) ringSprite = img.sprite;
+            if (baseSprite == null && img.name == "base") baseSprite = img.sprite;
+        }
+        if (ringSprite == null) return false;
+
+        affordFlash = MakeFlashImage("AffordFlash", parent, baseSprite, size, image_icon != null ? image_icon.transform.GetSiblingIndex() + 1 : -1);
+        affordRing = MakeFlashImage("AffordRing", parent, ringSprite, size, -1);
+        return true;
+    }
+
+    static Image MakeFlashImage(string name, Transform parent, Sprite sprite, Vector2 size, int sibling)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        if (sibling >= 0) rt.SetSiblingIndex(sibling);
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = size;
+        var img = go.GetComponent<Image>();
+        img.sprite = sprite;
+        img.raycastTarget = false;
+        go.SetActive(false);
+        return img;
+    }
+
     void OnDestroy()
     {
         transform.DOKill();
+        if (affordRing != null) { affordRing.DOKill(); affordRing.rectTransform.DOKill(); }
+        if (affordFlash != null) affordFlash.DOKill();
     }
 
     private async UniTaskVoid PlayEnhanceEffect()

@@ -294,7 +294,61 @@ public class UI_SkillTreeManager : MonoBehaviour
             scrollContent.localScale = Vector3.one;
             scrollContent.anchoredPosition = Vector2.zero;
         }
-        RefreshUnits().Forget();
+        bool flash = affordFlashRequested;
+        affordFlashRequested = false;
+        if (flash)
+            FlashAffordableAfterRefresh().Forget();
+        else
+            RefreshUnits().Forget();
+    }
+
+    // アウトゲームに入るたび（インゲームやタイトルから戻ったとき）、買えるスキルを 1 回だけ光らせる。
+    // タブを開き直したときは光らせない（画面が白っぽく光って見えるため）。
+    // 画面切り替えの幕が開ききってから、左上から右下へ順に光らせる。
+    bool affordFlashRequested;
+
+    /// <summary>次にスキルツリーを出したとき、買えるスキルを光らせる。アウトゲームに入るときに呼ぶ。</summary>
+    public void RequestAffordFlash()
+    {
+        affordFlashRequested = true;
+    }
+
+    const float AffordFlashDelay = 0.15f;
+    const float AffordFlashStep = 0.04f;
+    const float AffordFlashSpan = 0.5f;
+    int affordFlashVersion;
+
+    async UniTaskVoid FlashAffordableAfterRefresh()
+    {
+        int version = ++affordFlashVersion;
+        var token = this.GetCancellationTokenOnDestroy();
+        await RefreshUnits();
+        bool canceled = await UniTask.WaitUntil(
+                () => TransitionCurtain.Inst == null || !TransitionCurtain.Inst.IsCovering,
+                cancellationToken: token)
+            .SuppressCancellationThrow();
+        if (canceled) return;
+        canceled = await UniTask.Delay(TimeSpan.FromSeconds(AffordFlashDelay), DelayType.UnscaledDeltaTime, cancellationToken: token)
+            .SuppressCancellationThrow();
+        if (canceled || version != affordFlashVersion || !gameObject.activeInHierarchy) return;
+
+        var ready = new List<UI_SkillTreeUnit>();
+        foreach (var unit in skillTreeUnits)
+        {
+            if (unit != null && unit.gameObject.activeInHierarchy && unit.isEnhanceReady)
+                ready.Add(unit);
+        }
+        if (ready.Count == 0) return;
+        // 左上から右下へ。数が多くても、全体で AffordFlashSpan 秒に収める。
+        ready.Sort((a, b) =>
+        {
+            var pa = a.transform.position;
+            var pb = b.transform.position;
+            return (pa.x - pa.y).CompareTo(pb.x - pb.y);
+        });
+        float step = ready.Count > 1 ? Mathf.Min(AffordFlashStep, AffordFlashSpan / (ready.Count - 1)) : 0f;
+        for (int i = 0; i < ready.Count; i++)
+            ready[i].PlayAffordFlash(step * i);
     }
 
     public async UniTask RefreshUnits()

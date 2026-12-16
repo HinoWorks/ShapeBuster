@@ -85,6 +85,7 @@ public class UI_ResultManager : MonoBehaviour
         bool lost = record != null && !record.isCleared && !record.isEndless;
         hideRetry = lost && TutorialHints.TakeFirstLoss();
         gameObject.SetActive(true);
+        PlayEnter();
         Apply(record);
     }
 
@@ -188,6 +189,27 @@ public class UI_ResultManager : MonoBehaviour
     {
         float best = EndlessBest();
         return best <= 0f ? 1f : Mathf.Clamp01(stageTime / best);
+    }
+
+    // ---- 出てくるときの動き ----
+    // 全体をふわっと出し、タイトルの文字を弾ませる。クリアのときは少し大きく弾ませる。
+    const float EnterFadeTime = 0.25f;
+    CanvasGroup enterGroup;
+
+    void PlayEnter()
+    {
+        if (enterGroup == null)
+            enterGroup = GetComponent<CanvasGroup>();
+        if (enterGroup == null)
+            enterGroup = gameObject.AddComponent<CanvasGroup>();
+        enterGroup.DOKill(true);
+        enterGroup.alpha = 0f;
+        enterGroup.DOFade(1f, EnterFadeTime).SetEase(Ease.OutQuad).SetUpdate(true);
+        if (tmp_title != null)
+        {
+            bool cleared = shown != null && shown.isCleared;
+            UIPopAnim.Play(tmp_title.transform, 0.08f, UIPopAnim.Tilt, cleared ? 1.3f : UIPopAnim.Scale);
+        }
     }
 
     /// <summary>ゲージと数字を出す。通常の段は割合を切り捨てた %（ボスが出るまでは 99% で止まる）、エンドレスは時間。</summary>
