@@ -51,6 +51,10 @@ public enum SEType
     UI_SkillReveal = 122,
     /// <summary>召喚ボスが、周りに雑魚を呼んだ（1 回ごと）。</summary>
     BossSummon = 123,
+    /// <summary>もぐもぐボスが、ボールを食べた。</summary>
+    BossEat = 124,
+    /// <summary>もぐもぐボスが、食べたボールを吐き出した。</summary>
+    BossSpit = 125,
 }
 
 /// <summary>

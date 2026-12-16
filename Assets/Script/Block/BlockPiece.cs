@@ -42,6 +42,7 @@ public class BlockPiece : MonoBehaviour
     static readonly int ShellOpenId = Shader.PropertyToID("_ShellOpen");
     static readonly int ShellWarnId = Shader.PropertyToID("_ShellWarn");
     static readonly int ShellHitId = Shader.PropertyToID("_ShellHit");
+    static readonly int VeinColorId = Shader.PropertyToID("_VeinColor");
     static readonly int PodCrackId = Shader.PropertyToID("_PodCrack");
     static readonly int FlinchId = Shader.PropertyToID("_Flinch");
     static readonly int GlassCrackId = Shader.PropertyToID("_GlassCrack");
@@ -137,6 +138,22 @@ public class BlockPiece : MonoBehaviour
     [SerializeField] float shieldRespawnTime = 8f;
     [Tooltip("光ブロック自身。顔を描かず、デッドラインで失敗にならず、図鑑に数えない（資源とマイルストーンは noDrop で止める）")]
     [SerializeField] bool shieldPylonPart;
+    [Tooltip("おとものプレハブ。入れるとおともボス。おともがボスの周りの楕円をゆっくり回り、ボールを跳ね返す。倒しても bossOrbitRespawn 秒で同じ場所に戻る")]
+    [SerializeField] BlockPiece bossOrbiter;
+    [Tooltip("おともボス：おともの数")]
+    [SerializeField] int bossOrbitCount = 3;
+    [Tooltip("おともボス：回る速さ（度／秒）")]
+    [SerializeField] float bossOrbitSpeed = 40f;
+    [Tooltip("おともボス：倒されたおともが戻るまでの秒数")]
+    [SerializeField] float bossOrbitRespawn = 6f;
+    [Tooltip("ボスの一部（おともなど）。デッドラインで失敗にならず、図鑑に数えない（資源とマイルストーンは noDrop で止める）")]
+    [SerializeField] bool bossPart;
+    [Tooltip("0 より大きいともぐもぐボス。口（顔の下のまん中）に当たったボールを、この秒数だけ食べてから下へ吐き出す。一度に 1 個")]
+    [SerializeField] float bossEatTime;
+    [Tooltip("もぐもぐボス：食べている間に口へ当てたときの、ダメージの倍率（弱点）")]
+    [SerializeField] float bossEatWeakRate = 2.5f;
+    [Tooltip("0 より大きいとうろうろボス。左右に行き来する速さ（1 秒に進むマス数）。壁かほかのブロックに着くと、少し止まって向きを変える")]
+    [SerializeField] float bossWanderSpeed;
     [Tooltip("0 より大きいと召喚ボス。この秒数ごとに、自分の周りの空いたマスに、その段の雑魚（1 マスのもの）を 1 体呼ぶ")]
     [SerializeField] float bossSummonTime;
     [Tooltip("召喚ボスが呼んだ雑魚が、場にこの数だけ残っていたら、それ以上は呼ばない")]
@@ -210,7 +227,7 @@ public class BlockPiece : MonoBehaviour
     public int PlacedCellsX => Mathf.Max(1, placedX);
     /// <summary>実際に置かれた縦のマス数。</summary>
     public int PlacedCellsY => Mathf.Max(1, placedY);
-    public float PlacedLocalTop => slotLocal.y + restScale.y * 0.5f;
+    public float PlacedLocalTop => slotLocal.y + restScale.y * 0.5f + (Orbits && session != null ? OrbitReachCells * session.CellSize : 0f);
 
     /// <summary>
     /// 等速では落ちず、周期で止まって、それからマスへ落ち直す。
@@ -396,7 +413,7 @@ public class BlockPiece : MonoBehaviour
     {
         get
         {
-            if (shieldPylonPart) return 0;
+            if (IsBossPart) return 0;
             if (bestiaryId > 0) return bestiaryId;
             if (BossIndex >= 0)
                 return BossBestiaryId(BossIndex);
@@ -489,6 +506,9 @@ public class BlockPiece : MonoBehaviour
         TickBossHeal();
         TickBossSummon();
         TickShield();
+        TickWander();
+        TickOrbit();
+        TickEat();
         if (reactTime < 0f) return;
 
         reactTime += Time.deltaTime;
@@ -698,6 +718,9 @@ public class BlockPiece : MonoBehaviour
         // ボールが直接当たった回数を、石の図鑑で数える。
         if (solid && IsAlive)
             BestiaryRuntime.NotifyHit(BestiaryId);
+        // もぐもぐボス：食べている間は、口が弱点になる。
+        if (Eats && eatenBall != null && InMouth(worldPoint))
+            damage = Mathf.Max(1, Mathf.RoundToInt(damage * Mathf.Max(1f, bossEatWeakRate)));
         if (RejectsArmor(worldPoint))
         {
             PlayPlateDeflect(worldPoint);
@@ -1535,6 +1558,93 @@ public class BlockPiece : MonoBehaviour
             SoundManager.SE(SEType.ArmorDeflect);
         }
         InvalidateFill();
+        UpdateShellArrow();
+    }
+
+    // ---- 甲羅ボスの弱点の矢印 ----
+    // 開いた面（弱点）の外に、その面を指すドットの矢印を出す。弱点の帯は細く、肌の色にまぎれるので、体の外でも知らせる。
+    // 矢印は 1 ドットずつ面へ近づいては戻る。殻が回る前（ShellWarn）は点滅する。
+    const int ShellArrowOrder = -4;
+    const float ShellArrowGapDots = 3f;
+    SpriteRenderer shellArrow;
+
+    void UpdateShellArrow()
+    {
+        if (session == null) return;
+        if (!IsAlive || breaking)
+        {
+            if (shellArrow != null) shellArrow.enabled = false;
+            return;
+        }
+        Transform field = transform.parent;
+        if (shellArrow == null)
+        {
+            shellArrow = MakeShieldSprite("ShellWeakArrow", ShellArrowSprite, ShellArrowOrder, field);
+            var mat = sprite != null ? sprite.sharedMaterial : null;
+            var c = mat != null && mat.HasProperty(VeinColorId) ? mat.GetColor(VeinColorId) : new Color(1f, 0.5f, 0.6f, 1f);
+            // 弱点の帯と同じ色を、少し明るくする。
+            shellArrow.color = Color.Lerp(new Color(c.r, c.g, c.b, 1f), Color.white, 0.35f);
+        }
+
+        float dot = ShieldDot();
+        Vector3 center = field != null ? field.InverseTransformPoint(transform.position) : transform.position;
+        float halfX = Mathf.Abs(restScale.x) * 0.5f;
+        float halfY = Mathf.Abs(restScale.y) * 0.5f;
+        float bob = Mathf.Repeat(Time.time * 2.5f, 1f) < 0.5f ? 0f : 1f;
+        float gap = (ShellArrowGapDots + 2f - bob) * dot;
+
+        // 矢印の絵は上向き。0 下の面なら、下に置いて上を指す。
+        Vector3 at;
+        float angle;
+        switch (shellOpen)
+        {
+            case 1: at = new Vector3(center.x + halfX + gap, center.y, 0f); angle = 90f; break;
+            case 2: at = new Vector3(center.x, center.y + halfY + gap, 0f); angle = 180f; break;
+            case 3: at = new Vector3(center.x - halfX - gap, center.y, 0f); angle = -90f; break;
+            default: at = new Vector3(center.x, center.y - halfY - gap, 0f); angle = 0f; break;
+        }
+        // ドットの格子にそろえる（ボスの左下が原点）。矢印は 7×4 ドット。奇数の向きは中心がドットのまん中なので、半ドットずらす。
+        float left = center.x - halfX;
+        float bottom = center.y - halfY;
+        bool sideways = shellOpen == 1 || shellOpen == 3;
+        float offX = sideways ? 0f : 0.5f;
+        float offY = sideways ? 0.5f : 0f;
+        at.x = left + (Mathf.Round((at.x - left) / dot - offX) + offX) * dot;
+        at.y = bottom + (Mathf.Round((at.y - bottom) / dot - offY) + offY) * dot;
+        at.z = center.z - 0.01f;
+
+        float warn = ShellWarn();
+        shellArrow.enabled = !(warn > 0f && Mathf.Repeat(Time.time * 7f, 1f) < 0.5f);
+        shellArrow.transform.localPosition = at;
+        shellArrow.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
+        shellArrow.transform.localScale = new Vector3(dot, dot, 1f);
+    }
+
+    static Sprite shellArrowSprite;
+    /// <summary>上向きの矢印（7×4 ドットの三角）。1 テクセルが 1 ドットで、1 ワールド単位が 1 テクセル。</summary>
+    static Sprite ShellArrowSprite
+    {
+        get
+        {
+            if (shellArrowSprite != null) return shellArrowSprite;
+            const int w = 7, h = 4;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            tex.filterMode = FilterMode.Point;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    // 下の段から 7・5・3・1 ドット。
+                    bool on = Mathf.Abs(x - 3) <= 3 - y;
+                    tex.SetPixel(x, y, on ? Color.white : new Color(1f, 1f, 1f, 0f));
+                }
+            }
+            tex.Apply();
+            shellArrowSprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 1f);
+            shellArrowSprite.name = "ShellWeakArrow";
+            return shellArrowSprite;
+        }
     }
 
     float ShellWarn()
@@ -1543,7 +1653,334 @@ public class BlockPiece : MonoBehaviour
         return left < ShellWarnTime ? 1f - left / ShellWarnTime : 0f;
     }
 
-    /// <summary>
+    // ---- おともボス ----
+    // おとも（bossOrbiter）は、ふつうのブロックとして場に置き、置き場所を毎フレーム楕円の上へ動かす。
+    // 楕円はボスより OrbitMargin マス外。列と重ならないように、ボスの上下にはおともが回るぶんの余白を取る（PlacedLocalTop と SpawnDueBoss）。
+    readonly List<BlockPiece> orbiters = new();
+    float[] orbitRespawnClock;
+    float orbitAngle;
+    const float OrbitMargin = 0.75f;
+
+    /// <summary>おともボス。</summary>
+    public bool Orbits => bossOrbiter != null && bossOrbitCount > 0;
+    /// <summary>おともが回るぶん、ボスの上下に取る余白（マス）。</summary>
+    public float OrbitReachCells => Orbits ? OrbitMargin + 0.6f : 0f;
+    /// <summary>ボスの一部（おとも・光ブロック）。デッドラインで失敗にならず、図鑑に数えない。</summary>
+    public bool IsBossPart => bossPart || shieldPylonPart;
+
+    /// <summary>置き場所を動かす（おとも用）。見た目と当たり判定がついてくる。</summary>
+    public void MoveSlot(Vector3 local)
+    {
+        slotLocal.x = local.x;
+        slotLocal.y = local.y;
+        if (!stumbleReady)
+            transform.localPosition = new Vector3(local.x, local.y, transform.localPosition.z);
+    }
+
+    void TickOrbit()
+    {
+        if (!Orbits || !IsAlive || breaking || session == null) return;
+        if (orbitRespawnClock == null)
+        {
+            orbitRespawnClock = new float[bossOrbitCount];
+            for (int i = 0; i < bossOrbitCount; i++)
+                orbiters.Add(null);
+        }
+
+        bool moving = session.FieldMoving;
+        if (moving)
+            orbitAngle = Mathf.Repeat(orbitAngle + bossOrbitSpeed * Time.deltaTime, 360f);
+        float cell = session.CellSize;
+        float rx = Mathf.Abs(restScale.x) * 0.5f + OrbitMargin * cell;
+        float ry = Mathf.Abs(restScale.y) * 0.5f + OrbitMargin * cell;
+        for (int i = 0; i < bossOrbitCount; i++)
+        {
+            float a = (orbitAngle + i * 360f / bossOrbitCount) * Mathf.Deg2Rad;
+            var at = new Vector3(slotLocal.x + Mathf.Cos(a) * rx, slotLocal.y + Mathf.Sin(a) * ry, slotLocal.z);
+            var o = orbiters[i];
+            if (o == null || !o.IsAlive)
+            {
+                // 倒された（壊れて消えたものも含む）ときだけ、戻るまで待つ。初めは待たずに出す。
+                if (!ReferenceEquals(o, null))
+                {
+                    orbiters[i] = null;
+                    orbitRespawnClock[i] = bossOrbitRespawn;
+                }
+                if (moving)
+                    orbitRespawnClock[i] -= Time.deltaTime;
+                if (orbitRespawnClock[i] <= 0f)
+                    orbiters[i] = session.SpawnOrbiter(this, bossOrbiter, at);
+                continue;
+            }
+            o.MoveSlot(at);
+        }
+    }
+
+    // ---- もぐもぐボス ----
+    // 口に当たったボールを、飛んでいる途中のまま止めて隠す（BlockBall.BeEaten）。bossEatTime 秒たつと、口の下から下へ吐き出す。
+    // 食べている間は、口に当てるとダメージが bossEatWeakRate 倍（弱点）。顔は、びくっ（口が開く）を繰り返してもぐもぐする。
+    BlockBall eatenBall;
+    float eatClock;
+    float chewClock;
+    const float ChewInterval = 0.35f;
+    // 食べていることが分かるように：食べた瞬間に横へつぶれ（ぱくっ）、食べている間は横・縦に交互にふくらむ（もぐもぐ）。
+    // 頭の上に、食べたボールの絵と、吐き出すまでの残り時間のドット（ChewDots 個）を出す。
+    const float GulpTime = 0.15f;
+    static readonly Vector2 GulpScale = new Vector2(1.16f, 0.84f);
+    static readonly Vector2 ChewWide = new Vector2(1.07f, 0.94f);
+    static readonly Vector2 ChewTall = new Vector2(0.96f, 1.05f);
+    const int ChewDots = 5;
+    const int EatSignOrder = -4;
+    SpriteRenderer eatBack;
+    SpriteRenderer eatIcon;
+    readonly List<SpriteRenderer> eatDots = new();
+    // 口の場所（ボスの絵の中の割合。まん中が 0、端が ±0.5）。
+    const float MouthHalfWidth = 0.28f;
+    const float MouthTop = -0.12f;
+
+    /// <summary>もぐもぐボス。</summary>
+    public bool Eats => bossEatTime > 0f;
+    /// <summary>今、ボールを食べている。</summary>
+    public bool Chewing => eatenBall != null;
+
+    bool InMouth(Vector2 worldPoint)
+    {
+        Vector2 local = transform.InverseTransformPoint(worldPoint);
+        return Mathf.Abs(local.x) <= MouthHalfWidth && local.y <= MouthTop;
+    }
+
+    /// <summary>口に当たったボールを食べる。食べたら true（ボールはダメージを与えずに止まる）。</summary>
+    public bool TryEat(BlockBall ball, Vector2 worldPoint)
+    {
+        if (!Eats || ball == null || eatenBall != null || !IsAlive || breaking) return false;
+        if (session != null && !session.IsOnCamera(this)) return false;
+        if (!InMouth(worldPoint)) return false;
+        eatenBall = ball;
+        eatClock = 0f;
+        chewClock = 0f;
+        var ballSprite = ball.GetComponentInChildren<SpriteRenderer>(true);
+        ShowEatSign(ballSprite != null ? ballSprite.color : Color.white);
+        ball.BeEaten(transform.position);
+        SoundManager.SE(SEType.BossEat);
+        StartFlinch();
+        return true;
+    }
+
+    void TickEat()
+    {
+        if (!Eats || eatenBall == null) return;
+        if (!eatenBall.IsEaten)
+        {
+            // 手持ちに戻された（ステージの終わりなど）。
+            eatenBall = null;
+            HideEatSign();
+            if (reactTime < 0f && !breaking)
+                transform.localScale = restScale;
+            return;
+        }
+        if (!IsAlive || breaking)
+        {
+            SpitBall();
+            return;
+        }
+        if (session != null && !session.FieldMoving) return;
+
+        eatClock += Time.deltaTime;
+        chewClock += Time.deltaTime;
+        if (chewClock >= ChewInterval)
+        {
+            chewClock = 0f;
+            StartFlinch();
+        }
+        ApplyChewScale();
+        UpdateEatSign();
+        if (eatClock >= bossEatTime)
+            SpitBall();
+    }
+
+    /// <summary>ぱくっ・もぐもぐの大きさ。当たったときの縮み（reactTime）の間は、そちらに任せる。</summary>
+    void ApplyChewScale()
+    {
+        if (reactTime >= 0f) return;
+        Vector2 k;
+        if (eatClock < GulpTime)
+            k = Vector2.Lerp(GulpScale, ChewWide, eatClock / GulpTime);
+        else
+            k = Mathf.FloorToInt((eatClock - GulpTime) / ChewInterval) % 2 == 0 ? ChewWide : ChewTall;
+        transform.localScale = new Vector3(restScale.x * k.x, restScale.y * k.y, restScale.z);
+    }
+
+    void ShowEatSign(Color ballColor)
+    {
+        Transform field = transform.parent;
+        if (eatBack == null)
+        {
+            eatBack = MakeShieldSprite("EatSignBack", BlockSession.SquareSprite, EatSignOrder, field);
+            eatIcon = MakeShieldSprite("EatSignBall", DotBallSprite, EatSignOrder + 1, field);
+        }
+        if (eatIcon != null)
+            eatIcon.color = new Color(ballColor.r, ballColor.g, ballColor.b, 1f);
+        UpdateEatSign();
+    }
+
+    static Sprite dotBallSprite;
+    /// <summary>5×5 ドットの丸（角の 4 ドットを抜いた四角）。1 テクセルが 1 ドット。</summary>
+    static Sprite DotBallSprite
+    {
+        get
+        {
+            if (dotBallSprite != null) return dotBallSprite;
+            const int n = 5;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            tex.filterMode = FilterMode.Point;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            for (int y = 0; y < n; y++)
+            {
+                for (int x = 0; x < n; x++)
+                {
+                    bool corner = (x == 0 || x == n - 1) && (y == 0 || y == n - 1);
+                    // 左上に 1 ドットの光。
+                    bool shine = x == 1 && y == 3;
+                    var c = corner ? new Color(1f, 1f, 1f, 0f) : shine ? new Color(1f, 1f, 1f, 1f) : new Color(0.85f, 0.85f, 0.85f, 1f);
+                    tex.SetPixel(x, y, c);
+                }
+            }
+            tex.Apply();
+            dotBallSprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), n);
+            dotBallSprite.name = "DotBall";
+            return dotBallSprite;
+        }
+    }
+
+    /// <summary>頭の上の印：暗い四角の上に、食べたボールの絵。その上に、残り時間のドットが右から消えていく。</summary>
+    void UpdateEatSign()
+    {
+        if (eatBack == null || session == null) return;
+        Transform field = transform.parent;
+        Vector3 center = field != null ? field.InverseTransformPoint(transform.position) : transform.position;
+        float cell = session.CellSize;
+        float dot = ShieldDot();
+        float top = center.y + Mathf.Abs(restScale.y) * 0.5f;
+        var at = new Vector3(center.x, top + cell * 0.6f, center.z - 0.01f);
+
+        // ドットの格子にそろえる（ボスの左下が原点）。
+        float left = center.x - Mathf.Abs(restScale.x) * 0.5f;
+        at.x = left + Mathf.Round((at.x - left) / dot) * dot;
+        at.y = top + Mathf.Round((at.y - top) / dot) * dot;
+
+        float back = dot * 7f;
+        eatBack.enabled = true;
+        eatBack.transform.localPosition = at;
+        eatBack.transform.localScale = new Vector3(back, back, 1f);
+        eatBack.color = new Color(0.08f, 0.08f, 0.1f, 0.7f);
+
+        if (eatIcon != null && eatIcon.sprite != null)
+        {
+            eatIcon.enabled = true;
+            eatIcon.transform.localPosition = at + new Vector3(0f, 0f, -0.001f);
+            var size = eatIcon.sprite.bounds.size;
+            float icon = dot * 5f;
+            // 吐き出す直前は、ボールの絵が小刻みに揺れる。
+            float shake = eatClock > bossEatTime - 0.5f ? (Mathf.Repeat(Time.time * 20f, 1f) < 0.5f ? dot : -dot) : 0f;
+            eatIcon.transform.localPosition += new Vector3(shake, 0f, 0f);
+            eatIcon.transform.localScale = new Vector3(icon / Mathf.Max(0.001f, size.x), icon / Mathf.Max(0.001f, size.y), 1f);
+        }
+
+        int lit = Mathf.CeilToInt(Mathf.Clamp01(1f - eatClock / Mathf.Max(0.01f, bossEatTime)) * ChewDots);
+        float rowY = at.y + back * 0.5f + dot * 2f;
+        float startX = at.x - (ChewDots - 1) * dot * 1.5f;
+        for (int i = 0; i < ChewDots; i++)
+        {
+            if (eatDots.Count <= i)
+                eatDots.Add(MakeShieldSprite("EatSignDot", BlockSession.SquareSprite, EatSignOrder + 1, field));
+            var d = eatDots[i];
+            if (d == null) continue;
+            d.enabled = true;
+            d.transform.localPosition = new Vector3(startX + i * dot * 3f, rowY, at.z);
+            d.transform.localScale = new Vector3(dot * 2f, dot * 2f, 1f);
+            d.color = i < lit ? new Color(1f, 0.6f, 0.5f, 1f) : new Color(0.08f, 0.08f, 0.1f, 0.55f);
+        }
+    }
+
+    void HideEatSign()
+    {
+        if (eatBack != null) eatBack.enabled = false;
+        if (eatIcon != null) eatIcon.enabled = false;
+        for (int i = 0; i < eatDots.Count; i++)
+        {
+            if (eatDots[i] != null)
+                eatDots[i].enabled = false;
+        }
+    }
+
+    void SpitBall()
+    {
+        var ball = eatenBall;
+        eatenBall = null;
+        HideEatSign();
+        if (reactTime < 0f && !breaking)
+            transform.localScale = restScale;
+        if (ball == null || !ball.IsEaten) return;
+        // 口の下（ボスの下端より少し下）から、真下から少しずれた向きへ吐き出す。
+        Vector3 mouth = transform.TransformPoint(new Vector3(0f, -0.5f, 0f));
+        float pad = session != null ? session.CellSize * 0.3f : 0.3f;
+        var at = new Vector2(mouth.x, mouth.y - pad);
+        var dir = new Vector2(Random.Range(-0.45f, 0.45f), -1f);
+        ball.Spit(at, dir);
+        SoundManager.SE(SEType.BossSpit);
+    }
+
+    // ---- うろうろボス ----
+    // 置き場所（slotLocal）の横の位置を少しずつ動かす。見た目と当たり判定は置き場所についてくる。
+    // 壁かほかのブロックに着いたら、WanderTurnPause 秒止まって、顔をびくっとさせてから向きを変える。
+    int wanderDir;
+    float wanderPause;
+    const float WanderTurnPause = 0.5f;
+
+    /// <summary>うろうろボス。</summary>
+    public bool Wanders => bossWanderSpeed > 0f;
+
+    void TickWander()
+    {
+        if (!Wanders || !IsAlive || breaking || session == null || !session.FieldMoving) return;
+        if (wanderDir == 0)
+            wanderDir = Random.value < 0.5f ? -1 : 1;
+        if (wanderPause > 0f)
+        {
+            wanderPause -= Time.deltaTime;
+            return;
+        }
+
+        float half = Mathf.Abs(restScale.x) * 0.5f;
+        float limit = session.FieldHalfWidth - half;
+        float next = slotLocal.x + wanderDir * bossWanderSpeed * session.CellSize * Time.deltaTime;
+        bool turn = false;
+        if (next > limit || next < -limit)
+        {
+            next = Mathf.Clamp(next, -limit, limit);
+            turn = true;
+        }
+        if (session.WanderBlocked(this, next))
+        {
+            next = slotLocal.x;
+            turn = true;
+        }
+
+        slotLocal.x = next;
+        if (!stumbleReady)
+        {
+            var pos = transform.localPosition;
+            pos.x = next;
+            transform.localPosition = pos;
+        }
+        if (turn)
+        {
+            wanderDir = -wanderDir;
+            wanderPause = WanderTurnPause;
+            StartFlinch();
+        }
+    }
+
     // ---- シールドボス ----
     // 左右の壁ぎわに光ブロック（shieldPylon）を出し、光の線でつなぐ。光ブロックが残っている割合だけ、シールドがダメージを止める。
     // 全部壊すと、シールドが消える。shieldRespawnTime 秒たつと、光ブロックとシールドが戻る。
@@ -1774,7 +2211,18 @@ public class BlockPiece : MonoBehaviour
 
     void OnDestroy()
     {
-        // 光と線はボスの外（場）に置いているので、ボスと一緒に消す。
+        // 食べたまま消えるときは、ボールを返す。
+        if (eatenBall != null)
+            SpitBall();
+        // 光と線と、もぐもぐの印と、甲羅の矢印はボスの外（場）に置いているので、ボスと一緒に消す。
+        if (shellArrow != null) Destroy(shellArrow.gameObject);
+        if (eatBack != null) Destroy(eatBack.gameObject);
+        if (eatIcon != null) Destroy(eatIcon.gameObject);
+        for (int i = 0; i < eatDots.Count; i++)
+        {
+            if (eatDots[i] != null)
+                Destroy(eatDots[i].gameObject);
+        }
         if (shieldBubble != null)
         {
             if (shieldBubble.sprite != null)

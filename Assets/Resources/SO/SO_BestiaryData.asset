@@ -133,8 +133,8 @@ MonoBehaviour:
     perLevel: 0
     costResource: 3
     costs: 
-  - id: 108
-    memo: "\u5927\u30BE\u30F3\u30D3\u30FB\u516D\u89D2\u5F62\uFF08\u6BB5 1\uFF09"
+  - id: 120
+    memo: "\u3046\u308D\u3046\u308D\u30FB\u516D\u89D2\u5F62\uFF08\u6BB5 1\uFF09"
     boss: 1
     count: 0
     baseCount: 0
@@ -163,8 +163,8 @@ MonoBehaviour:
     perLevel: 0
     costResource: 3
     costs: 
-  - id: 109
-    memo: "\u7532\u7F85\u30FB\u516D\u89D2\u5F62\uFF08\u6BB5 4\uFF09"
+  - id: 121
+    memo: "\u304A\u3068\u3082\u30FB\u516D\u89D2\u5F62\uFF08\u6BB5 4\uFF09"
     boss: 1
     count: 0
     baseCount: 0

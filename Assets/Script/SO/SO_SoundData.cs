@@ -203,6 +203,8 @@ public class SO_SoundData : ScriptableObject
                 s.volume = 0.5f; s.minInterval = 0.05f; s.maxVoices = 3;
                 break;
             case SEType.BossSummon:
+            case SEType.BossEat:
+            case SEType.BossSpit:
                 s.volume = 0.6f; s.minInterval = 0.2f; s.maxVoices = 2; s.pitch = new Vector2(0.95f, 1.05f);
                 break;
             case SEType.Laser:

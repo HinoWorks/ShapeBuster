@@ -2526,6 +2526,43 @@ public class BlockSession : MonoBehaviour
             SoundManager.SE(SEType.BossSummon);
     }
 
+    /// <summary>おともボスのおともを 1 体、場の座標 at（まん中）に出す。</summary>
+    public BlockPiece SpawnOrbiter(BlockPiece boss, BlockPiece prefab, Vector3 at)
+    {
+        if (boss == null || prefab == null || formation == null) return null;
+        int before = pieces.Count;
+        Place(prefab, 0, 0, 1, 1, at.x - cell * 0.5f, at.y - cell * 0.5f);
+        if (pieces.Count <= before) return null;
+        var made = pieces[pieces.Count - 1];
+        ShowFlash(made.transform.position, SquareSprite, Vector3.one * cell * 0.3f, Vector3.one * cell * 1.2f, new Color(0.55f, 0.7f, 1f, 0.55f), 0.25f);
+        return made;
+    }
+
+    /// <summary>場の左右の壁までの距離（場の座標。まん中から壁まで）。</summary>
+    public float FieldHalfWidth => cell * columns * 0.5f;
+
+    /// <summary>うろうろボスが、横の位置 x に動くと、ほかの生きているブロックに重なるか。</summary>
+    public bool WanderBlocked(BlockPiece mover, float x)
+    {
+        if (mover == null) return false;
+        var pos = mover.SlotLocalPosition;
+        var scale = mover.PlacedScale;
+        float halfX = Mathf.Abs(scale.x) * 0.5f;
+        float halfY = Mathf.Abs(scale.y) * 0.5f;
+        for (int i = 0; i < pieces.Count; i++)
+        {
+            var p = pieces[i];
+            if (p == null || p == mover || !p.IsAlive) continue;
+            if (OverlapsCell(p, x - halfX, x + halfX, pos.y - halfY, pos.y + halfY))
+            {
+                // もう重なっている相手（動く前から重なっていた）には止められない。抜け出せなくなるため。
+                if (OverlapsCell(p, pos.x - halfX, pos.x + halfX, pos.y - halfY, pos.y + halfY)) continue;
+                return true;
+            }
+        }
+        return false;
+    }
+
     /// <summary>召喚で、デッドラインからこのマス数より近いマスには呼ばない。</summary>
     const float SummonDeadlineCells = 2f;
     readonly List<Vector2> summonCandidates = new();
@@ -3183,6 +3220,8 @@ public class BlockSession : MonoBehaviour
         if (!float.IsNegativeInfinity(stackedBottom))
         {
             float above = parentY + stackedBottom + Rule.blockGap * 0.5f;
+            // おともボスは、下を回るおともが列と重ならないように、そのぶん上に出す。
+            above += prefab.OrbitReachCells * cell;
             worldBottom = Mathf.Max(worldBottom, above);
         }
 
@@ -3755,7 +3794,7 @@ public class BlockSession : MonoBehaviour
     /// <summary>デッドラインに着いて、失敗になるブロックか。壊せない石と、おまけの宝箱は、着いてもそのまま通り過ぎる。</summary>
     bool FailsAtDeadline(BlockPiece piece)
     {
-        if (piece == null || !piece.IsAlive || piece.IsSolid || piece.IsChest || piece.IsShieldPylon) return false;
+        if (piece == null || !piece.IsAlive || piece.IsSolid || piece.IsChest || piece.IsBossPart) return false;
         return piece.Bottom <= deadlineY;
     }
 

@@ -135,6 +135,45 @@ public class BlockBall : MonoBehaviour
         bonus = value;
     }
     public bool IsHeld { get; private set; }
+    /// <summary>もぐもぐボスに食べられている。飛んでいる途中のまま止めて隠す（手持ちには戻らない）。</summary>
+    public bool IsEaten { get; private set; }
+
+    /// <summary>もぐもぐボスに食べられる。動きを止めて、at に隠す。</summary>
+    public void BeEaten(Vector2 at)
+    {
+        if (IsHeld || body == null) return;
+        IsEaten = true;
+        forceVelocity = false;
+        ClearBoost();
+        CutTrail();
+        ShowOrbits(false);
+        if (sprite != null)
+            sprite.enabled = false;
+        transform.position = new Vector3(at.x, at.y, 0f);
+        body.linearVelocity = Vector2.zero;
+        body.position = at;
+        body.simulated = false;
+        ClearStuck();
+    }
+
+    /// <summary>もぐもぐボスに吐き出される。at から direction へ、元の速さで飛ぶ。</summary>
+    public void Spit(Vector2 at, Vector2 direction)
+    {
+        if (!IsEaten || body == null) return;
+        IsEaten = false;
+        if (IsHeld) return;
+        transform.position = new Vector3(at.x, at.y, 0f);
+        if (sprite != null)
+            sprite.enabled = true;
+        ShowOrbits(true);
+        launchDirection = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.down;
+        approach = launchDirection * speed;
+        body.simulated = true;
+        body.position = at;
+        body.linearVelocity = approach;
+        BeginTrail();
+        ClearStuck();
+    }
 
     public float Bottom
     {
@@ -201,6 +240,7 @@ public class BlockBall : MonoBehaviour
     public void Hold(Vector2 position)
     {
         IsHeld = true;
+        IsEaten = false;
         wentAboveLaunch = false;
         forceVelocity = false;
         ClearIgnored();
@@ -221,6 +261,7 @@ public class BlockBall : MonoBehaviour
         if (body == null) return;
 
         IsHeld = false;
+        IsEaten = false;
         wentAboveLaunch = false;
         forceVelocity = false;
         ClearIgnored();
@@ -307,6 +348,9 @@ public class BlockBall : MonoBehaviour
             Vector2 hitPoint = collision.contactCount > 0
                 ? collision.GetContact(0).point
                 : (Vector2)transform.position;
+            // もぐもぐボスの口に当たったら、食べられる（ダメージにならない）。
+            if (piece.TryEat(this, hitPoint))
+                return;
             bool boss = piece.BossIndex >= 0;
             var direct = SkillTreeBonus.RollHit(Kind, hitsBefore, boss);
             damage = direct.damage;

@@ -245,10 +245,13 @@ half4 UnlitFragment(Varyings input) : SV_Target
         body = lerp(body, plate, shell);
         rim = 0.0;
         // 弱点：殻のない面の 3 ドットが、外側ほど明るく脈打つ。
+        // HP が減って塗りが無くなった所（下地は透明）でも見えるように、弱点は下地に混ぜず、そのまま塗る。
         float weak = band * open;
         half3 hotWeak = lerp(_VeinColor.rgb, half3(1.0, 0.92, 0.95), lerp(0.55, 0.1, (edge - 2.0) / 2.0));
         float pulse = lerp(0.6, 1.0, 0.5 + 0.5 * sin(_Time.y * 9.0));
-        body = lerp(body, hotWeak * pulse, weak * lerp(1.0, 0.55, (edge - 2.0) / 2.0));
+        body = lerp(body, hotWeak * pulse, weak * lerp(1.0, lerp(1.0, 0.55, (edge - 2.0) / 2.0), isFilled));
+        // 殻と弱点は体の一部なので、HP の塗りに関係なく描く（塗りが下がっても、どこが開いているか分かる）。
+        bodyA = lerp(bodyA, 1.0, saturate(shell + weak));
     }
 
     body = lerp(body, _VeinColor.rgb, rim * lerp(0.25, 0.9, beat));
