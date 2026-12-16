@@ -504,6 +504,8 @@ public class BlockPiece : MonoBehaviour
         TickGhost();
         TickShell();
         TickBossHeal();
+        UpdateRegenGauge();
+        TickHealFlow();
         TickBossSummon();
         TickShield();
         TickWander();
@@ -2214,7 +2216,13 @@ public class BlockPiece : MonoBehaviour
         // 食べたまま消えるときは、ボールを返す。
         if (eatenBall != null)
             SpitBall();
-        // 光と線と、もぐもぐの印と、甲羅の矢印はボスの外（場）に置いているので、ボスと一緒に消す。
+        // 光と線と、もぐもぐの印と、甲羅の矢印と、再生のゲージはボスの外（場）に置いているので、ボスと一緒に消す。
+        if (regenGaugeBack != null) Destroy(regenGaugeBack.gameObject);
+        foreach (var list in new[] { regenChargeDots, regenBreakDots, healFlowDots })
+        {
+            for (int i = 0; i < list.Count; i++)
+                if (list[i] != null) Destroy(list[i].gameObject);
+        }
         if (shellArrow != null) Destroy(shellArrow.gameObject);
         if (eatBack != null) Destroy(eatBack.gameObject);
         if (eatIcon != null) Destroy(eatIcon.gameObject);
@@ -2303,6 +2311,7 @@ public class BlockPiece : MonoBehaviour
 
         bossHealClock = 0f;
         bossHealDamage = 0f;
+        StartHealFlow();
         int total = (level - 1) * stepHp + currentHp;
         SetTotalHp(total + Mathf.RoundToInt(SpawnTotalHp * Mathf.Max(0f, bossHealRate)));
         RefreshColor();
@@ -2326,11 +2335,175 @@ public class BlockPiece : MonoBehaviour
         bossHealDamage = 0f;
         bossHealStunLeft = Mathf.Max(0f, bossHealStun);
         plateFlash = 0.16f;
+        regenGaugeFlash = RegenGaugeFlashTime;
         SoundManager.SE(SEType.ArmorDeflect);
         if (CameraManager.Inst != null)
             CameraManager.Inst.Shake(CameraShakeLevel.Small);
         if (EffectManager.Inst != null)
             EffectManager.Inst.Rent(EffectType.ShellSpark, transform.position + transform.up * Mathf.Abs(transform.lossyScale.y) * 0.2f, Quaternion.identity);
+    }
+
+    // ---- 再生ボスのゲージ ----
+    // 頭の上に、ドットのゲージを 2 段出す。上の太い段は回復が溜まるまで（水色）、下の細い段は種が割れるまで（クリーム色）。
+    // 種が割れると、ゲージの下地が白く光り、下の段がオレンジになって、溜め直すまでの時間だけ減っていく。
+    // 回復すると、上の段の水色のドットがボスの体へ流れ込む。HP が満タンで何も溜めていないときは出さない。
+    const int RegenGaugeCells = 10;
+    const int RegenGaugeOrder = -4;
+    const float RegenGaugeFlashTime = 0.3f;
+    const float HealFlowTime = 0.4f;
+    static readonly Color RegenGaugeBack = new Color(0.08f, 0.08f, 0.1f, 0.7f);
+    static readonly Color RegenGaugeEmpty = new Color(0.3f, 0.36f, 0.42f, 0.6f);
+    static readonly Color RegenBreakColor = new Color(1f, 0.95f, 0.8f, 1f);
+    static readonly Color RegenStunColor = new Color(1f, 0.6f, 0.3f, 1f);
+    SpriteRenderer regenGaugeBack;
+    readonly List<SpriteRenderer> regenChargeDots = new();
+    readonly List<SpriteRenderer> regenBreakDots = new();
+    float regenGaugeFlash;
+    readonly List<SpriteRenderer> healFlowDots = new();
+    readonly List<Vector3> healFlowFrom = new();
+    readonly List<Vector3> healFlowTo = new();
+    float healFlowClock = -1f;
+
+    /// <summary>ゲージの左下（場のローカル座標、ドットの格子にそろえる）。</summary>
+    Vector3 RegenGaugeOrigin(float dot, out Vector3 center)
+    {
+        Transform field = transform.parent;
+        center = field != null ? field.InverseTransformPoint(transform.position) : transform.position;
+        float halfX = Mathf.Abs(restScale.x) * 0.5f;
+        float halfY = Mathf.Abs(restScale.y) * 0.5f;
+        float left = center.x - halfX;
+        float width = (RegenGaugeCells * 3f + 3f) * dot;
+        float x = left + Mathf.Round((center.x - width * 0.5f - left) / dot) * dot;
+        float y = center.y + halfY + dot * 2f;
+        return new Vector3(x, y, center.z - 0.01f);
+    }
+
+    void UpdateRegenGauge()
+    {
+        if (!BossHeals || session == null) return;
+        bool show = IsAlive && !breaking && (MissingDurability() || bossHealStunLeft > 0f);
+        if (!show)
+        {
+            HideRegenGauge();
+            return;
+        }
+
+        Transform field = transform.parent;
+        if (regenGaugeBack == null)
+            regenGaugeBack = MakeShieldSprite("RegenGaugeBack", BlockSession.SquareSprite, RegenGaugeOrder, field);
+        while (regenChargeDots.Count < RegenGaugeCells)
+            regenChargeDots.Add(MakeShieldSprite("RegenGaugeCharge", BlockSession.SquareSprite, RegenGaugeOrder + 1, field));
+        while (regenBreakDots.Count < RegenGaugeCells)
+            regenBreakDots.Add(MakeShieldSprite("RegenGaugeBreak", BlockSession.SquareSprite, RegenGaugeOrder + 1, field));
+
+        float dot = ShieldDot();
+        Vector3 o = RegenGaugeOrigin(dot, out _);
+        // 下地：横は左右 2 ドットの余白、縦は 下の余白 1・割れる段 1・すきま 1・溜まる段 2・上の余白 1。
+        float backW = (RegenGaugeCells * 3f + 3f) * dot;
+        float backH = 6f * dot;
+        if (regenGaugeFlash > 0f)
+            regenGaugeFlash -= Time.deltaTime;
+        float white = Mathf.Clamp01(regenGaugeFlash / RegenGaugeFlashTime);
+        regenGaugeBack.enabled = true;
+        regenGaugeBack.transform.localPosition = o + new Vector3(backW * 0.5f, backH * 0.5f, 0f);
+        regenGaugeBack.transform.localScale = new Vector3(backW, backH, 1f);
+        regenGaugeBack.color = Color.Lerp(RegenGaugeBack, new Color(1f, 1f, 1f, 0.9f), white);
+
+        bool stunned = bossHealStunLeft > 0f;
+        float charge = stunned ? 0f : RegenCharge();
+        int chargeLit = Mathf.FloorToInt(charge * RegenGaugeCells + 0.0001f);
+        // もうすぐ回復するときは、溜まった段が白く点滅する。
+        bool soon = charge > 0.8f && Mathf.Repeat(Time.time * 6f, 1f) < 0.5f;
+        float crack = PodCrack();
+        int breakLit = Mathf.CeilToInt(crack * RegenGaugeCells - 0.0001f);
+
+        for (int i = 0; i < RegenGaugeCells; i++)
+        {
+            float x = o.x + (2f + i * 3f + 1f) * dot;
+            var c = regenChargeDots[i];
+            if (c != null)
+            {
+                c.enabled = true;
+                c.transform.localPosition = new Vector3(x, o.y + 4f * dot, o.z - 0.001f);
+                c.transform.localScale = new Vector3(dot * 2f, dot * 2f, 1f);
+                c.color = i < chargeLit ? (soon ? Color.white : RegenHot) : RegenGaugeEmpty;
+            }
+            var b = regenBreakDots[i];
+            if (b != null)
+            {
+                b.enabled = true;
+                b.transform.localPosition = new Vector3(x, o.y + 1.5f * dot, o.z - 0.001f);
+                b.transform.localScale = new Vector3(dot * 2f, dot, 1f);
+                b.color = i < breakLit ? (stunned ? RegenStunColor : RegenBreakColor) : RegenGaugeEmpty;
+            }
+        }
+    }
+
+    void HideRegenGauge()
+    {
+        if (regenGaugeBack != null) regenGaugeBack.enabled = false;
+        for (int i = 0; i < regenChargeDots.Count; i++)
+            if (regenChargeDots[i] != null) regenChargeDots[i].enabled = false;
+        for (int i = 0; i < regenBreakDots.Count; i++)
+            if (regenBreakDots[i] != null) regenBreakDots[i].enabled = false;
+    }
+
+    /// <summary>回復した瞬間に、ゲージの溜まる段から、水色のドットをボスの体へ流す。</summary>
+    void StartHealFlow()
+    {
+        if (session == null) return;
+        Transform field = transform.parent;
+        float dot = ShieldDot();
+        Vector3 o = RegenGaugeOrigin(dot, out Vector3 center);
+        float halfX = Mathf.Abs(restScale.x) * 0.5f;
+        float halfY = Mathf.Abs(restScale.y) * 0.5f;
+        healFlowFrom.Clear();
+        healFlowTo.Clear();
+        for (int i = 0; i < RegenGaugeCells; i++)
+        {
+            if (healFlowDots.Count <= i)
+                healFlowDots.Add(MakeShieldSprite("RegenHealFlow", BlockSession.SquareSprite, RegenGaugeOrder + 1, field));
+            healFlowFrom.Add(new Vector3(o.x + (2f + i * 3f + 1f) * dot, o.y + 4f * dot, o.z - 0.002f));
+            healFlowTo.Add(new Vector3(
+                center.x + Random.Range(-0.55f, 0.55f) * halfX,
+                center.y + Random.Range(-0.5f, 0.3f) * halfY,
+                o.z - 0.002f));
+        }
+        healFlowClock = 0f;
+        HideRegenGauge();
+    }
+
+    void TickHealFlow()
+    {
+        if (healFlowClock < 0f) return;
+        healFlowClock += Time.deltaTime;
+        float t = Mathf.Clamp01(healFlowClock / HealFlowTime);
+        bool done = t >= 1f || !IsAlive;
+        float dot = ShieldDot();
+        Vector3 o = RegenGaugeOrigin(dot, out _);
+        for (int i = 0; i < healFlowDots.Count && i < healFlowFrom.Count; i++)
+        {
+            var d = healFlowDots[i];
+            if (d == null) continue;
+            if (done)
+            {
+                d.enabled = false;
+                continue;
+            }
+            // 少しずつずらして出し、はじめはゆっくり、体に近づくほど速く落ちる。
+            float local = Mathf.Clamp01((t - i * 0.03f) / 0.7f);
+            float e = local * local;
+            Vector3 p = Vector3.Lerp(healFlowFrom[i], healFlowTo[i], e);
+            // ドットは場の子なので、場が下りても一緒に動く。位置はゲージを原点にしたドットの格子にそろえる。
+            p.x = o.x + Mathf.Round((p.x - o.x) / dot) * dot;
+            p.y = o.y + Mathf.Round((p.y - o.y) / dot) * dot;
+            d.enabled = local < 1f;
+            d.transform.localPosition = p;
+            d.transform.localScale = new Vector3(dot * 2f, dot * 2f, 1f);
+            d.color = RegenHot;
+        }
+        if (done)
+            healFlowClock = -1f;
     }
 
     /// <summary>種のひび。割れるまでに与えたダメージの割合。割れた直後は 1 から消えていく。</summary>

@@ -101,7 +101,7 @@
 | 2 | 資源の塊の粒ときらめき（`pf_ResourceEffects`） |
 | 0 | ボールの軌跡 |
 | -1 / -2 / -3 | 落ちた資源：25 の塊 / 5 の塊 / 1 個（`pf_resource_base` の -3 に、`ResourceCont` が塊の段階を足す） |
-| -4 | 装甲ゾンビの殻、甲羅ボスの弱点の矢印（`BlockPiece.ShellArrowOrder`）、もぐもぐボスの頭の上の印の下地（ボールの丸と残り時間のドットは -3。`BlockPiece.EatSignOrder`） |
+| -4 | 装甲ゾンビの殻、甲羅ボスの弱点の矢印（`BlockPiece.ShellArrowOrder`）、もぐもぐボスの頭の上の印の下地（ボールの丸と残り時間のドットは -3。`BlockPiece.EatSignOrder`）、再生ボスのゲージの下地（ドットは -3。`BlockPiece.RegenGaugeOrder`） |
 | -5 | ゾンビ・ボス・石・ガラス・宝箱の本体（`BlockPiece.BodyOrder`） |
 | -6 | 発射できる範囲の線、撃ち方の案内の間だけ光る発射できる範囲（`BlockSession.LaunchHighlightOrder`）、シールドボスの光と光の線（`BlockPiece.ShieldBubbleOrder`・`ShieldBeamOrder`） |
 | -7 | 血の跡 |
@@ -559,3 +559,4 @@ python3 LevelDesign/pacing_sim.py 2 LevelDesign/proposal_1.0_1.8.json   # 案を
 - おともボス（`pf_Block_BossOrbit`、bossIndex 20、図鑑 121、六角形、おとも 3 体）を段 4 の甲羅・六角形（bossIndex 8）と、もぐもぐボス（`pf_Block_BossEat`、bossIndex 21、図鑑 122、四角、2.5 秒食べる）を段 8 の再生・砂時計（bossIndex 13）と入れ替えた。計算ではおとももぐもぐも入っていない。
 - もぐもぐボスは、食べていることが分かりにくいので保留にした。段 8 は再生・砂時計（bossIndex 13）に戻した。
 - 甲羅ボスの弱点を見やすくした（HP が減っても殻と弱点を描く、弱点の面を指すドットの矢印）。数値は変えていない。
+- 再生ボスの見せ方を足した（頭の上の回復・割れるまでのゲージ、回復のドットの流れ）。数値は変えていない。
