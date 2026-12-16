@@ -1,5 +1,6 @@
 using DG.Tweening;
 using UnityEngine;
+using System.Collections.Generic;
 
 /// <summary>
 /// ブロック1個。プレハブのマス数、色、HP倍率、壊れない設定を使う。
@@ -127,6 +128,19 @@ public class BlockPiece : MonoBehaviour
     [SerializeField] float bossHealBreakRate = 0.06f;
     [Tooltip("種が割れたあと、また溜め始めるまでの秒数")]
     [SerializeField] float bossHealStun = 2.5f;
+    [Tooltip("光ブロックのプレハブ。入れるとシールドボス。左右の壁ぎわに光ブロックを出し、光ブロックが残っている間はシールドでダメージを減らす（全部残っていれば 0、半分なら 50%）")]
+    [SerializeField] BlockPiece shieldPylon;
+    [Tooltip("シールドボス：光ブロックの数。2 なら左右に 1 個ずつ、1 なら左右のどちらか（出るたびに選ぶ）")]
+    [Range(1, 2)]
+    [SerializeField] int shieldPylonCount = 2;
+    [Tooltip("シールドボス：光ブロックを全部壊してから、また出てくるまでの秒数")]
+    [SerializeField] float shieldRespawnTime = 8f;
+    [Tooltip("光ブロック自身。顔を描かず、デッドラインで失敗にならず、図鑑に数えない（資源とマイルストーンは noDrop で止める）")]
+    [SerializeField] bool shieldPylonPart;
+    [Tooltip("0 より大きいと召喚ボス。この秒数ごとに、自分の周りの空いたマスに、その段の雑魚（1 マスのもの）を 1 体呼ぶ")]
+    [SerializeField] float bossSummonTime;
+    [Tooltip("召喚ボスが呼んだ雑魚が、場にこの数だけ残っていたら、それ以上は呼ばない")]
+    [SerializeField] int bossSummonMax = 8;
     [Tooltip("0 より大きいとせっかち。すぐ下が空いていると、この秒数ごとに 1 マス下りる")]
     [SerializeField] float stepInterval;
     [Tooltip("せっかちが下りる回数の上限")]
@@ -382,6 +396,7 @@ public class BlockPiece : MonoBehaviour
     {
         get
         {
+            if (shieldPylonPart) return 0;
             if (bestiaryId > 0) return bestiaryId;
             if (BossIndex >= 0)
                 return BossBestiaryId(BossIndex);
@@ -472,6 +487,8 @@ public class BlockPiece : MonoBehaviour
         TickGhost();
         TickShell();
         TickBossHeal();
+        TickBossSummon();
+        TickShield();
         if (reactTime < 0f) return;
 
         reactTime += Time.deltaTime;
@@ -715,6 +732,18 @@ public class BlockPiece : MonoBehaviour
         if (session != null && !session.IsOnCamera(this)) return;
         // すり抜けている幽霊には、レーザーしか当たらない。
         if (phased && !HitsGhost(ballKind)) return;
+        // シールドボス：光ブロックが残っている間は、ダメージが減る（全部残っていれば弾く）。爆発・レーザー・毒も同じ。
+        if (Shields)
+        {
+            float pass = ShieldPass;
+            if (pass <= 0f)
+            {
+                PlayShieldDeflect(popupPoint);
+                return;
+            }
+            if (pass < 1f)
+                damage = Mathf.Max(1, Mathf.RoundToInt(damage * pass));
+        }
 
         regenTimer = 0f;
         float scale = SkillTreeBonus.StrikeScale(this, bonus);
@@ -959,7 +988,7 @@ public class BlockPiece : MonoBehaviour
         propertyBlock.SetColor(OutlineColorId, failTime >= 0f ? Color.Lerp(FailRed, Color.white, failPulse) : TraitOutline());
         propertyBlock.SetFloat(FlashId, flash);
         // 壊せないブロックと宝箱には顔を描かない。
-        propertyBlock.SetFloat(ZombieId, solid || chest ? 0f : 1f);
+        propertyBlock.SetFloat(ZombieId, solid || chest || shieldPylonPart ? 0f : 1f);
         propertyBlock.SetFloat(SeedId, faceSeed);
         propertyBlock.SetFloat(FlinchId, pushedFlinch);
         if (armorBottom)
@@ -1515,6 +1544,292 @@ public class BlockPiece : MonoBehaviour
     }
 
     /// <summary>
+    // ---- シールドボス ----
+    // 左右の壁ぎわに光ブロック（shieldPylon）を出し、光の線でつなぐ。光ブロックが残っている割合だけ、シールドがダメージを止める。
+    // 全部壊すと、シールドが消える。shieldRespawnTime 秒たつと、光ブロックとシールドが戻る。
+    readonly List<BlockPiece> pylons = new();
+    bool pylonsSpawned;
+    float shieldDownClock;
+    SpriteRenderer shieldBubble;
+    // 光の線は、ドットの格子にそろえた四角の並び。線の上を明るいドットのかたまりが、光ブロックからボスへ流れる。
+    readonly List<SpriteRenderer> shieldDots = new();
+    static readonly Color ShieldColor = new Color(1f, 0.95f, 0.45f, 1f);
+    static readonly Color ShieldFlowColor = new Color(1f, 1f, 0.85f, 1f);
+    const float ShieldBubbleAlpha = 0.55f;
+    const int ShieldBubbleMargin = 4;
+    const float ShieldLineAlpha = 0.4f;
+    const float ShieldFlowSpeed = 22f;
+    const int ShieldFlowPeriod = 7;
+    const int ShieldFlowLength = 3;
+    const int ShieldBubbleOrder = -6;
+    const int ShieldBeamOrder = -6;
+
+    /// <summary>シールドボス。</summary>
+    public bool Shields => shieldPylon != null;
+    /// <summary>シールドボスの光ブロックのプレハブ。</summary>
+    public BlockPiece ShieldPylonPrefab => shieldPylon;
+    /// <summary>光ブロック自身。</summary>
+    public bool IsShieldPylon => shieldPylonPart;
+    /// <summary>シールドボスの光ブロックの数（1 か 2）。</summary>
+    public int ShieldPylonCount => Mathf.Clamp(shieldPylonCount, 1, 2);
+
+    int AlivePylons()
+    {
+        int alive = 0;
+        for (int i = 0; i < pylons.Count; i++)
+        {
+            if (pylons[i] != null && pylons[i].IsAlive)
+                alive++;
+        }
+        return alive;
+    }
+
+    /// <summary>シールドを通るダメージの割合。光ブロックが全部残っていれば 0、半分なら 0.5、なければ 1。</summary>
+    public float ShieldPass
+    {
+        get
+        {
+            if (!Shields || pylons.Count == 0) return 1f;
+            return 1f - (float)AlivePylons() / pylons.Count;
+        }
+    }
+
+    /// <summary>セッションが出した光ブロックを受け取る（前のものは入れ替える）。</summary>
+    public void SetPylons(List<BlockPiece> list)
+    {
+        pylons.Clear();
+        pylons.AddRange(list);
+        pylonsSpawned = true;
+        shieldDownClock = 0f;
+    }
+
+    void TickShield()
+    {
+        if (!Shields) return;
+        if (!IsAlive || breaking || session == null)
+        {
+            HideShieldVisuals();
+            return;
+        }
+        if (!pylonsSpawned)
+        {
+            // 出現した次のフレームで、左右に光ブロックを出す（ボスの位置が決まってから）。
+            pylonsSpawned = true;
+            session.SpawnShieldPylons(this);
+        }
+
+        int alive = AlivePylons();
+        if (alive == 0 && session.FieldMoving)
+        {
+            shieldDownClock += Time.deltaTime;
+            if (shieldDownClock >= shieldRespawnTime)
+            {
+                shieldDownClock = 0f;
+                session.SpawnShieldPylons(this);
+                alive = AlivePylons();
+            }
+        }
+        UpdateShieldVisuals(alive);
+    }
+
+    /// <summary>ゾンビの絵の 1 ドットの大きさ（場の座標）。</summary>
+    float ShieldDot()
+    {
+        float perCell = sprite != null && sprite.sharedMaterial != null && sprite.sharedMaterial.HasProperty(DotScaleId)
+            ? sprite.sharedMaterial.GetFloat(DotScaleId)
+            : 8f;
+        float cell = session != null ? session.CellSize : 1f;
+        return cell / Mathf.Max(1f, perCell);
+    }
+
+    void UpdateShieldVisuals(int alive)
+    {
+        float pass = ShieldPass;
+        float dot = ShieldDot();
+        Transform field = transform.parent;
+        Vector3 center = field != null ? field.InverseTransformPoint(transform.position) : transform.position;
+        int dotsX = Mathf.RoundToInt(PlacedCellsX * Mathf.Max(1f, (session != null ? session.CellSize : 1f) / dot));
+        int dotsY = Mathf.RoundToInt(PlacedCellsY * Mathf.Max(1f, (session != null ? session.CellSize : 1f) / dot));
+        // ドットの格子の原点は、ボスの左下（ボスはマスにそろって置かれる）。
+        Vector2 origin = new Vector2(center.x - dotsX * dot * 0.5f, center.y - dotsY * dot * 0.5f);
+
+        if (shieldBubble == null)
+            shieldBubble = MakeShieldSprite("ShieldBubble", ShieldBubbleSprite(dotsX, dotsY, dot), ShieldBubbleOrder, field);
+        if (shieldBubble != null)
+        {
+            bool on = pass < 1f;
+            shieldBubble.enabled = on;
+            if (on)
+            {
+                shieldBubble.transform.localPosition = new Vector3(center.x, center.y, center.z);
+                // 明るさは 3 段で脈打つ。半分通るときは、ときどき暗くなる。
+                float wave = Mathf.Floor((Mathf.Sin(Time.time * 3f) * 0.5f + 0.5f) * 3f) / 3f;
+                float a = ShieldBubbleAlpha * (1f - pass) * (0.75f + 0.25f * wave);
+                if (pass > 0f)
+                    a *= Mathf.Repeat(Time.time * 6f, 1f) < 0.8f ? 1f : 0.4f;
+                shieldBubble.color = new Color(ShieldColor.r, ShieldColor.g, ShieldColor.b, a);
+            }
+        }
+
+        // 光ブロックからボスへの線。ドットの格子に沿って 1 ドットずつ置く。
+        int used = 0;
+        for (int i = 0; i < pylons.Count; i++)
+        {
+            var p = pylons[i];
+            if (p == null || !p.IsAlive) continue;
+            Vector3 from = field != null ? field.InverseTransformPoint(p.transform.position) : p.transform.position;
+            Vector2 d = (Vector2)(center - from);
+            int steps = Mathf.Max(1, Mathf.CeilToInt(Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.y)) / dot));
+            bool across = Mathf.Abs(d.x) >= Mathf.Abs(d.y);
+            float head = Time.time * ShieldFlowSpeed + i * 3f;
+            for (int k = 0; k <= steps; k++)
+            {
+                Vector2 at = (Vector2)from + d * ((float)k / steps);
+                at.x = origin.x + (Mathf.Floor((at.x - origin.x) / dot) + 0.5f) * dot;
+                at.y = origin.y + (Mathf.Floor((at.y - origin.y) / dot) + 0.5f) * dot;
+                // 流れ：光ブロック側からボス側へ進む、明るいドットのかたまり。先頭ほど明るく、線の幅も 3 ドットになる。
+                float phase = Mathf.Repeat(head - k, ShieldFlowPeriod);
+                bool lit = phase < ShieldFlowLength;
+                var sr = ShieldDotAt(used++, field);
+                sr.enabled = true;
+                sr.transform.localPosition = new Vector3(at.x, at.y, center.z - 0.01f);
+                if (lit)
+                {
+                    sr.transform.localScale = across ? new Vector3(dot, dot * 3f, 1f) : new Vector3(dot * 3f, dot, 1f);
+                    float bright = 1f - Mathf.Floor(phase) / ShieldFlowLength * 0.5f;
+                    sr.color = new Color(ShieldFlowColor.r, ShieldFlowColor.g, ShieldFlowColor.b, bright);
+                }
+                else
+                {
+                    sr.transform.localScale = new Vector3(dot, dot, 1f);
+                    sr.color = new Color(ShieldColor.r, ShieldColor.g, ShieldColor.b, ShieldLineAlpha);
+                }
+            }
+        }
+        for (int i = used; i < shieldDots.Count; i++)
+        {
+            if (shieldDots[i] != null)
+                shieldDots[i].enabled = false;
+        }
+    }
+
+    SpriteRenderer ShieldDotAt(int index, Transform field)
+    {
+        while (shieldDots.Count <= index)
+            shieldDots.Add(MakeShieldSprite("ShieldDot", BlockSession.SquareSprite, ShieldBeamOrder, field));
+        if (shieldDots[index] == null)
+            shieldDots[index] = MakeShieldSprite("ShieldDot", BlockSession.SquareSprite, ShieldBeamOrder, field);
+        return shieldDots[index];
+    }
+
+    /// <summary>
+    /// シールドの光の絵。1 テクセルが 1 ドット。ボスより ShieldBubbleMargin ドット大きい楕円で、外へ向かって 3 段に薄くなる。
+    /// </summary>
+    static Sprite ShieldBubbleSprite(int dotsX, int dotsY, float dot)
+    {
+        int w = dotsX + ShieldBubbleMargin * 2;
+        int h = dotsY + ShieldBubbleMargin * 2;
+        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Point;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        float rx = w * 0.5f;
+        float ry = h * 0.5f;
+        for (int y = 0; y < h; y++)
+        {
+            for (int x = 0; x < w; x++)
+            {
+                float nx = (x + 0.5f - rx) / rx;
+                float ny = (y + 0.5f - ry) / ry;
+                float r = Mathf.Sqrt(nx * nx + ny * ny);
+                float alpha = r <= 0.8f ? 1f : r <= 0.9f ? 0.55f : r <= 1f ? 0.25f : 0f;
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
+            }
+        }
+        tex.Apply();
+        var made = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 1f / Mathf.Max(0.0001f, dot));
+        made.name = "ShieldBubble";
+        return made;
+    }
+
+    void HideShieldVisuals()
+    {
+        if (shieldBubble != null) shieldBubble.enabled = false;
+        for (int i = 0; i < shieldDots.Count; i++)
+        {
+            if (shieldDots[i] != null)
+                shieldDots[i].enabled = false;
+        }
+    }
+
+    static SpriteRenderer MakeShieldSprite(string name, Sprite sprite, int order, Transform parent)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        sr.sortingOrder = order;
+        sr.enabled = false;
+        return sr;
+    }
+
+    void OnDestroy()
+    {
+        // 光と線はボスの外（場）に置いているので、ボスと一緒に消す。
+        if (shieldBubble != null)
+        {
+            if (shieldBubble.sprite != null)
+                Destroy(shieldBubble.sprite.texture);
+            Destroy(shieldBubble.gameObject);
+        }
+        for (int i = 0; i < shieldDots.Count; i++)
+        {
+            if (shieldDots[i] != null)
+                Destroy(shieldDots[i].gameObject);
+        }
+    }
+
+    /// <summary>シールドに弾かれた。光の火花を散らす。</summary>
+    void PlayShieldDeflect(Vector2 worldPoint)
+    {
+        SoundManager.SE(SEType.ArmorDeflect);
+        if (EffectManager.Inst == null) return;
+        Vector3 outward = ((Vector3)worldPoint - transform.position).normalized;
+        if (outward.sqrMagnitude < 0.0001f) outward = Vector3.up;
+        EffectManager.Inst.Rent(EffectType.ShellSpark, worldPoint, Quaternion.FromToRotation(Vector3.up, outward));
+    }
+
+    // ---- 召喚ボス ----
+    float bossSummonClock;
+    /// <summary>召喚ボス。</summary>
+    public bool BossSummons => bossSummonTime > 0f;
+    /// <summary>召喚ボスが呼んだ雑魚の上限。</summary>
+    public int BossSummonMax => Mathf.Max(1, bossSummonMax);
+    /// <summary>召喚ボスに呼ばれた雑魚。呼んだボス（召喚の上限を数える）。</summary>
+    public BlockPiece SummonedBy { get; set; }
+
+    /// <summary>
+    /// 召喚ボス。場が動いている間（幕・失敗・クリアの締めの間は止まる）、bossSummonTime 秒ごとに周りへ雑魚を呼ぶ。
+    /// 呼ぶ直前の 0.4 秒は体を少しふくらませて、合図にする。呼べる空きがないときは、次の機会まで待つ。
+    /// </summary>
+    void TickBossSummon()
+    {
+        if (!BossSummons || !IsAlive || breaking || session == null || !session.FieldMoving) return;
+
+        bossSummonClock += Time.deltaTime;
+        float left = bossSummonTime - bossSummonClock;
+        if (left > 0f)
+        {
+            // 合図：呼ぶ前に、顔がびくっとする。
+            if (left <= SummonCueTime && left + Time.deltaTime > SummonCueTime)
+                StartFlinch();
+            return;
+        }
+        bossSummonClock = 0f;
+        session.SummonAround(this);
+    }
+
+    const float SummonCueTime = 0.35f;
+
     /// 再生ボスの種。HP が減っていると溜まり、溜まりきると出現時の総 HP × bossHealRate を回復する。
     /// 溜まる間に一定のダメージを受けると種が割れ、しばらく溜めない。
     /// </summary>

@@ -254,7 +254,13 @@ public class BlockSession : MonoBehaviour
         TryClearRefill();
         TickBoss();
         TickWallGimmicks();
-        if (TopGapReady())
+        // ボスの確認で列を出さないときは、ボスだけを出す。
+        if (BossTestMode.SkipRows)
+        {
+            if (bossDue)
+                SpawnDueBoss();
+        }
+        else if (TopGapReady())
             SpawnWave();
     }
 
@@ -269,7 +275,9 @@ public class BlockSession : MonoBehaviour
         if (!running || pendingFail || formationBody == null || CurtainHolds) return;
 
         elapsed += Time.fixedDeltaTime;
-        formationBody.MovePosition(formationBody.position + Vector2.down * (BlockFallSpeed * Time.fixedDeltaTime));
+        if (!TestHoldsBoss())
+            formationBody.MovePosition(formationBody.position + Vector2.down * (BlockFallSpeed * Time.fixedDeltaTime));
+        if (BossTestMode.Active && BossTestMode.NoFail) return;
         if (ReachedDeadline())
         {
             pendingFail = true;
@@ -2417,6 +2425,125 @@ public class BlockSession : MonoBehaviour
     }
 
     /// <summary>
+    /// 召喚ボスが、自分の周り（1 マスの輪）の空いたマスに、その段の雑魚を 1 体呼ぶ。
+    /// 雑魚は 1 マスのものだけ（ガラス・宝箱・石・ボスは除く）を、その段の出現重みで選ぶ。HP はその時点で新しく出るブロックと同じ。
+    /// 画面の外（上）と、デッドラインに近いマス（2 マス以内）には呼ばない。呼んだ雑魚が場に bossSummonMax 体いたら呼ばない。
+    /// </summary>
+    public void SummonAround(BlockPiece boss)
+    {
+        if (boss == null || !boss.IsAlive || formation == null) return;
+
+        int alive = 0;
+        for (int i = 0; i < pieces.Count; i++)
+        {
+            var p = pieces[i];
+            if (p != null && p.IsAlive && p.SummonedBy == boss)
+                alive++;
+        }
+        if (alive >= boss.BossSummonMax) return;
+
+        // ボスのマスの並びに合わせて、周りの輪のマスを集める。
+        int cellsX = boss.PlacedCellsX;
+        int cellsY = boss.PlacedCellsY;
+        Vector3 center = boss.SlotLocalPosition;
+        float left = center.x - cell * cellsX * 0.5f;
+        float bottom = center.y - cell * cellsY * 0.5f;
+        float wallLeft = -cell * columns * 0.5f;
+        float parentY = formationBody != null ? formationBody.position.y : formation.position.y;
+        summonCandidates.Clear();
+        for (int y = -1; y <= cellsY; y++)
+        {
+            for (int x = -1; x <= cellsX; x++)
+            {
+                if (x >= 0 && x < cellsX && y >= 0 && y < cellsY) continue;
+                float minX = left + x * cell;
+                float minY = bottom + y * cell;
+                // 壁の内側だけ。
+                if (minX < wallLeft - 0.001f || minX + cell > -wallLeft + 0.001f) continue;
+                // 画面の中だけ（上にはみ出さない）。デッドラインに近すぎるマスは避ける。
+                float worldBottom = parentY + minY;
+                if (worldBottom + cell > screenTop) continue;
+                if (worldBottom < deadlineY + cell * SummonDeadlineCells) continue;
+                if (CellBlocked(minX, minX + cell, minY, minY + cell)) continue;
+                summonCandidates.Add(new Vector2(minX, minY));
+            }
+        }
+        if (summonCandidates.Count == 0) return;
+
+        var prefab = PickPrefab(p => p.CellsX <= 1 && p.CellsY <= 1 && !p.ReleasesContents && !p.IsChest && !p.IsSolid && p.BossIndex < 0);
+        if (prefab == null || prefab.CellsX > 1 || prefab.CellsY > 1) return;
+
+        var at = summonCandidates[Random.Range(0, summonCandidates.Count)];
+        int before = pieces.Count;
+        Place(prefab, 0, 0, 1, 1, at.x, at.y);
+        if (pieces.Count > before)
+            pieces[pieces.Count - 1].SummonedBy = boss;
+
+        // 呼んだ場所に、ボスの色（緑）の四角を広げる。
+        SoundManager.SE(SEType.BossSummon);
+        Vector3 world = formation.TransformPoint(new Vector3(at.x + cell * 0.5f, at.y + cell * 0.5f, 0f));
+        ShowFlash(world, SquareSprite, Vector3.one * cell * 0.4f, Vector3.one * cell * 1.3f, new Color(0.55f, 1f, 0.45f, 0.55f), 0.25f);
+    }
+
+    /// <summary>
+    /// シールドボスの光ブロックを、ボスの左右の壁ぎわ（いちばん端の列）に 1 個ずつ出す。1 個のボスは、出るたびに左右のどちらかを選ぶ。高さは、ボスのまん中の段。
+    /// そのマスにほかのブロックがいたら、資源を出さずに倒して空ける。ボスと重なる側には出さない。
+    /// </summary>
+    public void SpawnShieldPylons(BlockPiece boss)
+    {
+        if (boss == null || !boss.IsAlive || formation == null || boss.ShieldPylonPrefab == null) return;
+
+        int cellsY = boss.PlacedCellsY;
+        Vector3 center = boss.SlotLocalPosition;
+        float bottom = center.y - cell * cellsY * 0.5f + cell * (cellsY / 2);
+        float wallLeft = -cell * columns * 0.5f;
+        var made = new List<BlockPiece>(2);
+        int[] sides = Random.value < 0.5f ? new[] { 0, columns - 1 } : new[] { columns - 1, 0 };
+        int want = boss.ShieldPylonCount;
+        foreach (int x in sides)
+        {
+            if (made.Count >= want) break;
+            float minX = wallLeft + x * cell;
+            if (OverlapsCell(boss, minX, minX + cell, bottom, bottom + cell)) continue;
+            for (int i = pieces.Count - 1; i >= 0; i--)
+            {
+                var p = pieces[i];
+                if (p != null && p.IsAlive && p != boss && OverlapsCell(p, minX, minX + cell, bottom, bottom + cell))
+                    p.ClearOut();
+            }
+            int before = pieces.Count;
+            Place(boss.ShieldPylonPrefab, x, 0, 1, 1, wallLeft, bottom);
+            if (pieces.Count > before)
+            {
+                var pylon = pieces[pieces.Count - 1];
+                made.Add(pylon);
+                Vector3 world = pylon.transform.position;
+                ShowFlash(world, SquareSprite, Vector3.one * cell * 0.4f, Vector3.one * cell * 1.4f, new Color(1f, 0.95f, 0.45f, 0.6f), 0.3f);
+            }
+        }
+        boss.SetPylons(made);
+        if (made.Count > 0)
+            SoundManager.SE(SEType.BossSummon);
+    }
+
+    /// <summary>召喚で、デッドラインからこのマス数より近いマスには呼ばない。</summary>
+    const float SummonDeadlineCells = 2f;
+    readonly List<Vector2> summonCandidates = new();
+
+    /// <summary>この矩形（formation のローカル）に、生きているブロックが重なっているか。</summary>
+    bool CellBlocked(float minX, float maxX, float minY, float maxY)
+    {
+        for (int i = 0; i < pieces.Count; i++)
+        {
+            var piece = pieces[i];
+            if (piece == null || !piece.IsAlive) continue;
+            if (OverlapsCell(piece, minX, maxX, minY, maxY))
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>
     /// ガラスが割れた。ガラスのいたマスに、中のゾンビを出す。
     /// 種類は、その段で出るゾンビからマスごとに出現重みで選ぶ（ガラスとボスは除く。収まる大きさのものだけ）。
     /// 選べるものがないときは、プレハブの中身（contents）を出す。HP は、その時点で新しく出るブロックと同じ。
@@ -2998,6 +3125,16 @@ public class BlockSession : MonoBehaviour
         if (time == null || table == null) return;
 
         var stage = table.FindStage(time.StageIndex);
+        // ボスの確認中（BossTest シーン）は、クリア済みかに関わらず、選んだボスをすぐ出す。
+        if (BossTestMode.Active)
+        {
+            bossArmed = true;
+            bossTime = 0f;
+            bossIndex = BossTestMode.BossIndex;
+            if (stage != null && stage.bossHpRate > 0f)
+                bossHpRate = stage.bossHpRate;
+            return;
+        }
         if (stage == null || stage.stageTime <= 0) return;
         if (!IsUncleared(stage.stageIndex))
         {
@@ -3061,11 +3198,25 @@ public class BlockSession : MonoBehaviour
         SoundManager.BGM(BGMType.Boss);
     }
 
+    /// <summary>ボスの確認中に、ボスが画面のまん中まで下りたら、場の下降を止める。</summary>
+    bool TestHoldsBoss()
+    {
+        if (!BossTestMode.Active || !BossTestMode.HoldBoss) return false;
+        float middle = (screenTop + deadlineY) * 0.5f;
+        for (int i = 0; i < pieces.Count; i++)
+        {
+            var p = pieces[i];
+            if (p != null && p.IsAlive && p.BossIndex >= 0 && p.Bottom <= middle)
+                return true;
+        }
+        return false;
+    }
+
     void SpawnOpeningRows()
     {
         if (bossDue)
             SpawnDueBoss();
-        if (formation == null) return;
+        if (formation == null || BossTestMode.SkipRows) return;
 
         float parentY = formationBody != null ? formationBody.position.y : formation.position.y;
         float topBottom = screenTop - TopClearanceCells * cell - cell + Rule.blockGap * 0.5f;
@@ -3604,7 +3755,7 @@ public class BlockSession : MonoBehaviour
     /// <summary>デッドラインに着いて、失敗になるブロックか。壊せない石と、おまけの宝箱は、着いてもそのまま通り過ぎる。</summary>
     bool FailsAtDeadline(BlockPiece piece)
     {
-        if (piece == null || !piece.IsAlive || piece.IsSolid || piece.IsChest) return false;
+        if (piece == null || !piece.IsAlive || piece.IsSolid || piece.IsChest || piece.IsShieldPylon) return false;
         return piece.Bottom <= deadlineY;
     }
 

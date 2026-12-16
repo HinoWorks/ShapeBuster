@@ -129,7 +129,7 @@ MonoBehaviour:
     blockHpRate: 250
     blockSpeedRate: 1.25
     blockResourceRate: 10
-    bossIndex: 9
+    bossIndex: 18
     bossHpRate: 1
     weightSquare: 36
     weightWide: 22
@@ -173,7 +173,7 @@ MonoBehaviour:
     blockHpRate: 1000
     blockSpeedRate: 1.25
     blockResourceRate: 14
-    bossIndex: 12
+    bossIndex: 17
     bossHpRate: 1
     weightSquare: 34
     weightWide: 14
@@ -239,7 +239,7 @@ MonoBehaviour:
     blockHpRate: 10000
     blockSpeedRate: 1.3
     blockResourceRate: 19
-    bossIndex: 6
+    bossIndex: 15
     bossHpRate: 1.1
     weightSquare: 28
     weightWide: 14
@@ -261,7 +261,7 @@ MonoBehaviour:
     blockHpRate: 25000
     blockSpeedRate: 1.3
     blockResourceRate: 20.5
-    bossIndex: 11
+    bossIndex: 16
     bossHpRate: 1.3
     weightSquare: 24
     weightWide: 14

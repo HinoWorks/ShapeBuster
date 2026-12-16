@@ -75,6 +75,10 @@ MonoBehaviour:
   - {fileID: 100003, guid: d48f8b556c1c5433e86e89c9363e1091, type: 3}
   - {fileID: 100003, guid: 308b9ec971ec54d2da9d3ed0b8dc225d, type: 3}
   - {fileID: 100003, guid: 8e3c6ccf5789b4b368e38b03e3a8ec14, type: 3}
+  - {fileID: 100003, guid: 30243cbfeca7b4076a855d576bc231df, type: 3}
+  - {fileID: 100003, guid: d37ab55a3c04246ec9f1939463aba30c, type: 3}
+  - {fileID: 100003, guid: 62857052598c74331b74278ab14362e4, type: 3}
+  - {fileID: 100003, guid: 0e45c1b01b39740638504e5cc7cb91dc, type: 3}
   baseFill: 0.5
   bossFillScale: 0.7
   maxFill: 0.85
@@ -88,6 +92,12 @@ MonoBehaviour:
   endlessHpRate: 1.2
   sizeHpScale: 1
   heavyShellDamageRate: 0.3
+  clearOutTime: 1.4
+  clearRippleTime: 0.7
+  clearCollectResources: 1
+  hitFlinch: 1
+  hitFlinchTime: 0.3
+  hitFlinchCooldown: 1.2
   blockGap: 0.1
   wallSideGap: 0.15
   blockSizeScale: 0.5

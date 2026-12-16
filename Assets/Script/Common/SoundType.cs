@@ -49,6 +49,8 @@ public enum SEType
     AimPinPowerArea = 121,
     /// <summary>スキルを買って、隣のスキルが出てきた（1 つ出るごと）。</summary>
     UI_SkillReveal = 122,
+    /// <summary>召喚ボスが、周りに雑魚を呼んだ（1 回ごと）。</summary>
+    BossSummon = 123,
 }
 
 /// <summary>

@@ -119,6 +119,8 @@ public class StageTimeManager : MonoBehaviour
     /// </summary>
     public static bool IsEndlessStage(int index)
     {
+        // ボスの確認中は、クリア済みの段でもボスを出すので、エンドレスにしない。
+        if (BossTestMode.Active) return false;
         var table = SOLoader.StageData;
         if (table == null || table.stageDatas == null || SaveLoader.Inst == null) return false;
         if (index > SaveLoader.Inst.ClearedStageIndex) return false;

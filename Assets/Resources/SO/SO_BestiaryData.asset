@@ -173,8 +173,8 @@ MonoBehaviour:
     perLevel: 0
     costResource: 3
     costs: 
-  - id: 110
-    memo: "\u7532\u7F85\u30FB\u5341\u5B57\uFF08\u6BB5 5\uFF09"
+  - id: 119
+    memo: "\u30B7\u30FC\u30EB\u30C9\u30FB\u83F1\u5F62\uFF08\u6BB5 5\uFF09"
     boss: 1
     count: 0
     baseCount: 0
@@ -193,8 +193,8 @@ MonoBehaviour:
     perLevel: 0
     costResource: 3
     costs: 
-  - id: 113
-    memo: "\u518D\u751F\u30FB\u5341\u5B57\uFF08\u6BB5 7\uFF09"
+  - id: 118
+    memo: "\u30B7\u30FC\u30EB\u30C9\u30FB\u56DB\u89D2\uFF08\u6BB5 7\uFF09"
     boss: 1
     count: 0
     baseCount: 0
@@ -223,8 +223,8 @@ MonoBehaviour:
     perLevel: 0
     costResource: 3
     costs: 
-  - id: 107
-    memo: "\u5927\u30BE\u30F3\u30D3\u30FB\u9006\u53F0\u5F62\uFF08\u6BB5 10\uFF09"
+  - id: 116
+    memo: "\u53EC\u559A\u30FB\u9006\u53F0\u5F62\uFF08\u6BB5 10\uFF09"
     boss: 1
     count: 0
     baseCount: 0
@@ -233,8 +233,8 @@ MonoBehaviour:
     perLevel: 0
     costResource: 3
     costs: 
-  - id: 112
-    memo: "\u7532\u7F85\u30FB\u9006\u53F0\u5F62\uFF08\u6BB5 11\uFF09"
+  - id: 117
+    memo: "\u53EC\u559A\u30FB\u516D\u89D2\u5F62\uFF08\u6BB5 11\uFF09"
     boss: 1
     count: 0
     baseCount: 0

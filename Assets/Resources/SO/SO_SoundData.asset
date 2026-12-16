@@ -406,3 +406,15 @@ MonoBehaviour:
     repeatVolumeStep: 0.8
     repeatMinVolume: 0.35
     repeatPitchStep: 0.02
+  - type: 123
+    memo: BossSummon
+    clips:
+    - {fileID: 8300000, guid: a54c841eb95824525bc54cfb41f9947b, type: 3}
+    volume: 0.6
+    pitch: {x: 0.95, y: 1.05}
+    minInterval: 0.2
+    maxVoices: 2
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02

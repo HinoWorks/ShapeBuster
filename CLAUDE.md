@@ -18,7 +18,7 @@ ShapeBuster は Unity **6000.2.7f2**（URP・2D）のゲーム。インゲーム
 
 - `Assets/Script/`：ゲームコードはすべてここ。asmdef はなく、既定の `Assembly-CSharp` に入る。サブフォルダは `Block`（インゲーム）、`Common`（マネージャー類）、`Milestone`、`Bestiary`（ゾンビ図鑑）、`Vaccine`（ゾンビワクチン＝最終目標とエンディング）、`Forgotten`（わすれもの＝クリア後に集める物）、`Steam`（Steamworks の接続と実績）、`Enemy`／`Resource`（敵の生成と、倒したときに落ちるリソースのプール）、`Effect`、`SO`（ScriptableObject の定義）、`UI/{Base,Title,Out,In}`、`IF`（`IDamagable` などのインターフェース）、`Debug`。
 - `Assets/Resources/SO/`：ScriptableObject のデータアセット。実行時に名前で読み込む。
-- `Assets/Scenes/SampleScene.unity`：シーンはこれ一つだけ。
+- `Assets/Scenes/SampleScene.unity`：ゲームのシーンはこれ一つだけ。`BossTest.unity` はエディタ専用のボス確認用で、再生すると SampleScene を読み込む（`LevelDesign/BossDesign.md` の 5 章）。
 - `Assets/Plugins/`：DOTween（Demigiant）と Easy Save 3。`Assets/StompyRobot/` は SRDebugger（デバッグメニュー。左端トリプルタップで開く。エディタと Development Build だけで出て、製品版のビルドでは `DebugMenu.DisableInRelease` が SRDebugger ごと切る）。git から入れているパッケージは UniTask・UniRx・Coffee UIParticle・Steamworks.NET。
 - `Assets/asset/CSVSerializer/`：マスターデータの読み込みに使う CSV パーサー。
 
