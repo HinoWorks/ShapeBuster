@@ -134,6 +134,7 @@ MonoBehaviour:
   bossHealBreakRate: 0.06
   bossHealStun: 2.5
   shieldPylon: {fileID: 0}
+  shieldPylonCount: 2
   shieldRespawnTime: 8
   shieldPylonPart: 0
   bossSummonTime: 0
