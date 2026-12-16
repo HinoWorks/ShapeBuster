@@ -56,7 +56,9 @@ public static class SkillTreeBonus
     /// <summary>ブロック破壊資源への加算倍率。1段で +12%。縮小スキル用。</summary>
     public static float BlockResourceUpRate => BlockShrinkLevel * BlockResourcePerLevel;
 
-    public static int NormalBallCount => 1 + Mathf.RoundToInt(Sum(SkillParamTarget.Ball, SkillParamStat.BallCount)) + MilestoneBonus.BallCount;
+    public static int NormalBallCount => BossTestMode.Overrides
+        ? Mathf.Max(1, BossTestMode.NormalBalls)
+        : 1 + Mathf.RoundToInt(Sum(SkillParamTarget.Ball, SkillParamStat.BallCount)) + MilestoneBonus.BallCount;
     public static float BallSpeedScale => (1f + Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallSpeed))) * (1f + MilestoneBonus.BallSpeed);
     public static float FallSpeedScale => Mathf.Max(0.4f, 1f + Mathf.Max(0f, Sum(SkillParamTarget.Block, SkillParamStat.BlockFallFast)));
     public static float BlockHarvestRate => Mathf.Max(0f, Sum(SkillParamTarget.Block, SkillParamStat.BlockHarvest));
@@ -117,6 +119,9 @@ public static class SkillTreeBonus
 
     public static int BallCopies(BlockBallKind kind)
     {
+        // ボスの確認で強さを決めているときは、その数。
+        int test = BossTestMode.SpecialBallCount(kind);
+        if (test >= 0) return test;
         int index = BallTarget(kind);
         if (index < 0) return 0;
         if (!OwnsBall(kind)) return 0;
@@ -203,14 +208,53 @@ public static class SkillTreeBonus
         }
     }
 
-    /// <summary>全ボール共通の攻撃力。ボールごとの比率を掛ける前の値。</summary>
-    public static float CommonPower => (1f + Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallFlatDamage)))
-        * (1f + Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallDamageRate)))
-        * (1f + MilestoneBonus.BallDamageRate)
-        * (1f + BestiaryBonus.AllDamage);
+    /// <summary>全ボール共通の攻撃力。ボールごとの比率を掛ける前の値。
+    /// ボスの確認で攻撃力を % で決めているときは、スキルの分を「全部最大まで取ったとき × その %」にする（マイルストーンと図鑑の分はセーブのまま）。</summary>
+    public static float CommonPower => BossTestMode.Overrides && BossTestMode.PowerPercent >= 0f
+        ? MaxSkillPower * BossTestMode.PowerPercent / 100f * OtherPower
+        : SaveCommonPower;
+
+    /// <summary>セーブのスキル・マイルストーン・図鑑から決まる、全ボール共通の攻撃力。</summary>
+    public static float SaveCommonPower => SkillPower * OtherPower;
+
+    /// <summary>攻撃力のうち、スキル（攻撃力の加算・倍率）の分。</summary>
+    public static float SkillPower => (1f + Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallFlatDamage)))
+        * (1f + Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallDamageRate)));
+
+    /// <summary>攻撃力のうち、マイルストーンと図鑑の研究の分。</summary>
+    static float OtherPower => (1f + MilestoneBonus.BallDamageRate) * (1f + BestiaryBonus.AllDamage);
+
+    static SO_SkillTreeData maxPowerTable;
+    static float maxSkillPower = 1f;
+
+    /// <summary>スキルを全部最大の Lv まで取ったときの、攻撃力のスキルの分（SkillPower の最大）。</summary>
+    public static float MaxSkillPower
+    {
+        get
+        {
+            var table = SOLoader.SkillTreeData;
+            if (table == null || table.skillTreeBases == null) return 1f;
+            if (table == maxPowerTable) return maxSkillPower;
+
+            float flat = 0f;
+            float rate = 0f;
+            foreach (var basis in table.skillTreeBases)
+            {
+                if (basis == null || basis.paramTarget != SkillParamTarget.Ball) continue;
+                float value = basis.deltaValue * Mathf.Max(1, basis.maxLevel);
+                if (basis.paramStat == SkillParamStat.BallFlatDamage) flat += value;
+                else if (basis.paramStat == SkillParamStat.BallDamageRate) rate += value;
+            }
+            maxPowerTable = table;
+            maxSkillPower = (1f + Mathf.Max(0f, flat)) * (1f + Mathf.Max(0f, rate));
+            return maxSkillPower;
+        }
+    }
 
     /// <summary>クリティカル率（0〜1）。</summary>
-    public static float CritRate => Mathf.Clamp01(Sum(SkillParamTarget.Ball, SkillParamStat.BallCritRate) + MilestoneBonus.BallCritRate);
+    public static float CritRate => BossTestMode.Overrides && BossTestMode.CritRate >= 0f
+        ? Mathf.Clamp01(BossTestMode.CritRate)
+        : Mathf.Clamp01(Sum(SkillParamTarget.Ball, SkillParamStat.BallCritRate) + MilestoneBonus.BallCritRate);
 
     /// <summary>クリティカルのときにダメージへ掛ける倍率。素は 2 倍。</summary>
     public static float CritScale => 2f + Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallCritDamage)) + MilestoneBonus.BallCritDamage;
@@ -312,6 +356,8 @@ public static class SkillTreeBonus
 
     public static bool OwnsBall(BlockBallKind kind)
     {
+        int test = BossTestMode.SpecialBallCount(kind);
+        if (test >= 0) return test > 0;
         int targetIndex;
         switch (kind)
         {

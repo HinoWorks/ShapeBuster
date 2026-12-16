@@ -184,7 +184,7 @@ public class SO_BestiaryData : ScriptableObject
             Boss(111, "甲羅・砂時計（段 9）"),
             Boss(116, "召喚・逆台形（段 10）"),
             Boss(117, "召喚・六角形（段 11）"),
-            Boss(115, "再生・王冠（段 12）"),
+            Boss(123, "継ぎはぎの王・王冠（段 12）"),
         };
         map = null;
     }

@@ -260,6 +260,15 @@ half4 UnlitFragment(Varyings input) : SV_Target
 
     half4 color = ComposeBlock(uv, body, bodyA, _OutlineColor, isOutline, _Flash);
     color.a *= inside;
+
+    // 幽霊（ラスボスの 3 つ目の形態）：すり抜けている間（_GhostFade）は全体が透け、ドットの段がちらつく。雑魚の幽霊と同じ。
+    float ghost = saturate(_GhostFade);
+    if (ghost > 0.001)
+    {
+        float flicker = step(0.5, frac(floor(grid.y) * 0.5 + _Time.y * 3.0));
+        color.a *= lerp(1.0, lerp(0.16, 0.32, flicker), ghost);
+        color.rgb = lerp(color.rgb, color.rgb * 0.5 + half3(0.4, 0.62, 0.75), ghost * 0.6);
+    }
     return color;
 }
 

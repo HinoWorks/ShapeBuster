@@ -121,6 +121,8 @@ public class BlockPiece : MonoBehaviour
     [SerializeField] bool chest;
     [Tooltip("0 より大きいと甲羅ボス。殻の開いた面（下→右→上→左）が、この秒数ごとに回る。殻の面に当たったボールは弾かれる（ヘビーは貫通して、一部のダメージを与える）。爆発・レーザー・毒は殻を通る")]
     [SerializeField] float shellTurnTime;
+    [Tooltip("ラスボス（継ぎはぎの王）。王冠の形（_Shape 4）で使う。HP が 2/3 になるとトゲが外れ、おとも（bossOrbiter）として周りを回る。1/3 になると、幽霊（ghostSolidTime・ghostPhaseTime）のようにときどき透ける")]
+    [SerializeField] bool bossKing;
     [Tooltip("0 より大きいと再生ボス。額の種が溜まるまでの秒数。溜まると HP を回復する。HP が減っていないときは溜めない")]
     [SerializeField] float bossHealTime;
     [Tooltip("再生ボスの 1 回の回復量。出現したときの総 HP に掛ける倍率")]
@@ -338,7 +340,7 @@ public class BlockPiece : MonoBehaviour
     /// <summary>分裂で出た子の向きを決める。Spawn より前に呼ぶ。</summary>
     public void SetSplitSide(float side) => splitSide = side;
     /// <summary>幽霊。一定の間隔で半透明になり、その間はボールがすり抜ける。</summary>
-    public bool Ghosts => ghostSolidTime > 0f;
+    public bool Ghosts => ghostSolidTime > 0f && (!bossKing || kingPhase >= 3);
     /// <summary>幽霊がすり抜けている最中。</summary>
     public bool Phased => phased;
     float GhostCycle => GhostSolidTime + Mathf.Max(0.1f, ghostPhaseTime);
@@ -509,6 +511,7 @@ public class BlockPiece : MonoBehaviour
         TickBossSummon();
         TickShield();
         TickWander();
+        TickKing();
         TickOrbit();
         TickEat();
         if (reactTime < 0f) return;
@@ -653,6 +656,7 @@ public class BlockPiece : MonoBehaviour
         bossHealClock = 0f;
         bossHealDamage = 0f;
         bossHealStunLeft = 0f;
+        kingPhase = 1;
         half = worldSize.y * 0.5f;
         restScale = transform.localScale;
         slotLocal = transform.localPosition;
@@ -1682,6 +1686,8 @@ public class BlockPiece : MonoBehaviour
     void TickOrbit()
     {
         if (!Orbits || !IsAlive || breaking || session == null) return;
+        // ラスボスは、トゲが外れる（2 つ目の形態）まで、おともを出さない。
+        if (bossKing && kingPhase < 2) return;
         if (orbitRespawnClock == null)
         {
             orbitRespawnClock = new float[bossOrbitCount];
@@ -1716,6 +1722,112 @@ public class BlockPiece : MonoBehaviour
             }
             o.MoveSlot(at);
         }
+    }
+
+    // ---- ラスボス（継ぎはぎの王） ----
+    // 形は最後まで王冠のまま。形態 1：おともなし。形態 2（HP 2/3）：王冠のトゲの先から、家来（おとも）3 体が分かれ出て周りを回る。
+    // 形態 3（HP 1/3）：幽霊ゾンビと同じく、実体とすり抜けをくり返す（Ghosts）。レーザーはすり抜け中も当たる。
+    // 頭の上に、残りの形態を 3 つの金色のドットで出す。形態が変わるときは、光って揺れ、火花を出す。
+    const float KingPhase2Rate = 2f / 3f;
+    const float KingPhase3Rate = 1f / 3f;
+    const int KingMarkOrder = -4;
+    static readonly Color KingMarkLit = new Color(1f, 0.82f, 0.3f, 1f);
+    int kingPhase = 1;
+    SpriteRenderer kingMarkBack;
+    readonly List<SpriteRenderer> kingMarks = new();
+
+    /// <summary>ラスボスの今の形態（1〜3）。ラスボスでなければ 0。</summary>
+    public int KingPhase => bossKing ? kingPhase : 0;
+
+    void TickKing()
+    {
+        if (!bossKing) return;
+        if (!IsAlive || breaking)
+        {
+            HideKingMarks();
+            return;
+        }
+        float ratio = ((level - 1) * stepHp + currentHp) / (float)SpawnTotalHp;
+        if (kingPhase == 1 && ratio <= KingPhase2Rate)
+            EnterKingPhase(2);
+        else if (kingPhase == 2 && ratio <= KingPhase3Rate)
+            EnterKingPhase(3);
+        UpdateKingMarks();
+    }
+
+    void EnterKingPhase(int phase)
+    {
+        kingPhase = phase;
+        float w = Mathf.Abs(transform.lossyScale.x);
+        float h = Mathf.Abs(transform.lossyScale.y);
+        if (phase == 2)
+        {
+            // 王冠のトゲの先（左右の端と真ん中）から火花を出す。家来はそこから分かれ出たように見せる。王冠の形と当たり判定はそのまま。
+            for (int i = 0; i < 3; i++)
+            {
+                float x = (i == 0 ? 0.11f : i == 1 ? 0.5f : 0.89f) - 0.5f;
+                if (EffectManager.Inst != null)
+                    EffectManager.Inst.Rent(EffectType.ShellSpark, transform.position + new Vector3(x * w, 0.38f * h, 0f), Quaternion.identity);
+            }
+            // 1 本目の家来が真上（真ん中のトゲの上）から回り始める。
+            orbitAngle = 90f;
+            SoundManager.SE(SEType.ArmorDeflect);
+        }
+        else if (phase == 3)
+        {
+            ghostClock = 0f;
+            ghostFade = 0f;
+            if (EffectManager.Inst != null)
+                EffectManager.Inst.Rent(EffectType.ShellSpark, transform.position, Quaternion.identity);
+            SoundManager.SE(SEType.BossSummon);
+        }
+        PlayReact(false);
+        if (CameraManager.Inst != null)
+            CameraManager.Inst.Shake(CameraShakeLevel.Medium);
+    }
+
+    /// <summary>頭の上に、残りの形態を 3 つの金色のドット（2×2 ドット）で出す。過ぎた形態は暗くなる。</summary>
+    void UpdateKingMarks()
+    {
+        if (session == null) return;
+        Transform field = transform.parent;
+        if (kingMarkBack == null)
+            kingMarkBack = MakeShieldSprite("KingMarkBack", BlockSession.SquareSprite, KingMarkOrder, field);
+        while (kingMarks.Count < 3)
+            kingMarks.Add(MakeShieldSprite("KingMark", BlockSession.SquareSprite, KingMarkOrder + 1, field));
+
+        float dot = ShieldDot();
+        Vector3 center = field != null ? field.InverseTransformPoint(transform.position) : transform.position;
+        float halfX = Mathf.Abs(restScale.x) * 0.5f;
+        float halfY = Mathf.Abs(restScale.y) * 0.5f;
+        float left = center.x - halfX;
+        // 下地は 横 2 × 3 ドット ＋ すきま 1 ドット × 2 ＋ 左右の余白 1 ドット ＝ 10 ドット、縦 2 ＋ 上下 1 ＝ 4 ドット。
+        float backW = 10f * dot;
+        float backH = 4f * dot;
+        float ox = left + Mathf.Round((center.x - backW * 0.5f - left) / dot) * dot;
+        float oy = center.y + halfY + dot * 2f;
+        float z = center.z - 0.01f;
+        kingMarkBack.enabled = true;
+        kingMarkBack.transform.localPosition = new Vector3(ox + backW * 0.5f, oy + backH * 0.5f, z);
+        kingMarkBack.transform.localScale = new Vector3(backW, backH, 1f);
+        kingMarkBack.color = new Color(0.08f, 0.08f, 0.1f, 0.7f);
+        int lit = 4 - kingPhase;
+        for (int i = 0; i < kingMarks.Count; i++)
+        {
+            var m = kingMarks[i];
+            if (m == null) continue;
+            m.enabled = true;
+            m.transform.localPosition = new Vector3(ox + (1f + i * 3f + 1f) * dot, oy + 2f * dot, z - 0.001f);
+            m.transform.localScale = new Vector3(dot * 2f, dot * 2f, 1f);
+            m.color = i < lit ? KingMarkLit : new Color(0.3f, 0.3f, 0.34f, 0.6f);
+        }
+    }
+
+    void HideKingMarks()
+    {
+        if (kingMarkBack != null) kingMarkBack.enabled = false;
+        for (int i = 0; i < kingMarks.Count; i++)
+            if (kingMarks[i] != null) kingMarks[i].enabled = false;
     }
 
     // ---- もぐもぐボス ----
@@ -2218,7 +2330,8 @@ public class BlockPiece : MonoBehaviour
             SpitBall();
         // 光と線と、もぐもぐの印と、甲羅の矢印と、再生のゲージはボスの外（場）に置いているので、ボスと一緒に消す。
         if (regenGaugeBack != null) Destroy(regenGaugeBack.gameObject);
-        foreach (var list in new[] { regenChargeDots, regenBreakDots, healFlowDots })
+        if (kingMarkBack != null) Destroy(kingMarkBack.gameObject);
+        foreach (var list in new[] { regenChargeDots, regenBreakDots, healFlowDots, kingMarks })
         {
             for (int i = 0; i < list.Count; i++)
                 if (list[i] != null) Destroy(list[i].gameObject);
@@ -2364,6 +2477,12 @@ public class BlockPiece : MonoBehaviour
     readonly List<Vector3> healFlowTo = new();
     float healFlowClock = -1f;
 
+    /// <summary>ゲージの横幅（ドット）。1 ドットのマスを 1 ドットあけて並べ、左右に 1 ドットの余白。</summary>
+    const float RegenGaugeWidthDots = RegenGaugeCells * 2f + 1f;
+
+    /// <summary>ゲージの i 番目のマスの中心の x。</summary>
+    static float RegenGaugeCellX(Vector3 origin, int i, float dot) => origin.x + (1f + i * 2f + 0.5f) * dot;
+
     /// <summary>ゲージの左下（場のローカル座標、ドットの格子にそろえる）。</summary>
     Vector3 RegenGaugeOrigin(float dot, out Vector3 center)
     {
@@ -2372,7 +2491,7 @@ public class BlockPiece : MonoBehaviour
         float halfX = Mathf.Abs(restScale.x) * 0.5f;
         float halfY = Mathf.Abs(restScale.y) * 0.5f;
         float left = center.x - halfX;
-        float width = (RegenGaugeCells * 3f + 3f) * dot;
+        float width = RegenGaugeWidthDots * dot;
         float x = left + Mathf.Round((center.x - width * 0.5f - left) / dot) * dot;
         float y = center.y + halfY + dot * 2f;
         return new Vector3(x, y, center.z - 0.01f);
@@ -2398,8 +2517,8 @@ public class BlockPiece : MonoBehaviour
 
         float dot = ShieldDot();
         Vector3 o = RegenGaugeOrigin(dot, out _);
-        // 下地：横は左右 2 ドットの余白、縦は 下の余白 1・割れる段 1・すきま 1・溜まる段 2・上の余白 1。
-        float backW = (RegenGaugeCells * 3f + 3f) * dot;
+        // 下地：横は 1 ドットのマスを 1 ドットあけて並べ、左右に 1 ドットの余白。縦は 下の余白 1・割れる段 1・すきま 1・溜まる段 2・上の余白 1。
+        float backW = RegenGaugeWidthDots * dot;
         float backH = 6f * dot;
         if (regenGaugeFlash > 0f)
             regenGaugeFlash -= Time.deltaTime;
@@ -2419,13 +2538,13 @@ public class BlockPiece : MonoBehaviour
 
         for (int i = 0; i < RegenGaugeCells; i++)
         {
-            float x = o.x + (2f + i * 3f + 1f) * dot;
+            float x = RegenGaugeCellX(o, i, dot);
             var c = regenChargeDots[i];
             if (c != null)
             {
                 c.enabled = true;
                 c.transform.localPosition = new Vector3(x, o.y + 4f * dot, o.z - 0.001f);
-                c.transform.localScale = new Vector3(dot * 2f, dot * 2f, 1f);
+                c.transform.localScale = new Vector3(dot, dot * 2f, 1f);
                 c.color = i < chargeLit ? (soon ? Color.white : RegenHot) : RegenGaugeEmpty;
             }
             var b = regenBreakDots[i];
@@ -2433,7 +2552,7 @@ public class BlockPiece : MonoBehaviour
             {
                 b.enabled = true;
                 b.transform.localPosition = new Vector3(x, o.y + 1.5f * dot, o.z - 0.001f);
-                b.transform.localScale = new Vector3(dot * 2f, dot, 1f);
+                b.transform.localScale = new Vector3(dot, dot, 1f);
                 b.color = i < breakLit ? (stunned ? RegenStunColor : RegenBreakColor) : RegenGaugeEmpty;
             }
         }
@@ -2463,7 +2582,7 @@ public class BlockPiece : MonoBehaviour
         {
             if (healFlowDots.Count <= i)
                 healFlowDots.Add(MakeShieldSprite("RegenHealFlow", BlockSession.SquareSprite, RegenGaugeOrder + 1, field));
-            healFlowFrom.Add(new Vector3(o.x + (2f + i * 3f + 1f) * dot, o.y + 4f * dot, o.z - 0.002f));
+            healFlowFrom.Add(new Vector3(RegenGaugeCellX(o, i, dot), o.y + 4f * dot, o.z - 0.002f));
             healFlowTo.Add(new Vector3(
                 center.x + Random.Range(-0.55f, 0.55f) * halfX,
                 center.y + Random.Range(-0.5f, 0.3f) * halfY,
@@ -2495,11 +2614,12 @@ public class BlockPiece : MonoBehaviour
             float e = local * local;
             Vector3 p = Vector3.Lerp(healFlowFrom[i], healFlowTo[i], e);
             // ドットは場の子なので、場が下りても一緒に動く。位置はゲージを原点にしたドットの格子にそろえる。
-            p.x = o.x + Mathf.Round((p.x - o.x) / dot) * dot;
+            // 横は 1 ドット幅なので、中心はドットのまん中（半ドットずらす）。縦は 2 ドットなので、格子の線の上。
+            p.x = o.x + (Mathf.Round((p.x - o.x) / dot - 0.5f) + 0.5f) * dot;
             p.y = o.y + Mathf.Round((p.y - o.y) / dot) * dot;
             d.enabled = local < 1f;
             d.transform.localPosition = p;
-            d.transform.localScale = new Vector3(dot * 2f, dot * 2f, 1f);
+            d.transform.localScale = new Vector3(dot, dot * 2f, 1f);
             d.color = RegenHot;
         }
         if (done)

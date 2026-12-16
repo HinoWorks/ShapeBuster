@@ -27,6 +27,30 @@ public class BossTestBoot : MonoBehaviour
     [Tooltip("オンなら、デッドラインに着いても負けない")]
     [SerializeField] bool noFail = true;
 
+    [Header("自分の強さ")]
+    [Tooltip("オンなら、手持ちのボールと攻撃力を下の値にする。オフなら、いつものセーブのスキルのまま。始めるときに、セーブの強さをコンソールに出す")]
+    [SerializeField] bool overridePlayer;
+    [Tooltip("普通のボールの数")]
+    [SerializeField, Range(1, 40)] int normalBalls = 5;
+    [Tooltip("ボムの数（0 なら持っていない）")]
+    [SerializeField, Range(0, 3)] int bomb;
+    [Tooltip("縦レーザーの数")]
+    [SerializeField, Range(0, 3)] int laser;
+    [Tooltip("横レーザーの数")]
+    [SerializeField, Range(0, 3)] int laserRow;
+    [Tooltip("ヘビーの数")]
+    [SerializeField, Range(0, 3)] int heavy;
+    [Tooltip("オービットの数")]
+    [SerializeField, Range(0, 3)] int orbit;
+    [Tooltip("クロスレーザーの数")]
+    [SerializeField, Range(0, 3)] int cross;
+    [Tooltip("ポイズンの数")]
+    [SerializeField, Range(0, 3)] int poison;
+    [Tooltip("攻撃力（%）。スキルの攻撃力（加算・倍率）を全部最大まで取ったときを 100 とする。マイルストーンと図鑑の分は、セーブのまま掛ける。-1 ならセーブのまま")]
+    [SerializeField, Range(-1f, 150f)] float powerPercent = -1f;
+    [Tooltip("クリティカル率（0〜1）。-1 ならセーブのまま")]
+    [SerializeField, Range(-1f, 1f)] float critRate = -1f;
+
     const string MainScenePath = "Assets/Scenes/SampleScene.unity";
     const string MainSaveFile = "SaveFile.es3";
     const string TestSaveFile = "BossTest.es3";
@@ -73,6 +97,35 @@ public class BossTestBoot : MonoBehaviour
         BossTestMode.SpawnRows = spawnRows;
         BossTestMode.HoldBoss = holdBoss;
         BossTestMode.NoFail = noFail;
+        BossTestMode.OverridePlayer = overridePlayer;
+        BossTestMode.NormalBalls = normalBalls;
+        BossTestMode.SpecialBalls[(int)BlockBallKind.Bomb] = bomb;
+        BossTestMode.SpecialBalls[(int)BlockBallKind.Laser] = laser;
+        BossTestMode.SpecialBalls[(int)BlockBallKind.LaserRow] = laserRow;
+        BossTestMode.SpecialBalls[(int)BlockBallKind.Heavy] = heavy;
+        BossTestMode.SpecialBalls[(int)BlockBallKind.Orbit] = orbit;
+        BossTestMode.SpecialBalls[(int)BlockBallKind.Cross] = cross;
+        BossTestMode.SpecialBalls[(int)BlockBallKind.Poison] = poison;
+        BossTestMode.PowerPercent = powerPercent;
+        BossTestMode.CritRate = critRate;
+    }
+
+    /// <summary>セーブの強さ（スキル・マイルストーン・図鑑）をコンソールに出す。Inspector の値を決める目安。</summary>
+    static void LogSavePower()
+    {
+        bool keep = BossTestMode.OverridePlayer;
+        BossTestMode.OverridePlayer = false;
+        var kinds = new[] { BlockBallKind.Bomb, BlockBallKind.Laser, BlockBallKind.LaserRow, BlockBallKind.Heavy, BlockBallKind.Orbit, BlockBallKind.Cross, BlockBallKind.Poison };
+        var specials = new System.Text.StringBuilder();
+        foreach (var kind in kinds)
+        {
+            int copies = SkillTreeBonus.BallCopies(kind);
+            if (copies > 0)
+                specials.Append($" {kind}×{copies}");
+        }
+        Debug.Log($"<color=lime>ボスの確認：セーブの強さ　普通のボール {SkillTreeBonus.NormalBallCount}、特殊{(specials.Length > 0 ? specials.ToString() : " なし")}、"
+            + $"攻撃力 {SkillTreeBonus.SaveCommonPower:0.##}（スキルの分は最大の {SkillTreeBonus.SkillPower / SkillTreeBonus.MaxSkillPower * 100f:0.#}%）、クリティカル {SkillTreeBonus.CritRate:P0}</color>");
+        BossTestMode.OverridePlayer = keep;
     }
 
     /// <summary>いつものセーブを写して、読み書きの先をそちらにする。SaveLoader が読む前に行う。</summary>
@@ -107,6 +160,7 @@ public class BossTestBoot : MonoBehaviour
     {
         started = true;
         ApplySettings();
+        LogSavePower();
         StageTimeManager.Inst.SetStageIndex(stageIndex);
         GameWatcher.Inst.ChangeScreen(GameStateType.InGame_Ready);
         Debug.Log($"<color=lime>ボスの確認：段 {stageIndex}・bossIndex {bossIndex} で始める（R でやり直し）</color>");
