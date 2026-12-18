@@ -102,9 +102,14 @@ public class StageTimeManager : MonoBehaviour
         isTimeRunning = false;
         stageTime = stageMaxTime;
         EnemyGenerateManager.Inst?.Clear();
-        SaveLoader.Inst?.Request_SaveClearedStage(activeStageIndex);
+        // 段 14（アジト）を攻略した：クリアの記録は残さず、バッドエンドへ（LevelDesign/TrueStory.md の 11 章）。
+        bool revenge = EndingRuntime.InRevengeStage && !EndingRuntime.RevengeCleared;
+        if (!revenge && activeStageIndex != EndingRuntime.RevengeStageIndex)
+            SaveLoader.Inst?.Request_SaveClearedStage(activeStageIndex);
         GameEvent.Stage.PublishCleared();
         GameWatcher.Inst.SetGameState(GameStateType.InGame_End);
+        if (revenge)
+            EndingFlow.OnRevengeCleared();
         Debug.Log("<color=yellow> ========= Stage Clear ========= </color>");
     }
 

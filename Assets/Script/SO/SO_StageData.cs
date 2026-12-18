@@ -136,6 +136,9 @@ public class SO_StageData : ScriptableObject
     /// <summary>stageIndex が一致するステージ。無ければ null。</summary>
     public StageData FindStage(int stageIndex)
     {
+        // 段 14（アジト）はシートに持たず、思い出したあとだけ EndingRuntime が返す（LevelDesign/TrueStory.md の 11 章）。
+        if (stageIndex == EndingRuntime.RevengeStageIndex && EndingRuntime.RevengeOpen)
+            return EndingRuntime.RevengeStage;
         if (stageDatas == null) return null;
         for (int i = 0; i < stageDatas.Length; i++)
         {

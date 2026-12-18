@@ -15,6 +15,9 @@ public class UI_TItleManager : MonoBehaviour
         canvas = GetComponent<Canvas>();
         raycaster = GetComponent<GraphicRaycaster>();
         GameEvent.GameState.SetGameState.Subscribe(OnGameState).AddTo(this);
+        // 結末の分岐によるタイトルの変化（ひび・ボールの印・選んだ日に戻る）。
+        if (GetComponent<UI_EndingTitle>() == null)
+            gameObject.AddComponent<UI_EndingTitle>();
         Apply(GameStateType.Title);
     }
 

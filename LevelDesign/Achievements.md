@@ -54,8 +54,8 @@ API 名は変えない。足すときは `SteamAchievements.defs` の末尾に�
 | ACH_ENDLESS_TIME | エンドレスモードで 2 分（120 秒）生き残る | おかわり自由 | エンドレスで 2 分生き残った。 | Free Refills | Survive 2 minutes in Endless. | |
 | ACH_FORGOTTEN_FIRST | わすれものを 1 つ見つける | だれかのわすれもの | わすれものをはじめて見つけた。 | Someone Left This | Find something left behind. | ○ |
 | ACH_FORGOTTEN_ALL | わすれものを全部（12 個）見つける | わすれものなし（2026-12-19 に「おねがいどおり」から変更） | わすれものをすべて見つけた。 | Nothing Left Behind | Find everything left behind. | ○ |
-| ACH_TRUE_END | 9990「思い出さない」を選び、トゥルーエンドを見る（**未実装**） | おねがいどおり | 思い出さないことにした。 | As Wished | Chose not to remember. | ○ |
-| ACH_BAD_END | 9991「思い出す」を選び、段 14 を攻略してバッドエンドを見る（**未実装**） | あの大人たちと同じ | きらいだった大人に、なった。 | Just Like Them | Became the grown-up you hated. | ○ |
+| ACH_TRUE_END | 9990「思い出さない」を選び、トゥルーエンドを見る（`EndingRuntime.TrueSeen`。「選んだ日に戻る」でも消えない） | おねがいどおり | 思い出さないことにした。 | As Wished | Chose not to remember. | ○ |
+| ACH_BAD_END | 9991「思い出す」を選び、段 14 を攻略してバッドエンドを見る（`EndingRuntime.BadSeen`。「選んだ日に戻る」でも消えない） | あの大人たちと同じ | きらいだった大人に、なった。 | Just Like Them | Became the grown-up you hated. | ○ |
 
 - **結末の実績**（2026-12-19 に決定。`TrueStory.md` の 11 章）
   - 「おねがいどおり」（As Wished）は、わすれもの全部からトゥルーエンドへ移す。だれもきずつけない世界で、お母さんとの約束を果たす結末なので、昔の自分のおねがいがそのままかなった形になる。ACH_FORGOTTEN_ALL は Steamworks に登録済みなので API 名は残し、名前と説明だけ Steamworks で付け直す。アイコン（色がそろった丸い世界）も ACH_TRUE_END へ移す。

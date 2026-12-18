@@ -1,0 +1,435 @@
+using System;
+using UniRx;
+using UnityEngine;
+
+/// <summary>思い出す／思い出さないの、どちらを選んだか。</summary>
+public enum EndingRoute
+{
+    /// <summary>まだ選んでいない（わすれものを全部見つけても、選ぶまではここ）。</summary>
+    None = 0,
+    /// <summary>9990「思い出さない」。トゥルーエンド。</summary>
+    Forget = 1,
+    /// <summary>9991「思い出す」。バッドの道（段 14・裏スキルツリー）。</summary>
+    Remember = 2,
+}
+
+/// <summary>裏スキルツリーのスキルの効果。どれも段 14（アジト）の中だけで効く。</summary>
+public enum RevengeStat
+{
+    None = 0,
+    /// <summary>ワクチン①：人をきずつけることを許す。取るまでは攻撃力が NoHurtScale 倍しか出ない。</summary>
+    VaccineHurt = 1,
+    /// <summary>ワクチン②：ゾンビ化を一時的に消す。取るまでは、倒したボスがよみがえる。</summary>
+    VaccineMortal = 2,
+    /// <summary>攻撃力への倍率の加算。1 で +100%。</summary>
+    Damage = 3,
+    /// <summary>ノーマル弾の本数への加算。</summary>
+    BallCount = 4,
+    /// <summary>新しい資源の集まりへの倍率の加算。0.5 で +50%。</summary>
+    Gain = 5,
+    /// <summary>クリティカル率への加算。0.2 で +20%。</summary>
+    Crit = 6,
+    /// <summary>ボールの速さへの倍率の加算。0.2 で +20%。</summary>
+    Speed = 7,
+    /// <summary>ボスへの攻撃力への倍率の加算。1 で +100%。</summary>
+    BossDamage = 8,
+}
+
+/// <summary>裏スキルツリーの 1 つのスキル。並び順が取る順（一本道）。</summary>
+[Serializable]
+public class RevengeSkill
+{
+    public int id;
+    public RevengeStat stat;
+    public float value;
+    /// <summary>取るのに払う新しい資源。</summary>
+    public long cost;
+    /// <summary>名前（日本語）。Locale の revenge.&lt;id&gt;.name が無いときに出す。</summary>
+    public string jaName;
+    /// <summary>説明（日本語）。Locale の revenge.&lt;id&gt;.desc が無いときに出す。</summary>
+    public string jaDesc;
+
+    public bool IsVaccine => stat == RevengeStat.VaccineHurt || stat == RevengeStat.VaccineMortal;
+    public string Name => Loc.Content("revenge." + id + ".name", jaName);
+    public string Desc => Loc.Content("revenge." + id + ".desc", jaDesc);
+}
+
+/// <summary>
+/// 結末の分岐（思い出す／思い出さない）と、バッドの道の進み具合。仕様は LevelDesign/TrueStory.md の 11 章。
+/// - どちらを選んだか（route）。選ぶのはスキルツリーの 9990・9991（EndingFlow）。
+/// - バッドの道の中身：新しい資源（Hate）と、裏スキルツリー（ワクチン 2 つを含む一本道）。どちらもここだけで持つ。
+/// - 見た結末（trueSeen・badSeen）。「選んだ日に戻る」でも消さない（ボタンと実績に使う）。
+/// 「選んだ日に戻る」（Restore）は、選ぶ前の状態へ戻す。結末に関わるもの（ここの中身と 9990・9991 のレベル）だけを戻し、
+/// 本編の資源やスキルはそのまま残す（シーンを読み直さずに済み、結末のあとに遊んだ分も失わない）。
+/// SaveLoader が起動時に読み込む。変わったら保存する。
+/// </summary>
+public static class EndingRuntime
+{
+    /// <summary>選択のノード（スキルツリー）。9007「奥のかぎ」の左右に置く。</summary>
+    public const int ForgetSkillIndex = 9990;
+    public const int RememberSkillIndex = 9991;
+    /// <summary>復讐の段（段 14）の stageIndex。ステージ選択は 0 から数えるので、画面では「13」と出る。</summary>
+    public const int RevengeStageIndex = 13;
+    /// <summary>ワクチン①を取るまでの攻撃力の倍率（左手がほとんど動かない）。</summary>
+    public const float NoHurtScale = 0.1f;
+
+    /// <summary>
+    /// 裏スキルツリーの中身（仮の値。値段と効果は、遊んで 30 分くらいになるように直す）。
+    /// ワクチン①を最初に、②を最後に置く（元の薬を「きずつけなくなる」→「死んだ人がもどる」の順にほどく）。
+    /// </summary>
+    public static readonly RevengeSkill[] Skills =
+    {
+        new RevengeSkill { id = 1, stat = RevengeStat.VaccineHurt, value = 1f, cost = 15,
+            jaName = "きずつけてもいいワクチン", jaDesc = "自分に打つ。人をきずつけられるようになる。" },
+        new RevengeSkill { id = 2, stat = RevengeStat.Damage, value = 1f, cost = 40,
+            jaName = "復讐の形", jaDesc = "攻撃力 +100%" },
+        new RevengeSkill { id = 3, stat = RevengeStat.BallCount, value = 2f, cost = 70,
+            jaName = "敵意", jaDesc = "ボール +2" },
+        new RevengeSkill { id = 4, stat = RevengeStat.Gain, value = 0.5f, cost = 100,
+            jaName = "恨み", jaDesc = "にくしみの集まり +50%" },
+        new RevengeSkill { id = 5, stat = RevengeStat.Damage, value = 1f, cost = 140,
+            jaName = "怒り", jaDesc = "攻撃力 +100%" },
+        new RevengeSkill { id = 6, stat = RevengeStat.Crit, value = 0.2f, cost = 180,
+            jaName = "報い", jaDesc = "クリティカル率 +20%" },
+        new RevengeSkill { id = 7, stat = RevengeStat.Speed, value = 0.2f, cost = 230,
+            jaName = "牙", jaDesc = "ボールの速さ +20%" },
+        new RevengeSkill { id = 8, stat = RevengeStat.BossDamage, value = 1f, cost = 290,
+            jaName = "呪い", jaDesc = "ボスへの攻撃力 +100%" },
+        new RevengeSkill { id = 9, stat = RevengeStat.Damage, value = 1.5f, cost = 360,
+            jaName = "仕返し", jaDesc = "攻撃力 +150%" },
+        new RevengeSkill { id = 10, stat = RevengeStat.BallCount, value = 3f, cost = 440,
+            jaName = "執念", jaDesc = "ボール +3" },
+        new RevengeSkill { id = 11, stat = RevengeStat.Damage, value = 2f, cost = 530,
+            jaName = "憎しみ", jaDesc = "攻撃力 +200%" },
+        new RevengeSkill { id = 12, stat = RevengeStat.VaccineMortal, value = 1f, cost = 650,
+            jaName = "もどらないワクチン", jaDesc = "アジトの敵に撒く。倒したボスが、もうもどってこない。" },
+    };
+
+    static EndingRoute route;
+    static bool revengeCleared;
+    static bool trueSeen;
+    static bool badSeen;
+    static long hate;
+    /// <summary>取った裏スキルの数（並び順の先頭から）。一本道なので数だけ持てばよい。</summary>
+    static int learned;
+    static int editVersion;
+    static int savedVersion;
+    static readonly Subject<Unit> changed = new();
+
+    public static IObservable<Unit> Changed => changed;
+    public static int EditVersion => editVersion;
+    public static bool IsDirty => editVersion != savedVersion;
+
+    public static EndingRoute Route => route;
+    /// <summary>思い出すを選んだ（タイトルのひび、BGM なし、段 14 と裏スキルツリーが開く）。</summary>
+    public static bool Remembered => route == EndingRoute.Remember;
+    /// <summary>段 14 を攻略して、バッドエンドを見た（今の道で）。</summary>
+    public static bool RevengeCleared => revengeCleared;
+    /// <summary>トゥルーエンドを見たことがある（選んだ日に戻っても残る）。</summary>
+    public static bool TrueSeen => trueSeen;
+    /// <summary>バッドエンドを見たことがある（選んだ日に戻っても残る）。</summary>
+    public static bool BadSeen => badSeen;
+    /// <summary>新しい資源（名前は未定。仮に「にくしみ」）。段 14 でだけ手に入る。</summary>
+    public static long Hate => hate;
+    public static int LearnedCount => learned;
+
+    /// <summary>段 14 を選べる（思い出したあと。バッドエンドのあとも、空の段として選べる）。</summary>
+    public static bool RevengeOpen => Remembered;
+    /// <summary>バッドエンドのあとの段 14：何も生成しない。</summary>
+    public static bool RevengeEmpty => Remembered && revengeCleared;
+    /// <summary>この道の結末を見た（メインメニューに「選んだ日に戻る」を出す）。</summary>
+    public static bool CanRestore => (route == EndingRoute.Forget && trueSeen) || (route == EndingRoute.Remember && revengeCleared);
+
+    /// <summary>今、段 14 を遊んでいる。</summary>
+    public static bool InRevengeStage
+    {
+        get
+        {
+            if (!Remembered) return false;
+            var time = StageTimeManager.Inst;
+            return time != null && time.activeStageIndex == RevengeStageIndex
+                && GameWatcher.Inst != null && IsInGame(GameWatcher.Inst.currentGameState);
+        }
+    }
+
+    static bool IsInGame(GameStateType state)
+    {
+        return state == GameStateType.InGame_Ready || state == GameStateType.InGame || state == GameStateType.InGame_End;
+    }
+
+    #region -- 裏スキルツリー --
+    public static bool IsLearned(int index) => index >= 0 && index < learned;
+
+    /// <summary>次に取れるスキル（もう全部取っていれば null）。</summary>
+    public static RevengeSkill NextSkill => learned < Skills.Length ? Skills[learned] : null;
+
+    public static bool CanLearnNext()
+    {
+        var next = NextSkill;
+        return Remembered && !revengeCleared && next != null && hate >= next.cost;
+    }
+
+    /// <summary>新しい資源を払って、次のスキルを取る。</summary>
+    public static bool TryLearnNext()
+    {
+        if (!CanLearnNext()) return false;
+        hate -= NextSkill.cost;
+        learned++;
+        Touch();
+        return true;
+    }
+
+    static float Sum(RevengeStat stat)
+    {
+        float total = 0f;
+        for (int i = 0; i < learned && i < Skills.Length; i++)
+        {
+            if (Skills[i].stat == stat) total += Skills[i].value;
+        }
+        return total;
+    }
+
+    static bool Has(RevengeStat stat) => Sum(stat) > 0f;
+
+    public static bool HurtAllowed => Has(RevengeStat.VaccineHurt);
+    public static bool Mortal => Has(RevengeStat.VaccineMortal);
+
+    /// <summary>段 14 で、当たったときのダメージに掛ける倍率。段 14 の外では 1。</summary>
+    public static float StrikeScale(bool boss)
+    {
+        if (!InRevengeStage) return 1f;
+        float scale = HurtAllowed ? 1f : NoHurtScale;
+        scale *= 1f + Sum(RevengeStat.Damage);
+        if (boss)
+            scale *= 1f + Sum(RevengeStat.BossDamage);
+        return scale;
+    }
+
+    /// <summary>段 14 で増えるノーマル弾の本数。段 14 の外では 0。</summary>
+    public static int ExtraBalls => InRevengeStage ? Mathf.RoundToInt(Sum(RevengeStat.BallCount)) : 0;
+    /// <summary>段 14 で足すクリティカル率。</summary>
+    public static float ExtraCrit => InRevengeStage ? Sum(RevengeStat.Crit) : 0f;
+    /// <summary>段 14 で足すボールの速さの倍率。</summary>
+    public static float ExtraSpeed => InRevengeStage ? Sum(RevengeStat.Speed) : 0f;
+
+    /// <summary>段 14 で、倒したボスをよみがえらせる（ワクチン②を取るまで）。</summary>
+    public static bool BossRevives => InRevengeStage && !Mortal;
+    #endregion
+
+    #region -- 段 14（アジト） --
+    static StageData revengeStage;
+
+    /// <summary>
+    /// 段 14 の値。シート（Stage）には置かず、ここで持つ（シートの 13 段の読み込みと、キャンペーンの段数を変えないため）。
+    /// 値は仮。段 13（stageIndex 12）を元に、HP を高く、下りる速さを遅くした（にこにこしたまま、反撃しない）。
+    /// </summary>
+    public static StageData RevengeStage
+    {
+        get
+        {
+            if (revengeStage != null) return revengeStage;
+            revengeStage = new StageData
+            {
+                stageIndex = RevengeStageIndex,
+                stageTime = 90,
+                blockColumns = 11,
+                blockHpRate = 150000f,
+                blockSpeedRate = 0.8f,
+                blockResourceRate = 0f,
+                bossIndex = 22,
+                bossHpRate = 3f,
+                weightSquare = 30,
+                weightWide = 14,
+                weightTall = 14,
+                weightArmor = 8,
+                weightRegen = 8,
+                weightSplit = 6,
+                weightGhost = 6,
+                weightHasty = 4,
+                weightSpin = 4,
+            };
+            return revengeStage;
+        }
+    }
+    #endregion
+
+    #region -- 新しい資源 --
+    /// <summary>段 14 で倒したときに入る新しい資源。cells はブロックのマス数。ボスは BossHate。</summary>
+    public const int BossHate = 10;
+
+    public static void AddHate(int baseCount)
+    {
+        if (baseCount <= 0 || !Remembered || revengeCleared) return;
+        float rate = 1f + Sum(RevengeStat.Gain);
+        long add = Math.Max(1L, (long)Math.Round(baseCount * rate));
+        hate += add;
+        changedHate.OnNext(hate);
+        // 1 体ごとに書かず、ランの終わりにまとめて書く（Touch はしない）。
+        editVersion++;
+    }
+
+    static readonly Subject<long> changedHate = new();
+    /// <summary>新しい資源が増えた（インゲームの表示用）。</summary>
+    public static IObservable<long> HateChanged => changedHate;
+    #endregion
+
+    #region -- 進み具合を変える --
+    /// <summary>9990「思い出さない」を選んだ。</summary>
+    public static void ChooseForget()
+    {
+        route = EndingRoute.Forget;
+        revengeCleared = false;
+        Touch();
+    }
+
+    /// <summary>9991「思い出す」を選んだ。この直後にゲームが落ちる。</summary>
+    public static void ChooseRemember()
+    {
+        route = EndingRoute.Remember;
+        revengeCleared = false;
+        hate = 0;
+        learned = 0;
+        Touch();
+    }
+
+    /// <summary>トゥルーエンドを見終えた。</summary>
+    public static void MarkTrueSeen()
+    {
+        if (trueSeen) return;
+        trueSeen = true;
+        Touch();
+    }
+
+    /// <summary>段 14 を攻略して、バッドエンドを見た。</summary>
+    public static void MarkRevengeCleared()
+    {
+        revengeCleared = true;
+        badSeen = true;
+        Touch();
+    }
+
+    /// <summary>
+    /// 「選んだ日に戻る」。選ぶ前（9990・9991 が並んだところ）の状態に戻す。
+    /// 結末に関わる中身を空にし、9990・9991 のレベルを 0 にする。見た結末の記録は残す。
+    /// </summary>
+    public static void Restore()
+    {
+        route = EndingRoute.None;
+        revengeCleared = false;
+        hate = 0;
+        learned = 0;
+        Touch();
+
+        var save = SaveLoader.Inst;
+        if (save != null)
+        {
+            save.Request_SaveSkillTreeData(ForgetSkillIndex, 0);
+            save.Request_SaveSkillTreeData(RememberSkillIndex, 0);
+        }
+        SkillTreeBonus.SetLevel(ForgetSkillIndex, null, 0);
+        SkillTreeBonus.SetLevel(RememberSkillIndex, null, 0);
+    }
+
+    static void Touch()
+    {
+        editVersion++;
+        changed.OnNext(Unit.Default);
+        Flush();
+    }
+    #endregion
+
+    #region -- 保存 --
+    public static void Flush()
+    {
+        if (SaveLoader.Inst != null)
+            SaveLoader.Inst.Request_SaveEnding();
+    }
+
+    public static void Replace(EndingSave save)
+    {
+        route = save != null && Enum.IsDefined(typeof(EndingRoute), save.route) ? (EndingRoute)save.route : EndingRoute.None;
+        revengeCleared = save != null && save.revengeCleared;
+        trueSeen = save != null && save.trueSeen;
+        badSeen = save != null && save.badSeen;
+        hate = save != null ? Math.Max(0L, save.hate) : 0L;
+        learned = save != null ? Mathf.Clamp(save.learned, 0, Skills.Length) : 0;
+        // 思い出す道でないのに裏の中身が残っていたら、空にする（壊れたセーブの読み込みで混ざらないように）。
+        if (route != EndingRoute.Remember)
+        {
+            revengeCleared = false;
+            hate = 0;
+            learned = 0;
+        }
+        editVersion = 0;
+        savedVersion = 0;
+    }
+
+    public static EndingSave Capture()
+    {
+        return new EndingSave
+        {
+            route = (int)route,
+            revengeCleared = revengeCleared,
+            trueSeen = trueSeen,
+            badSeen = badSeen,
+            hate = hate,
+            learned = learned,
+        };
+    }
+
+    public static void MarkSaved(int version)
+    {
+        savedVersion = version;
+    }
+    #endregion
+
+    #region -- デバッグ --
+    /// <summary>試すとき用（デバッグメニューから使う）。</summary>
+    public static void DebugSet(EndingRoute newRoute, bool newRevengeCleared, long newHate, int newLearned)
+    {
+        route = newRoute;
+        revengeCleared = newRoute == EndingRoute.Remember && newRevengeCleared;
+        hate = Math.Max(0L, newHate);
+        learned = Mathf.Clamp(newLearned, 0, Skills.Length);
+        if (revengeCleared) badSeen = true;
+        if (newRoute == EndingRoute.Forget) trueSeen = true;
+        Touch();
+    }
+
+    /// <summary>試すとき用。見た結末の記録も含めて、全部を空にする（9990・9991 のレベルも 0 にする）。</summary>
+    public static void DebugResetAll()
+    {
+        trueSeen = false;
+        badSeen = false;
+        Restore();
+    }
+    #endregion
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetOnPlay()
+    {
+        route = EndingRoute.None;
+        revengeCleared = false;
+        trueSeen = false;
+        badSeen = false;
+        hate = 0;
+        learned = 0;
+        editVersion = 0;
+        savedVersion = 0;
+    }
+}
+
+/// <summary>結末の分岐のセーブ。Easy Save 3 で書く。</summary>
+[Serializable]
+public class EndingSave
+{
+    /// <summary>EndingRoute の値。</summary>
+    public int route;
+    public bool revengeCleared;
+    public bool trueSeen;
+    public bool badSeen;
+    /// <summary>新しい資源の数。</summary>
+    public long hate;
+    /// <summary>取った裏スキルの数。</summary>
+    public int learned;
+}

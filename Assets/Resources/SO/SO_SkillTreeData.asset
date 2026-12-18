@@ -953,6 +953,26 @@ MonoBehaviour:
     targetIndex: 0
     paramStat: 81
     deltaValue: 1
+  - baseSkillIndex: 9990
+    skillName: "\u601D\u3044\u51FA\u3055\u306A\u3044"
+    jpSkillName: 
+    icon: {fileID: 3543328505915796721, guid: 29c962f889e1b44bab441240e0be4dde, type: 3}
+    maxLevel: 1
+    unit: NA
+    paramTarget: 5
+    targetIndex: 0
+    paramStat: 82
+    deltaValue: 1
+  - baseSkillIndex: 9991
+    skillName: "\u601D\u3044\u51FA\u3059"
+    jpSkillName: 
+    icon: {fileID: 3543328505915796721, guid: 29c962f889e1b44bab441240e0be4dde, type: 3}
+    maxLevel: 1
+    unit: NA
+    paramTarget: 5
+    targetIndex: 0
+    paramStat: 83
+    deltaValue: 1
   skillTreeUnits:
   - skillTreeIndex: 1000
     level: 1
@@ -4780,6 +4800,24 @@ MonoBehaviour:
     cost_EE: 0
     cost_FF: 1
   - skillTreeIndex: 9007
+    level: 1
+    maxLevel: 1
+    cost_AA: 0
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 9990
+    level: 1
+    maxLevel: 1
+    cost_AA: 0
+    cost_BB: 0
+    cost_CC: 0
+    cost_DD: 0
+    cost_EE: 0
+    cost_FF: 0
+  - skillTreeIndex: 9991
     level: 1
     maxLevel: 1
     cost_AA: 0

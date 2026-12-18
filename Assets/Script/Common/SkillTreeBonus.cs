@@ -58,8 +58,9 @@ public static class SkillTreeBonus
 
     public static int NormalBallCount => BossTestMode.Overrides
         ? Mathf.Max(1, BossTestMode.NormalBalls)
-        : 1 + Mathf.RoundToInt(Sum(SkillParamTarget.Ball, SkillParamStat.BallCount)) + MilestoneBonus.BallCount;
-    public static float BallSpeedScale => (1f + Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallSpeed))) * (1f + MilestoneBonus.BallSpeed);
+        : 1 + Mathf.RoundToInt(Sum(SkillParamTarget.Ball, SkillParamStat.BallCount)) + MilestoneBonus.BallCount + EndingRuntime.ExtraBalls;
+    // EndingRuntime の分は、段 14（アジト）でだけ効く裏のスキルツリー。
+    public static float BallSpeedScale => (1f + Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallSpeed))) * (1f + MilestoneBonus.BallSpeed) * (1f + EndingRuntime.ExtraSpeed);
     public static float FallSpeedScale => Mathf.Max(0.4f, 1f + Mathf.Max(0f, Sum(SkillParamTarget.Block, SkillParamStat.BlockFallFast)));
     public static float BlockHarvestRate => Mathf.Max(0f, Sum(SkillParamTarget.Block, SkillParamStat.BlockHarvest));
     /// <summary>ブロックが落とすAが2倍になる確率（0〜1）。</summary>
@@ -254,7 +255,7 @@ public static class SkillTreeBonus
     /// <summary>クリティカル率（0〜1）。</summary>
     public static float CritRate => BossTestMode.Overrides && BossTestMode.CritRate >= 0f
         ? Mathf.Clamp01(BossTestMode.CritRate)
-        : Mathf.Clamp01(Sum(SkillParamTarget.Ball, SkillParamStat.BallCritRate) + MilestoneBonus.BallCritRate);
+        : Mathf.Clamp01(Sum(SkillParamTarget.Ball, SkillParamStat.BallCritRate) + MilestoneBonus.BallCritRate + EndingRuntime.ExtraCrit);
 
     /// <summary>クリティカルのときにダメージへ掛ける倍率。素は 2 倍。</summary>
     public static float CritScale => 2f + Mathf.Max(0f, Sum(SkillParamTarget.Ball, SkillParamStat.BallCritDamage)) + MilestoneBonus.BallCritDamage;

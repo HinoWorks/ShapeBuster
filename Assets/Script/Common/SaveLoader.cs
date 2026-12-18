@@ -173,6 +173,9 @@ public class SaveLoader : MonoBehaviour
     private const string KEY_FORGOTTEN = "key_forgotten"; // わすれもの（真相を匂わせる物）
     private bool forgottenLoadFailed;
     private bool forgottenSaveQueued;
+    private const string KEY_ENDING = "key_ending"; // 結末の分岐（思い出す／思い出さない）とバッドの道
+    private bool endingLoadFailed;
+    private bool endingSaveQueued;
     private const string KEY_CONVERT = "key_convert"; // 変換の途中経過
     private bool convertLoadFailed = true; // 読み終えるまでは、空の状態で上書きしないように書かせない
     private const string KEY_PLAY_TIME = "key_playTime"; // 総プレイ時間
@@ -277,6 +280,7 @@ public class SaveLoader : MonoBehaviour
         BestiaryRuntime.Flush();
         VaccineRuntime.Flush();
         ForgottenRuntime.Flush();
+        EndingRuntime.Flush();
         PlayTimeRecord.Flush();
         FlushQueue();
         if (Inst == this) Inst = null;
@@ -294,6 +298,7 @@ public class SaveLoader : MonoBehaviour
             BestiaryRuntime.Flush();
             VaccineRuntime.Flush();
             ForgottenRuntime.Flush();
+            EndingRuntime.Flush();
             FlushQueue();
         }
     }
@@ -308,6 +313,7 @@ public class SaveLoader : MonoBehaviour
         BestiaryRuntime.Flush();
         VaccineRuntime.Flush();
         ForgottenRuntime.Flush();
+        EndingRuntime.Flush();
         PlayTimeRecord.Flush();
         FlushQueue();
     }
@@ -350,6 +356,7 @@ public class SaveLoader : MonoBehaviour
         MilestoneRuntime.SyncBestiaryLevels();
         LoadVaccine();
         LoadForgotten();
+        LoadEnding();
         LoadConvert();
         LoadPlayTime();
         SteamAchievements.Bind();
@@ -1328,6 +1335,62 @@ public class SaveLoader : MonoBehaviour
     #endregion
 
 
+    #region -- Ending --
+    /// <summary>
+    /// 結末の分岐とバッドの道の進み具合を読む。壊れているときは上書きしない。
+    /// </summary>
+    private void LoadEnding()
+    {
+        endingLoadFailed = false;
+        try
+        {
+            if (!ES3.KeyExists(KEY_ENDING))
+            {
+                EndingRuntime.Replace(null);
+                return;
+            }
+
+            var save = ES3.Load<EndingSave>(KEY_ENDING);
+            if (save == null)
+            {
+                endingLoadFailed = true;
+                Debug.LogError("Ending save is corrupt.");
+                return;
+            }
+            EndingRuntime.Replace(save);
+        }
+        catch (Exception exception)
+        {
+            endingLoadFailed = true;
+            Debug.LogException(exception);
+        }
+    }
+
+    /// <summary>
+    /// 変化があれば結末の分岐を保存する。連続した要求は1回にまとめる。
+    /// </summary>
+    public void Request_SaveEnding()
+    {
+        if (endingLoadFailed || endingSaveQueued || !EndingRuntime.IsDirty) return;
+
+        endingSaveQueued = true;
+        EnqueueMethod(SaveEnding);
+    }
+
+    private void SaveEnding()
+    {
+        endingSaveQueued = false;
+        if (endingLoadFailed || !EndingRuntime.IsDirty) return;
+
+        int version = EndingRuntime.EditVersion;
+        ES3.Save(KEY_ENDING, EndingRuntime.Capture());
+        EndingRuntime.MarkSaved(version);
+        if (EndingRuntime.IsDirty)
+            Request_SaveEnding();
+    }
+    #endregion
+
+
     #region -- Convert --
     /// <summary>
     /// 変換の途中経過を読む。壊れているときは上書きしない。
@@ -1617,6 +1680,7 @@ public class SaveLoader : MonoBehaviour
         BestiaryRuntime.Flush();
         VaccineRuntime.Flush();
         ForgottenRuntime.Flush();
+        EndingRuntime.Flush();
         PlayTimeRecord.Flush();
         FlushQueue();
     }

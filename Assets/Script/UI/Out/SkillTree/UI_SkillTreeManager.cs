@@ -30,6 +30,8 @@ public enum SkillTreeUnlockGate
     LastJournalPage,
     /// <summary>ワクチンを撒き終えた（エンディングを見た）。「奥のかぎ」に使う。</summary>
     VaccineCleared,
+    /// <summary>わすれものをすべて見つけて、まだ思い出す／思い出さないを選んでいない。9990・9991 に使う。</summary>
+    ForgottenAllUnchosen,
 }
 
 /// <summary>スキルツリーの前提の方向（画面の見た目で上下左右と斜め）。</summary>
@@ -559,6 +561,14 @@ public class UI_SkillTreeManager : MonoBehaviour
             ? table.GetSkillTreeUnitCost(skillTreeUnit.skillIndex, skillTreeUnit.level + 1)
             : null;
         if (costRow == null) return;
+
+        // 思い出す／思い出さない（9990・9991）は、買う代わりに結末の流れへ渡す（EndingFlow が警告と保存をする）。
+        var stat = skillTreeUnit.skillTree.paramStat;
+        if (stat == SkillParamStat.EndingForget || stat == SkillParamStat.EndingRemember)
+        {
+            EndingFlow.Choose(skillTreeUnit, stat == SkillParamStat.EndingRemember);
+            return;
+        }
 
         var costs = costRow.CopyPositiveCosts();
         bool skipCost = DebugMenu.SkipSkillCost;

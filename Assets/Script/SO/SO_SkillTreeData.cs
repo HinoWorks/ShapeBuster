@@ -69,6 +69,8 @@ public enum SkillParamStat
     VaccineLabUnlock = 66, // 1以上でワクチンのタブを出す。FF で開く不穏な一本道の先にある
     BestiaryUnlock = 67, // 1以上でゾンビ図鑑のタブを出す
     ForgottenUnlock = 81, // 1以上で「わすれもの」のタブを出す。ワクチンを撒いたあとに出る「奥のかぎ」
+    EndingForget = 82, // 9990「思い出さない」。取るとトゥルーエンド（EndingFlow）。わすれものを全部見つけると「奥のかぎ」の左に出る
+    EndingRemember = 83, // 9991「思い出す」。警告 2 回のあとに取り、ゲームが落ちてバッドの道へ（EndingFlow）。「奥のかぎ」の右に出る
 
     // == Player ==
     GlassSpawnRate = 27, // 敵が1体出るときの、ガラスカプセルの出現率。0.05 で 5%

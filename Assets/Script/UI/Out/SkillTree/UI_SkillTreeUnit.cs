@@ -272,6 +272,10 @@ public class UI_SkillTreeUnit : MonoBehaviour
                 return JournalRuntime.UnlockedPages >= JournalRuntime.PageCount;
             case SkillTreeUnlockGate.VaccineCleared:
                 return VaccineRuntime.Cleared;
+            case SkillTreeUnlockGate.ForgottenAllUnchosen:
+                return ForgottenRuntime.Count > 0
+                    && ForgottenRuntime.FoundCount >= ForgottenRuntime.Count
+                    && EndingRuntime.Route == EndingRoute.None;
             default:
                 return true;
         }

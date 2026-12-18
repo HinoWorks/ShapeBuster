@@ -212,6 +212,8 @@ public static class DebugMenu
         {
             var basis = table.skillTreeBases[i];
             if (basis == null) continue;
+            // 結末の選択（9990・9991）は、まとめて取らない（取ると選んだことになる）。
+            if (basis.paramStat == SkillParamStat.EndingForget || basis.paramStat == SkillParamStat.EndingRemember) continue;
             SetSkill(basis.baseSkillIndex, max ? Mathf.Max(1, basis.maxLevel) : 0);
         }
         RefreshProgress();
@@ -587,6 +589,38 @@ public static class DebugMenu
         [Category("ワクチン")]
         [SRDebugger.Sort(2)]
         public void ワクチンを最初に戻す() => VaccineRuntime.DebugSet(0, false);
+
+        [Category("結末")]
+        [SRDebugger.Sort(0)]
+        public void わすれものを全部見つける() => ForgottenRuntime.DebugSet(ForgottenRuntime.Count, ForgottenRuntime.Count);
+
+        [Category("結末")]
+        [SRDebugger.Sort(1)]
+        public void 思い出したことにする() => EndingRuntime.DebugSet(EndingRoute.Remember, false, EndingRuntime.Hate, EndingRuntime.LearnedCount);
+
+        [Category("結末")]
+        [SRDebugger.Sort(2)]
+        public void 思い出さないを見たことにする() => EndingRuntime.DebugSet(EndingRoute.Forget, false, 0, 0);
+
+        [Category("結末")]
+        [SRDebugger.Sort(3)]
+        public void バッドエンドを見たことにする() => EndingRuntime.DebugSet(EndingRoute.Remember, true, 0, EndingRuntime.Skills.Length);
+
+        [Category("結末")]
+        [SRDebugger.Sort(4)]
+        public void にくしみを足す() => EndingRuntime.DebugSet(EndingRuntime.Route, EndingRuntime.RevengeCleared, EndingRuntime.Hate + 500, EndingRuntime.LearnedCount);
+
+        [Category("結末")]
+        [SRDebugger.Sort(5)]
+        public void 裏スキルを全部取る() => EndingRuntime.DebugSet(EndingRuntime.Route, EndingRuntime.RevengeCleared, EndingRuntime.Hate, EndingRuntime.Skills.Length);
+
+        [Category("結末")]
+        [SRDebugger.Sort(6)]
+        public void 選ぶ前に戻す() => EndingRuntime.Restore();
+
+        [Category("結末")]
+        [SRDebugger.Sort(7)]
+        public void 結末の記録を全部消す() => EndingRuntime.DebugResetAll();
 
         [Category("実績")]
         [SRDebugger.Sort(0)]

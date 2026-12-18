@@ -62,6 +62,9 @@ public static class SteamAchievements
         new Def("ACH_ENDLESS_TIME", $"エンドレスモードで {EndlessTimeGoal} 秒生き残った", () => EndlessBest >= EndlessTimeGoal),
         new Def("ACH_FORGOTTEN_FIRST", "わすれものを初めて見つけた", () => ForgottenRuntime.FoundCount >= 1),
         new Def("ACH_FORGOTTEN_ALL", "わすれものをすべて見つけた", () => ForgottenRuntime.Count > 0 && ForgottenRuntime.FoundCount >= ForgottenRuntime.Count),
+        // 結末の分岐（LevelDesign/TrueStory.md の 11 章）。「選んだ日に戻る」でも消えないように、見た記録で判定する。
+        new Def("ACH_TRUE_END", "思い出さないことにした（トゥルーエンド）", () => EndingRuntime.TrueSeen),
+        new Def("ACH_BAD_END", "復讐を終えた（バッドエンド）", () => EndingRuntime.BadSeen),
     };
 
     enum BestiaryGoal { AllFound, AnyResearch, AnyMax, AllMax }
@@ -82,6 +85,7 @@ public static class SteamAchievements
         BestiaryRuntime.Changed.Subscribe(_ => dirty = true).AddTo(subscriptions);
         VaccineRuntime.Changed.Subscribe(_ => dirty = true).AddTo(subscriptions);
         ForgottenRuntime.Changed.Subscribe(_ => dirty = true).AddTo(subscriptions);
+        EndingRuntime.Changed.Subscribe(_ => dirty = true).AddTo(subscriptions);
         MilestoneRuntime.ProgressChanged.Subscribe(_ => dirty = true).AddTo(subscriptions);
         GameEvent.Stage.Cleared.Subscribe(_ => dirty = true).AddTo(subscriptions);
         GameEvent.GameState.SetGameState.Subscribe(_ => dirty = true).AddTo(subscriptions);

@@ -299,6 +299,14 @@ public class SoundManager : MonoBehaviour
     /// </summary>
     public void PlayBGM(BGMType type, float fadeDuration = BGMFadeDuration)
     {
+        // 思い出したあと（バッドの道とバッドエンドのあと）は、BGM を流さない（LevelDesign/TrueStory.md の 11 章）。
+        if (EndingRuntime.Remembered)
+        {
+            currentBGM = type;
+            if (!bgmStopped)
+                StopBGM(fadeDuration);
+            return;
+        }
         var data = SOLoader.SoundData;
         var setting = data != null ? data.GetBGM(type) : null;
         currentBGM = type;

@@ -81,6 +81,9 @@ public static class ForgottenRuntime
             {
                 // データの無いノード（シートから消したスキル）は数えない。
                 if (unit == null || unit.skillTree == null || unit.skillTreeUnit == null) continue;
+                // 思い出す／思い出さない（9990・9991）は、わすれものを全部見つけたあとに出る選択なので数えない。
+                var stat = unit.skillTree.paramStat;
+                if (stat == SkillParamStat.EndingForget || stat == SkillParamStat.EndingRemember) continue;
                 counted++;
                 if (unit.level < Mathf.Max(1, unit.skillTree.maxLevel)) return false;
             }

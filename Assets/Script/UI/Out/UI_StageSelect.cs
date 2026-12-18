@@ -136,6 +136,9 @@ public class UI_StageSelect : MonoBehaviour
 
     bool CanSelect(int stageIndex)
     {
+        // 段 14（アジト）は、思い出したあとならいつでも選べる。
+        if (stageIndex == EndingRuntime.RevengeStageIndex && EndingRuntime.RevengeOpen)
+            return stageIndexes.Contains(stageIndex);
         return TryGetBounds(out _, out int maxSelectable)
             && stageIndex <= maxSelectable
             && stageIndexes.Contains(stageIndex);
@@ -178,6 +181,9 @@ public class UI_StageSelect : MonoBehaviour
             if (stage == null || stageIndexes.Contains(stage.stageIndex)) continue;
             stageIndexes.Add(stage.stageIndex);
         }
+        // 段 14（アジト）はシートに無いので、思い出したあとだけ足す。
+        if (EndingRuntime.RevengeOpen && !stageIndexes.Contains(EndingRuntime.RevengeStageIndex))
+            stageIndexes.Add(EndingRuntime.RevengeStageIndex);
         stageIndexes.Sort();
     }
 

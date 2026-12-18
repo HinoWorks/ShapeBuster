@@ -254,6 +254,9 @@ public class BlockSession : MonoBehaviour
         TryClearRefill();
         TickBoss();
         TickWallGimmicks();
+        // バッドエンドのあとのアジトは、何も生成しない（自分で終えるしかない）。
+        if (EndingRuntime.RevengeEmpty && EndingRuntime.InRevengeStage)
+            return;
         // ボスの確認で列を出さないときは、ボスだけを出す。
         if (BossTestMode.SkipRows)
         {
@@ -496,6 +499,13 @@ public class BlockSession : MonoBehaviour
     public void GrantBreakResource(BlockPiece piece, Vector3 point, int cells)
     {
         if (piece == null) return;
+
+        // アジト（段 14）では、ふつうの資源を落とさず、裏のスキルツリーの資源だけを貯める。
+        if (EndingRuntime.InRevengeStage)
+        {
+            EndingRuntime.AddHate(piece.BossIndex >= 0 ? EndingRuntime.BossHate : Mathf.Max(1, cells));
+            return;
+        }
 
         if (piece.BossIndex >= 0)
         {
@@ -3253,6 +3263,7 @@ public class BlockSession : MonoBehaviour
 
     void SpawnOpeningRows()
     {
+        if (EndingRuntime.RevengeEmpty && EndingRuntime.InRevengeStage) return;
         if (bossDue)
             SpawnDueBoss();
         if (formation == null || BossTestMode.SkipRows) return;

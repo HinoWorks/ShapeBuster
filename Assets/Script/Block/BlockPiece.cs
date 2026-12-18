@@ -776,6 +776,9 @@ public class BlockPiece : MonoBehaviour
 
         regenTimer = 0f;
         float scale = SkillTreeBonus.StrikeScale(this, bonus);
+        // アジト（段 14）：ワクチン①までは、ほとんど削れない。裏のスキルツリーの攻撃力もここで掛ける。
+        if (EndingRuntime.InRevengeStage)
+            scale *= EndingRuntime.StrikeScale(BossIndex >= 0);
         Unhurt = false;
         int applied = Mathf.Max(1, SkillTreeBonus.RoundDamage(Mathf.Max(1, damage) * scale));
         int left = applied;
@@ -815,6 +818,13 @@ public class BlockPiece : MonoBehaviour
             RefreshColor();
             PlayReact(false);
             StartFlinch();
+            return;
+        }
+
+        // アジトのボス：ワクチン②までは、倒してもよみがえる（元の薬の「死んだ人がもどる」）。
+        if (BossIndex >= 0 && EndingRuntime.BossRevives)
+        {
+            ReviveFull();
             return;
         }
 
@@ -1298,6 +1308,22 @@ public class BlockPiece : MonoBehaviour
             return MissingDurability() ? Mathf.Clamp01(bossHealClock / bossHealTime) : 0f;
         if (regenDelay <= 0f || !MissingDurability()) return 0f;
         return Mathf.Clamp01(regenTimer / RegenWait);
+    }
+
+    /// <summary>生まれたときの HP まで一度に戻す（アジトのボスがよみがえるとき）。</summary>
+    void ReviveFull()
+    {
+        level = spawnLevel;
+        barMax = spawnBar;
+        currentHp = spawnHp;
+        regenTimer = 0f;
+        RefreshColor();
+        healTime = HealPop;
+        healPulse = 1f;
+        SoundManager.SE(SEType.RegenHeal);
+        InvalidateFill();
+        PushFill();
+        PlayReact(false);
     }
 
     bool MissingDurability()
