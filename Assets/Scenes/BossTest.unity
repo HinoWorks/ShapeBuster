@@ -148,11 +148,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e3e8114f3caf4b73b2b5b6415b02f6d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossTestBoot
-  bossIndex: 15
+  bossIndex: 18
   stageIndex: 10
   spawnRows: 0
   holdBoss: 1
   noFail: 1
+  overridePlayer: 1
+  normalBalls: 3
+  bomb: 2
+  laser: 1
+  laserRow: 1
+  heavy: 1
+  orbit: 1
+  cross: 1
+  poison: 1
+  powerPercent: 85.6
+  critRate: 0.725
 --- !u!4 &1845349516
 Transform:
   m_ObjectHideFlags: 0

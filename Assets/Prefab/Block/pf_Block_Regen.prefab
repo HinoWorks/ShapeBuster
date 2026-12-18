@@ -131,13 +131,23 @@ MonoBehaviour:
   noDrop: 0
   chest: 0
   shellTurnTime: 0
+  bossKing: 0
   bossHealTime: 0
   bossHealRate: 0.2
   bossHealBreakRate: 0.06
   bossHealStun: 2.5
   shieldPylon: {fileID: 0}
+  shieldPylonCount: 2
   shieldRespawnTime: 8
   shieldPylonPart: 0
+  bossOrbiter: {fileID: 0}
+  bossOrbitCount: 3
+  bossOrbitSpeed: 40
+  bossOrbitRespawn: 6
+  bossPart: 0
+  bossEatTime: 0
+  bossEatWeakRate: 2.5
+  bossWanderSpeed: 0
   bossSummonTime: 0
   bossSummonMax: 8
   stepInterval: 0
