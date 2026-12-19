@@ -6,7 +6,7 @@ using UnityEngine.UI;
 /// <summary>
 /// タイトル画面の、結末の分岐による小さな変化（LevelDesign/TrueStory.md の 11 章「タイトルの見た目」）。
 /// - 思い出したあと（バッドエンドのあとも）：画面にひびが 1 本残る（BGM を流さないのは SoundManager）。
-/// - トゥルーエンドのあと：緑のしずくの印の隣に、小さなボールの印。
+/// - トゥルーエンドのあと：緑のしずくの印の隣に、小さな閉じた目の印（9990 のアイコンと同じ形）。
 /// - どちらかの結末を見たあと：「選んだ日に戻る」ボタン。
 /// UI_TItleManager が Awake で付ける。飾りはタイトルの Canvas の子に実行時に作るので、タイトルと一緒に出たり消えたりする。
 /// </summary>
@@ -17,7 +17,7 @@ public class UI_EndingTitle : MonoBehaviour
     const int CrackSeed = 1991;
 
     RectTransform crackLayer;
-    GameObject ballMark;
+    GameObject eyeMark;
     HButton restoreButton;
     bool built;
 
@@ -37,7 +37,7 @@ public class UI_EndingTitle : MonoBehaviour
         Build();
         bool remembered = EndingRuntime.Remembered;
         if (crackLayer != null) crackLayer.gameObject.SetActive(remembered);
-        if (ballMark != null) ballMark.SetActive(EndingRuntime.Route == EndingRoute.Forget && EndingRuntime.TrueSeen);
+        if (eyeMark != null) eyeMark.SetActive(EndingRuntime.Route == EndingRoute.Forget && EndingRuntime.TrueSeen);
         if (restoreButton != null) restoreButton.gameObject.SetActive(EndingRuntime.CanRestore);
     }
 
@@ -46,7 +46,7 @@ public class UI_EndingTitle : MonoBehaviour
         if (built) return;
         built = true;
         BuildCrack();
-        BuildBallMark();
+        BuildEyeMark();
         BuildRestoreButton();
     }
 
@@ -114,59 +114,77 @@ public class UI_EndingTitle : MonoBehaviour
     }
     #endregion
 
-    #region -- ボールの印 --
-    void BuildBallMark()
+    #region -- 閉じた目の印 --
+    void BuildEyeMark()
     {
         var mark = transform.Find("obj_vaccineMark") as RectTransform;
-        var go = new GameObject("ending_ballMark", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var go = new GameObject("ending_eyeMark", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         go.transform.SetParent(transform, false);
         var rect = (RectTransform)go.transform;
         rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
-        rect.sizeDelta = new Vector2(46f, 46f);
-        // しずくの印の左隣。
-        rect.anchoredPosition = mark != null ? mark.anchoredPosition + new Vector2(-84f, 4f) : new Vector2(-124f, 32f);
+        // しずくの印（右下を基準に置いてある）の左隣に、同じ高さでそろえる。
+        rect.pivot = new Vector2(1f, 0f);
+        rect.sizeDelta = new Vector2(80f, 80f);
+        rect.anchoredPosition = mark != null
+            ? mark.anchoredPosition + new Vector2(-mark.sizeDelta.x - 20f, (mark.sizeDelta.y - 80f) * 0.5f)
+            : new Vector2(-132f, 36f);
         var image = go.GetComponent<Image>();
-        image.sprite = BallSprite();
+        image.sprite = EyeSprite();
         image.raycastTarget = false;
-        ballMark = go;
+        eyeMark = go;
     }
 
-    static Sprite ballSprite;
+    static Sprite eyeSprite;
 
-    /// <summary>白いボールに、赤い縫い目を 2 本。画像を持たないので、起動中に一度だけ作る。</summary>
-    static Sprite BallSprite()
+    /// <summary>
+    /// 9990「思い出さない」のアイコンと同じ、閉じた目（IconGen/skill_icons.py の icon_9990）。
+    /// タイトルは黒い背景なので、線を明るいクリーム色にして、輪郭は付けない。画像を持たず、起動中に一度だけ作る。
+    /// </summary>
+    static Sprite EyeSprite()
     {
-        if (ballSprite != null) return ballSprite;
+        if (eyeSprite != null) return eyeSprite;
         const int size = 32;
         var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
         texture.filterMode = FilterMode.Point;
-        float r = size * 0.5f - 1f;
-        var center = new Vector2(size * 0.5f, size * 0.5f);
-        var white = new Color(0.96f, 0.95f, 0.9f, 1f);
-        var shade = new Color(0.8f, 0.79f, 0.74f, 1f);
-        var seam = new Color(0.85f, 0.25f, 0.22f, 1f);
+        var clear = new Color(0f, 0f, 0f, 0f);
         for (int y = 0; y < size; y++)
-        {
             for (int x = 0; x < size; x++)
-            {
-                var p = new Vector2(x + 0.5f, y + 0.5f);
-                float d = Vector2.Distance(p, center);
-                if (d > r)
-                {
-                    texture.SetPixel(x, y, new Color(0f, 0f, 0f, 0f));
-                    continue;
-                }
-                var c = (p.x + p.y < size * 0.75f) ? shade : white;
-                // 左右に弧を描く縫い目。
-                float left = Mathf.Abs(Vector2.Distance(p, new Vector2(-size * 0.35f, size * 0.5f)) - size * 0.62f);
-                float right = Mathf.Abs(Vector2.Distance(p, new Vector2(size * 1.35f, size * 0.5f)) - size * 0.62f);
-                if (left < 0.9f || right < 0.9f) c = seam;
-                texture.SetPixel(x, y, c);
-            }
+                texture.SetPixel(x, y, clear);
+
+        var lid = new Color(0.96f, 0.93f, 0.86f, 1f);
+        var cheek = new Color(1f, 0.69f, 0.73f, 1f);
+        var glow = new Color(1f, 0.98f, 0.86f, 1f);
+        // 上から数えた座標で塗る（Texture2D は下から数えるので反転する）。
+        void Put(int x, int y, Color c)
+        {
+            if (x >= 0 && x < size && y >= 0 && y < size)
+                texture.SetPixel(x, size - 1 - y, c);
         }
+
+        const float cx = 16f, top = 13f, half = 11f, depth = 4.5f;
+        var seam = new int[size];
+        for (int x = 5; x <= 27; x++)
+        {
+            float t = (x + 0.5f - cx) / half;
+            seam[x] = Mathf.RoundToInt(top + depth * (1f - t * t));
+            Put(x, seam[x], lid);
+            Put(x, seam[x] + 1, lid);
+        }
+        // まつ毛（弧から下へ、外向きに少し開く）
+        foreach (var (x0, lean) in new[] { (10, -1), (16, 0), (22, 1) })
+        {
+            int y0 = seam[x0] + 2;
+            Put(x0, y0, lid);
+            Put(x0 + lean, y0 + 1, lid);
+        }
+        // ほお
+        Put(6, 22, cheek); Put(7, 22, cheek); Put(25, 22, cheek); Put(26, 22, cheek);
+        // 小さなきらめき
+        Put(27, 6, glow); Put(26, 6, glow); Put(28, 6, glow); Put(27, 5, glow); Put(27, 7, glow);
+
         texture.Apply();
-        ballSprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
-        return ballSprite;
+        eyeSprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+        return eyeSprite;
     }
     #endregion
 
@@ -214,6 +232,6 @@ public class UI_EndingTitle : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetOnPlay()
     {
-        ballSprite = null;
+        eyeSprite = null;
     }
 }

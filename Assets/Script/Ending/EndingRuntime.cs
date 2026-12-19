@@ -275,21 +275,34 @@ public static class EndingRuntime
 
     #region -- 進み具合を変える --
     /// <summary>9990「思い出さない」を選んだ。</summary>
-    public static void ChooseForget()
+    public static void ChooseForget(ResourceType paidType, int paidCount)
     {
         route = EndingRoute.Forget;
         revengeCleared = false;
+        SetPaid(paidType, paidCount);
         Touch();
     }
 
     /// <summary>9991「思い出す」を選んだ。この直後にゲームが落ちる。</summary>
-    public static void ChooseRemember()
+    public static void ChooseRemember(ResourceType paidType, int paidCount)
     {
         route = EndingRoute.Remember;
         revengeCleared = false;
         hate = 0;
         learned = 0;
+        SetPaid(paidType, paidCount);
         Touch();
+    }
+
+    // 選んだときに払った値段（9990・9991 の SkillCost）。「選んだ日に戻る」で返す。
+    // FF は数が限られているので、返さないと、戻ったあともう片方を選べなくなる。
+    static int paidType = -1;
+    static int paidCount;
+
+    static void SetPaid(ResourceType type, int count)
+    {
+        paidType = count > 0 ? (int)type : -1;
+        paidCount = Math.Max(0, count);
     }
 
     /// <summary>トゥルーエンドを見終えた。</summary>
@@ -318,9 +331,18 @@ public static class EndingRuntime
         revengeCleared = false;
         hate = 0;
         learned = 0;
-        Touch();
 
         var save = SaveLoader.Inst;
+        // 選んだときに払った分を返す。
+        if (save != null && paidType >= 0 && paidCount > 0 && Enum.IsDefined(typeof(ResourceType), paidType))
+        {
+            save.Request_SaveResource((ResourceType)paidType, paidCount);
+            GameEvent.UI.PublishResourceMod_OutGame();
+        }
+        paidType = -1;
+        paidCount = 0;
+        Touch();
+
         if (save != null)
         {
             save.Request_SaveSkillTreeData(ForgetSkillIndex, 0);
@@ -353,6 +375,10 @@ public static class EndingRuntime
         badSeen = save != null && save.badSeen;
         hate = save != null ? Math.Max(0L, save.hate) : 0L;
         learned = save != null ? Mathf.Clamp(save.learned, 0, Skills.Length) : 0;
+        // 古いセーブ（払った値段の項目が無い）は -1 にならず 0 で読まれるので、数が 0 なら払っていないことにする。
+        paidCount = save != null ? Math.Max(0, save.paidCount) : 0;
+        paidType = save != null && paidCount > 0 && route != EndingRoute.None ? save.paidType : -1;
+        if (paidType < 0) paidCount = 0;
         // 思い出す道でないのに裏の中身が残っていたら、空にする（壊れたセーブの読み込みで混ざらないように）。
         if (route != EndingRoute.Remember)
         {
@@ -374,6 +400,8 @@ public static class EndingRuntime
             badSeen = badSeen,
             hate = hate,
             learned = learned,
+            paidType = paidType,
+            paidCount = paidCount,
         };
     }
 
@@ -414,6 +442,8 @@ public static class EndingRuntime
         badSeen = false;
         hate = 0;
         learned = 0;
+        paidType = -1;
+        paidCount = 0;
         editVersion = 0;
         savedVersion = 0;
     }
@@ -432,4 +462,7 @@ public class EndingSave
     public long hate;
     /// <summary>取った裏スキルの数。</summary>
     public int learned;
+    /// <summary>9990・9991 を選んだときに払った資源（ResourceType の値。払っていなければ -1）と数。「選んだ日に戻る」で返す。</summary>
+    public int paidType = -1;
+    public int paidCount;
 }

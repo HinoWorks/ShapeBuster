@@ -37,7 +37,21 @@ public static class EndingFlow
         var watcher = GameWatcher.Inst;
         if (watcher == null || watcher.IsChangingScreen || watcher.currentGameState != GameStateType.OutGame) return;
         if (EndingRuntime.Route != EndingRoute.None) return;
+        // 値段（SkillCost の 9990・9991。資源は 1 種類）が足りなければ選べない。
+        ConvertMine.Flush();
+        if (!StaticManager.IsResourceEnough(CostOf(unit)))
+        {
+            SoundManager.SE(SEType.UI_Error);
+            return;
+        }
         ChooseAsync(unit, remember).Forget();
+    }
+
+    static ResourceCount[] CostOf(UI_SkillTreeUnit unit)
+    {
+        var table = SOLoader.SkillTreeData;
+        var row = table != null ? table.GetSkillTreeUnitCost(unit.skillIndex, 1) : null;
+        return row != null ? row.CopyPositiveCosts() : Array.Empty<ResourceCount>();
     }
 
     static async UniTaskVoid ChooseAsync(UI_SkillTreeUnit unit, bool remember)
@@ -61,19 +75,36 @@ public static class EndingFlow
 
             var save = SaveLoader.Inst;
             if (save == null) return;
+            // 警告のあいだに足りなくなっていないか、もう一度見てから払う。
+            ConvertMine.Flush();
+            var costs = CostOf(unit);
+            if (!StaticManager.IsResourceEnough(costs))
+            {
+                SoundManager.SE(SEType.UI_Error);
+                return;
+            }
+            var paidType = ResourceType.FF;
+            int paidCount = 0;
+            foreach (var cost in costs)
+            {
+                save.Request_SaveResource(cost.resourceType, -cost.requiredCount);
+                paidType = cost.resourceType;
+                paidCount = cost.requiredCount;
+            }
+            GameEvent.UI.PublishResourceMod_OutGame();
             save.Request_SaveSkillTreeData(unit.skillIndex, 1);
             SoundManager.SE(SEType.UI_PurchaseMax);
 
             if (remember)
             {
-                EndingRuntime.ChooseRemember();
+                EndingRuntime.ChooseRemember(paidType, paidCount);
                 // 落とす前に、思い出したことを書き終える。
                 save.SaveNow();
                 await PlayCrackAndQuit();
             }
             else
             {
-                EndingRuntime.ChooseForget();
+                EndingRuntime.ChooseForget(paidType, paidCount);
                 save.SaveNow();
                 await PlayTrueEnding();
             }
