@@ -1590,6 +1590,71 @@ def icon_9007(cv):
     cv.put(11, 19, GLASS["hi"]); cv.put(11, 20, GLASS["hi"])
 
 
+
+# ---- 9990・9991（結末の選択。LevelDesign/TrueStory.md の 11 章）：目を閉じるか、ひらくか ----
+LID = (64, 48, 64, 255)
+CHEEK = (255, 176, 186, 255)
+SOFT_GLOW = {"hi": (255, 250, 220, 255), "shade": (255, 214, 140, 255)}
+EYE_WHITE = {"base": (238, 234, 240, 255), "shade": (206, 198, 212, 255)}
+EYE_RED = {"base": (222, 58, 58, 255), "hi": (255, 140, 120, 255), "deep": (150, 30, 40, 255)}
+PUPIL = (36, 10, 18, 255)
+EYE_CRACK = (28, 22, 32, 255)
+VEIN = (226, 150, 160, 255)
+
+
+def icon_9990(cv):
+    """思い出さない：おだやかに閉じた目（下にふくらむ弧と、まつ毛 3 本）。ほおがほんのり赤い。"""
+    cx, top, half, depth = 16.0, 13.0, 11.0, 4.5
+    seam = {}
+    for x in range(5, 28):
+        t = (x + 0.5 - cx) / half
+        seam[x] = int(round(top + depth * (1 - t * t)))
+        cv.put(x, seam[x], LID)
+        cv.put(x, seam[x] + 1, LID)
+    # まつ毛（弧から下へ、外向きに少し開く）
+    for x0, lean in ((10, -1), (16, 0), (22, 1)):
+        y0 = seam[x0] + 2
+        cv.put(x0, y0, LID)
+        cv.put(x0 + lean, y0 + 1, LID)
+    # ほお
+    for x, y in ((6, 22), (7, 22), (25, 22), (26, 22)):
+        cv.put(x, y, CHEEK, outline=False)
+    sparkle(cv, 27, 6, SOFT_GLOW)
+    sparkle(cv, 5, 7, SOFT_GLOW, small=True)
+
+
+def icon_9991(cv):
+    """思い出す：見開いた目。赤い瞳にひびが走り、白目に赤いすじ。"""
+    cx, cy, rx, ry = 16.0, 16.5, 12.5, 7.5
+    for y in range(H):
+        for x in range(W):
+            dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+            if dx * dx + dy * dy <= 1.0:
+                cv.put(x, y, EYE_WHITE["base"] if dy < 0.35 else EYE_WHITE["shade"])
+    # 白目の赤いすじ（左右の端から）
+    for x, y in ((6, 16), (7, 16), (8, 15), (7, 18), (8, 18), (25, 15), (24, 16), (25, 18), (24, 18), (23, 19)):
+        cv.put(x, y, VEIN)
+    # 瞳
+    for y in range(H):
+        for x in range(W):
+            d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
+            if d <= 5.6:
+                light = (x + 0.5 - cx) + (y + 0.5 - cy)
+                c = PUPIL if d <= 2.3 else EYE_RED["deep"] if light > 4 else EYE_RED["base"]
+                cv.put(x, y, c)
+    cv.put(13, 13, EYE_RED["hi"]); cv.put(14, 13, EYE_RED["hi"]); cv.put(13, 14, EYE_RED["hi"])
+    # 瞳のひび（右上から左下へ。枝が 1 本）
+    for x, y in ((21, 11), (20, 12), (19, 13), (19, 14), (18, 15), (17, 16), (16, 17), (16, 18), (15, 19), (14, 20), (13, 21)):
+        cv.put(x, y, EYE_CRACK)
+    for x, y in ((19, 14), (20, 15), (21, 16), (22, 16)):
+        cv.put(x, y, EYE_CRACK)
+    # 上まぶたの太い線
+    for x in range(4, 29):
+        t = (x + 0.5 - cx) / rx
+        y = int(round(cy - ry * math.sqrt(max(0.0, 1 - t * t))))
+        cv.put(x, y, LID)
+        cv.put(x, y - 1, LID)
+
 # ---- 2100 番台（タレット：pf_Turret の C 案と同じ見た目）と 2110 番台（オートビーム：pf_RowEmitter） ----
 TUR_DOME = {"hi": (255, 226, 150, 255), "base": (255, 170, 60, 255), "shade": (226, 124, 40, 255), "deep": (170, 84, 30, 255)}
 TUR_GUN = {"hi": (120, 126, 150, 255), "base": (72, 76, 98, 255), "deep": (44, 46, 64, 255)}
@@ -2061,6 +2126,7 @@ ICONS = {
     1090: icon_1090, 1091: icon_1091,
     4000: icon_4000, 4001: icon_4001, 4002: icon_4002, 5000: icon_5000, 5001: icon_5001, 5002: icon_5002,
     9001: icon_9001, 9002: icon_9002, 9003: icon_9003, 9004: icon_9004, 9005: icon_9005, 9006: icon_9006, 9007: icon_9007,
+    9990: icon_9990, 9991: icon_9991,
     2100: icon_2100, 2101: icon_2101, 2102: icon_2102, 2103: icon_2103,
     2110: icon_2110, 2111: icon_2111, 2112: icon_2112,
     2060: icon_2060, 2061: icon_2061, 2062: icon_2062, 2063: icon_2063,
