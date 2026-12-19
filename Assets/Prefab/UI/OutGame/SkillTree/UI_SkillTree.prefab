@@ -458,7 +458,7 @@ MonoBehaviour:
     baseSkillIndex: 9991
     skillName: "\u601D\u3044\u51FA\u3059"
     jpSkillName: 
-    icon: {fileID: 3543328505915796721, guid: 29c962f889e1b44bab441240e0be4dde, type: 3}
+    icon: {fileID: 3804067463803996946, guid: a50a54451c8ed475ab88c0b5f3e4d7ff, type: 3}
     maxLevel: 1
     unit: NA
     paramTarget: 5
@@ -782,7 +782,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 3543328505915796721, guid: 29c962f889e1b44bab441240e0be4dde, type: 3}
+  m_Sprite: {fileID: 3872449900937386586, guid: 3dc5a672e248f46709b8c5ac6d273029, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1035,7 +1035,7 @@ MonoBehaviour:
     baseSkillIndex: 9990
     skillName: "\u601D\u3044\u51FA\u3055\u306A\u3044"
     jpSkillName: 
-    icon: {fileID: 3543328505915796721, guid: 29c962f889e1b44bab441240e0be4dde, type: 3}
+    icon: {fileID: 3872449900937386586, guid: 3dc5a672e248f46709b8c5ac6d273029, type: 3}
     maxLevel: 1
     unit: NA
     paramTarget: 5
@@ -2382,7 +2382,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 3543328505915796721, guid: 29c962f889e1b44bab441240e0be4dde, type: 3}
+  m_Sprite: {fileID: 3804067463803996946, guid: a50a54451c8ed475ab88c0b5f3e4d7ff, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
