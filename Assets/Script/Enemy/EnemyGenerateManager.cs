@@ -58,10 +58,13 @@ public class EnemyGenerateManager : MonoBehaviour
     /// origin に出して、target へ弧を描いて弾け飛ばす。collectable が false なら、飛び終わるまで拾えない。
     /// value は何個分か。塊なら、粒が半径 grainSpread に弾けてから塊に集まる。
     /// </summary>
-    public void SpawnBurstResource(Vector3 origin, Vector3 target, ResourceType resourceType, float fallSpeed, float duration, float arc, bool collectable, int value = 1, float grainSpread = 0f)
+    public void SpawnBurstResource(Vector3 origin, Vector3 target, ResourceType resourceType, float fallSpeed, float duration, float arc, bool collectable, int value = 1, float grainSpread = 0f, bool hate = false)
     {
         var resource = SpawnLooseResource(origin, resourceType, fallSpeed, value);
         if (resource == null) return;
+        // にくしみ（段 14）は、絵を替えて、拾ったときに裏のスキルツリーの資源として入れる。
+        if (hate)
+            resource.MakeHate();
         resource.Burst(target, duration, arc, collectable);
         if (grainSpread > 0f)
             resource.GatherFromGrains(origin, grainSpread);

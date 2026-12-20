@@ -500,10 +500,12 @@ public class BlockSession : MonoBehaviour
     {
         if (piece == null) return;
 
-        // アジト（段 14）では、ふつうの資源を落とさず、裏のスキルツリーの資源だけを貯める。
+        // アジト（段 14）では、ふつうの資源を落とさず、裏のスキルツリーの資源（にくしみ）だけを落とす。拾うと入る。
         if (EndingRuntime.InRevengeStage)
         {
-            EndingRuntime.AddHate(piece.BossIndex >= 0 ? EndingRuntime.BossHate : Mathf.Max(1, cells));
+            int hate = EndingRuntime.HateDrop(piece.BossIndex >= 0 ? EndingRuntime.BossHate : Mathf.Max(1, cells));
+            if (hate > 0)
+                DropResources(point, hate, ResourceType.AA, piece.BossIndex >= 0, 1f, true);
             return;
         }
 
@@ -583,12 +585,13 @@ public class BlockSession : MonoBehaviour
     /// rate は数に掛けるブロックごとの倍率。0 なら落とさない。
     /// 数が多いときは、価値の高い塊にまとめて出す（ResourceClump。合計は変わらない）。場の資源が多いほど、強くまとめる。
     /// </summary>
-    public void DropResources(Vector3 point, int count, ResourceType type = ResourceType.AA, bool chest = false, float rate = 1f)
+    public void DropResources(Vector3 point, int count, ResourceType type = ResourceType.AA, bool chest = false, float rate = 1f, bool hate = false)
     {
         var manager = EnemyGenerateManager.Inst;
         if (manager == null) return;
 
-        int total = ScaleBreakCount(count, type, rate);
+        // にくしみは、数を決めてから落とす（段やマイルストーンの倍率は掛けない）。絵は type の資源のものを借りて差し替える。
+        int total = hate ? count : ScaleBreakCount(count, type, rate);
         if (total <= 0) return;
 
         var data = SOLoader.ResourceData;
@@ -636,7 +639,7 @@ public class BlockSession : MonoBehaviour
                 duration = Mathf.Lerp(0.2f, 0.35f, reach) * Random.Range(0.95f, 1.05f);
                 arc *= 0.5f;
             }
-            manager.SpawnBurstResource(point, spot, type, BlockFallSpeed, duration, arc, !chest, dropValues[i], grainSpread);
+            manager.SpawnBurstResource(point, spot, type, BlockFallSpeed, duration, arc, !chest, dropValues[i], grainSpread, hate);
         }
     }
 

@@ -22,21 +22,27 @@ public class ResourcePickupLabel : MonoBehaviour
 
     public ResourceType Type { get; private set; }
     public bool ByCollector { get; private set; }
+    /// <summary>にくしみ（段 14）を拾った行。絵はにくしみのものにする。</summary>
+    public bool Hate { get; private set; }
     public int Row { get; private set; }
     public bool Playing { get; private set; }
     /// <summary>消えている途中。ここから足すことはなく、新しい行を出す。</summary>
     public bool Fading => age > holdTime;
 
-    public void Play(ResourceType type, int amount, bool byCollector, int row, float scale)
+    public void Play(ResourceType type, int amount, bool byCollector, int row, float scale, bool hate = false)
     {
         Type = type;
+        Hate = hate;
         ByCollector = byCollector;
         Row = row;
         baseScale = scale;
         total = 0;
         Playing = true;
         var data = SOLoader.ResourceData != null ? SOLoader.ResourceData.GetResourceData(type) : null;
-        if (icon != null && data != null)
+        var art = hate ? EndingArt.Hate : null;
+        if (icon != null && art != null)
+            icon.sprite = art;
+        else if (icon != null && data != null)
             icon.sprite = data.icon;
         gameObject.SetActive(true);
         Add(amount);

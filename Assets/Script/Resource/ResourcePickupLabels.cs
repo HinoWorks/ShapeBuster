@@ -22,7 +22,7 @@ public class ResourcePickupLabels : MonoBehaviour
     Vector2 collectorPoint;
 
     /// <summary>by は拾った自動回収機。カーソルで拾ったなら null。</summary>
-    public void Show(ResourceType type, int amount, bool byCollector, Transform by)
+    public void Show(ResourceType type, int amount, bool byCollector, Transform by, bool hate = false)
     {
         if (prefab == null || amount <= 0) return;
 
@@ -41,7 +41,7 @@ public class ResourcePickupLabels : MonoBehaviour
                 free = label;
                 continue;
             }
-            if (label.Type != type || label.ByCollector != byCollector || label.Fading) continue;
+            if (label.Type != type || label.Hate != hate || label.ByCollector != byCollector || label.Fading) continue;
             label.Add(amount);
             return;
         }
@@ -52,7 +52,7 @@ public class ResourcePickupLabels : MonoBehaviour
             labels.Add(free);
         }
         int row = FreeRow(byCollector);
-        free.Play(type, amount, byCollector, row, byCollector ? collectorScale : 1f);
+        free.Play(type, amount, byCollector, row, byCollector ? collectorScale : 1f, hate);
         Place(free);
     }
 

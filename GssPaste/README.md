@@ -4,7 +4,7 @@
 
 ## 今あるファイル
 
-なし（復讐のツリーの Revenge シートと、Locale の `revenge.13`・`revenge.14` は、2026-12-20 にシートへ反映済み。結末の分岐の SkillBase・SkillCost・Locale は 2026-12-19 に反映済みで、9990・9991 の値段は FF 1）。
+なし（復讐のツリーの Revenge シート、Locale の `revenge.13`・`revenge.14`、ワクチン①・②の文言の直しは、2026-12-20 にシートへ反映済み。結末の分岐の SkillBase・SkillCost・Locale は 2026-12-19 に反映済みで、9990・9991 の値段は FF 1）。
 
 ## 使い方
 

@@ -319,14 +319,21 @@ public static class EndingRuntime
     #endregion
 
     #region -- 新しい資源 --
-    /// <summary>段 14 で倒したときに入る新しい資源。cells はブロックのマス数。ボスは BossHate。</summary>
+    /// <summary>段 14 で倒したときに落ちる新しい資源。cells はブロックのマス数。ボスは BossHate。</summary>
     public const int BossHate = 10;
 
-    public static void AddHate(int baseCount)
+    /// <summary>倒したときに落とすにくしみの数（集まりの効果を掛けたもの）。落とさないときは 0。</summary>
+    public static int HateDrop(int baseCount)
     {
-        if (baseCount <= 0 || !Remembered || revengeCleared) return;
+        if (baseCount <= 0 || !Remembered || revengeCleared) return 0;
         float rate = 1f + Sum(RevengeStat.Gain);
-        long add = Math.Max(1L, (long)Math.Round(baseCount * rate));
+        return Math.Max(1, (int)Math.Round(baseCount * rate));
+    }
+
+    /// <summary>落ちたにくしみを拾った。数はそのまま足す（集まりの効果は落とすときに掛けてある）。</summary>
+    public static void GainHate(int add)
+    {
+        if (add <= 0 || !Remembered || revengeCleared) return;
         hate += add;
         changedHate.OnNext(hate);
         // 1 体ごとに書かず、ランの終わりにまとめて書く（Touch はしない）。

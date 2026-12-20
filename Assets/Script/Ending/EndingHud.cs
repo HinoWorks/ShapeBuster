@@ -116,7 +116,10 @@ public class EndingHud : MonoBehaviour
 
     void RefreshHate()
     {
-        string text = $"{Loc.Content("revenge.currency", "にくしみ")}  {EndingRuntime.Hate:N0}";
+        // ふつうの資源の欄と同じく、アイコン（EndingArt.Hate）と数だけを出す。アイコンが無いときは名前を添える。
+        string text = EndingArt.Hate != null
+            ? $"{EndingRuntime.Hate:N0}"
+            : $"{Loc.Content("revenge.currency", "にくしみ")}  {EndingRuntime.Hate:N0}";
         if (hateLabel != null) hateLabel.SetText(text);
         if (treeHate != null) treeHate.SetText(text);
     }
@@ -192,9 +195,20 @@ public class EndingHud : MonoBehaviour
         var cimg = counter.GetComponent<Image>();
         cimg.color = new Color(0.12f, 0.02f, 0.02f, 0.7f);
         cimg.raycastTarget = false;
-        hateLabel = EndingFlow.Label(counter.transform, "", 24f, TextAlignmentOptions.Center);
+        hateLabel = EndingFlow.Label(counter.transform, "", 26f, TextAlignmentOptions.Center);
         hateLabel.color = new Color(1f, 0.75f, 0.72f, 1f);
         EndingFlow.Stretch(hateLabel.rectTransform);
+        if (EndingArt.Hate != null)
+        {
+            // 左にアイコン、残りに数。
+            var icon = HateIcon(counter.transform, 40f);
+            var irect = icon.rectTransform;
+            irect.anchorMin = irect.anchorMax = new Vector2(0f, 0.5f);
+            irect.pivot = new Vector2(0f, 0.5f);
+            irect.anchoredPosition = new Vector2(10f, 0f);
+            hateLabel.rectTransform.offsetMin = new Vector2(56f, 0f);
+            hateLabel.alignment = TextAlignmentOptions.Left;
+        }
         hateCounter = counter;
     }
 
@@ -224,6 +238,19 @@ public class EndingHud : MonoBehaviour
         return 1001;
     }
 
+    /// <summary>にくしみのアイコン（ドット絵なので、ぼかさずに出す）。</summary>
+    static Image HateIcon(Transform parent, float size)
+    {
+        var go = new GameObject("icon_hate", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        go.transform.SetParent(parent, false);
+        var image = go.GetComponent<Image>();
+        image.sprite = EndingArt.Hate;
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+        image.rectTransform.sizeDelta = new Vector2(size, size);
+        return image;
+    }
+
     static Vector2 NodePosition(int index)
     {
         var skill = EndingRuntime.Skills[index];
@@ -244,8 +271,24 @@ public class EndingHud : MonoBehaviour
         PlaceTop(title.rectTransform, new Vector2(60f, -40f), new Vector2(700f, 70f), new Vector2(0f, 1f));
         title.color = new Color(1f, 0.6f, 0.55f, 1f);
 
-        treeHate = EndingFlow.Label(treeCanvas.transform, "", 38f, TextAlignmentOptions.Center);
-        PlaceTop(treeHate.rectTransform, new Vector2(0f, -44f), new Vector2(600f, 64f), new Vector2(0.5f, 1f));
+        // 上のまん中に、にくしみのアイコンと数を並べる（数の長さが変わっても、並びごとまん中にそろえる）。
+        var row = new GameObject("hateRow", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(ContentSizeFitter));
+        row.transform.SetParent(treeCanvas.transform, false);
+        PlaceTop((RectTransform)row.transform, new Vector2(0f, -44f), new Vector2(600f, 64f), new Vector2(0.5f, 1f));
+        var layout = row.GetComponent<HorizontalLayoutGroup>();
+        layout.childAlignment = TextAnchor.MiddleCenter;
+        layout.spacing = 14f;
+        layout.childControlWidth = layout.childControlHeight = true;
+        layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+        row.GetComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        if (EndingArt.Hate != null)
+        {
+            var icon = HateIcon(row.transform, 56f);
+            var element = icon.gameObject.AddComponent<LayoutElement>();
+            element.preferredWidth = element.preferredHeight = 56f;
+        }
+        treeHate = EndingFlow.Label(row.transform, "", 38f, TextAlignmentOptions.Center);
+        treeHate.textWrappingMode = TextWrappingModes.NoWrap;
 
         var close = EndingDialog.Button(treeCanvas.transform, Loc.Content("revenge.close", "とじる"), Vector2.zero, CloseTree, 180f);
         var closeRect = (RectTransform)close.transform;
@@ -351,9 +394,15 @@ public class EndingHud : MonoBehaviour
         if (node.icon != null)
         {
             var skill = EndingRuntime.Skills[index];
-            var table = SOLoader.SkillTreeData;
-            var bas = table != null ? table.GetSkillTreeBaseData(IconSkill(skill, index)) : null;
-            node.icon.sprite = bas != null ? bas.icon : null;
+            // 復讐のツリー用の絵（EndingArt）。無いときは、普通のスキルツリーのアイコンを借りる。
+            var art = EndingArt.Skill(skill.id);
+            if (art == null)
+            {
+                var table = SOLoader.SkillTreeData;
+                var bas = table != null ? table.GetSkillTreeBaseData(IconSkill(skill, index)) : null;
+                art = bas != null ? bas.icon : null;
+            }
+            node.icon.sprite = art;
             node.icon.enabled = node.icon.sprite != null;
         }
 

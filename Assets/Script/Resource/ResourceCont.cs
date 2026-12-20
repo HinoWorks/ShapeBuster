@@ -51,6 +51,8 @@ public class ResourceCont : MonoBehaviour
     Vector3 collectorPoint;
 
     public ResourceType ResourceType { get; private set; }
+    /// <summary>にくしみ（段 14 の敵が落とす、裏のスキルツリーの資源）。ResourceType の絵を借りて、絵だけ替えてある。</summary>
+    public bool IsHate { get; private set; }
     /// <summary>何個分か。拾うと、この数だけもらえる。</summary>
     public int Value { get; private set; } = 1;
     /// <summary>絵の段階（ResourceClump.TierOf）。</summary>
@@ -98,6 +100,7 @@ public class ResourceCont : MonoBehaviour
         inPool = false;
         isCollecting = false;
         ResourceType = resourceType;
+        IsHate = false;
         Value = Mathf.Max(1, value);
         SpawnId++;
         fallSpeed = Mathf.Max(0.01f, speed);
@@ -141,6 +144,26 @@ public class ResourceCont : MonoBehaviour
         sprite.sprite = clump;
         sprite.transform.localScale = Vector3.one;
         // 価値の高いものほど手前に出す。
+        sprite.sortingOrder = singleOrder + tier;
+    }
+
+    /// <summary>
+    /// にくしみにする。塊の絵は無いので、1 個の絵を価値に合わせて少し大きくする。
+    /// 絵の大きさは、借りた資源の 1 個の絵と同じに合わせる。
+    /// </summary>
+    public void MakeHate()
+    {
+        IsHate = true;
+        Tier = 0;
+        var art = EndingArt.Hate;
+        if (sprite == null || art == null) return;
+        int tier = ResourceClump.TierOf(Value);
+        float size = singleSprite != null ? singleSprite.rect.width / singleSprite.pixelsPerUnit : 1f;
+        float artSize = art.rect.width / art.pixelsPerUnit;
+        float grow = tier == 2 ? 1.6f : tier == 1 ? 1.3f : 1f;
+        sprite.enabled = true;
+        sprite.sprite = art;
+        sprite.transform.localScale = singleScale * (size / Mathf.Max(0.0001f, artSize) * grow);
         sprite.sortingOrder = singleOrder + tier;
     }
 
@@ -335,10 +358,13 @@ public class ResourceCont : MonoBehaviour
                 if (inPool) return;
                 // 価値が高いほど、大きく低い音にする。
                 SoundManager.SE(SEType.ResourceCollect, 1f + 0.25f * Tier, 1f - 0.12f * Tier);
-                GameEvent.UI.PublishResourceMod_Ingame(ResourceType, Value);
+                if (IsHate)
+                    EndingRuntime.GainHate(Value);
+                else
+                    GameEvent.UI.PublishResourceMod_Ingame(ResourceType, Value);
                 var effects = owner != null ? owner.Effects : null;
                 if (effects != null && effects.Labels != null)
-                    effects.Labels.Show(ResourceType, Value, towardCollector, collector);
+                    effects.Labels.Show(ResourceType, Value, towardCollector, collector, IsHate);
                 Release();
             });
     }
