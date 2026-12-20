@@ -2582,3 +2582,15 @@ MonoBehaviour:
   - key: revenge.12.desc
     ja: "\u30A2\u30B8\u30C8\u306E\u6575\u306B\u6492\u304F\u3002\u5012\u3057\u305F\u30DC\u30B9\u304C\u3001\u3082\u3046\u3082\u3069\u3063\u3066\u3053\u306A\u3044\u3002"
     en: Spread it in the hideout. The boss stays down once defeated.
+  - key: revenge.13.name
+    ja: "\u59AC\u307F"
+    en: Envy
+  - key: revenge.13.desc
+    ja: "\u306B\u304F\u3057\u307F\u306E\u96C6\u307E\u308A +50%"
+    en: Hatred gained +50%
+  - key: revenge.14.name
+    ja: "\u6028\u5FF5"
+    en: Rancor
+  - key: revenge.14.desc
+    ja: "\u306B\u304F\u3057\u307F\u306E\u96C6\u307E\u308A +100%"
+    en: Hatred gained +100%

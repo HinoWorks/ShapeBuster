@@ -596,7 +596,7 @@ public static class DebugMenu
 
         [Category("結末")]
         [SRDebugger.Sort(1)]
-        public void 思い出したことにする() => EndingRuntime.DebugSet(EndingRoute.Remember, false, EndingRuntime.Hate, EndingRuntime.LearnedCount);
+        public void 思い出したことにする() => EndingRuntime.DebugSet(EndingRoute.Remember, false, EndingRuntime.Hate, EndingRuntime.LearnedMask);
 
         [Category("結末")]
         [SRDebugger.Sort(2)]
@@ -604,15 +604,15 @@ public static class DebugMenu
 
         [Category("結末")]
         [SRDebugger.Sort(3)]
-        public void バッドエンドを見たことにする() => EndingRuntime.DebugSet(EndingRoute.Remember, true, 0, EndingRuntime.Skills.Length);
+        public void バッドエンドを見たことにする() => EndingRuntime.DebugSet(EndingRoute.Remember, true, 0, EndingRuntime.AllMask);
 
         [Category("結末")]
         [SRDebugger.Sort(4)]
-        public void にくしみを足す() => EndingRuntime.DebugSet(EndingRuntime.Route, EndingRuntime.RevengeCleared, EndingRuntime.Hate + 500, EndingRuntime.LearnedCount);
+        public void にくしみを足す() => EndingRuntime.DebugSet(EndingRuntime.Route, EndingRuntime.RevengeCleared, EndingRuntime.Hate + 500, EndingRuntime.LearnedMask);
 
         [Category("結末")]
         [SRDebugger.Sort(5)]
-        public void 裏スキルを全部取る() => EndingRuntime.DebugSet(EndingRuntime.Route, EndingRuntime.RevengeCleared, EndingRuntime.Hate, EndingRuntime.Skills.Length);
+        public void 裏スキルを全部取る() => EndingRuntime.DebugSet(EndingRuntime.Route, EndingRuntime.RevengeCleared, EndingRuntime.Hate, EndingRuntime.AllMask);
 
         [Category("結末")]
         [SRDebugger.Sort(6)]

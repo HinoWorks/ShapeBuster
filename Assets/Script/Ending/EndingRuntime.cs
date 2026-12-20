@@ -35,7 +35,9 @@ public enum RevengeStat
     BossDamage = 8,
 }
 
-/// <summary>裏スキルツリーの 1 つのスキル。並び順が取る順（一本道）。</summary>
+/// <summary>
+/// 裏スキルツリーの 1 つのスキル。普通のスキルツリーと同じく、マス目の上に置き、前提のスキル（parent）を取ると出てくる。
+/// </summary>
 [Serializable]
 public class RevengeSkill
 {
@@ -48,6 +50,13 @@ public class RevengeSkill
     public string jaName;
     /// <summary>説明（日本語）。Locale の revenge.&lt;id&gt;.desc が無いときに出す。</summary>
     public string jaDesc;
+    /// <summary>マス目の位置（根のワクチン①が 0,0。右と上がプラス）。</summary>
+    public int x;
+    public int y;
+    /// <summary>前提のスキルの id。0 なら根（最初から出ている）。</summary>
+    public int parent;
+    /// <summary>ほかのスキルを全部取ると出てくる（ワクチン②。普通のツリーの下の一本道の先と同じ扱い）。</summary>
+    public bool needsAll;
 
     public bool IsVaccine => stat == RevengeStat.VaccineHurt || stat == RevengeStat.VaccineMortal;
     public string Name => Loc.Content("revenge." + id + ".name", jaName);
@@ -75,34 +84,54 @@ public static class EndingRuntime
 
     /// <summary>
     /// 裏スキルツリーの中身（仮の値。値段と効果は、遊んで 30 分くらいになるように直す）。
-    /// ワクチン①を最初に、②を最後に置く（元の薬を「きずつけなくなる」→「死んだ人がもどる」の順にほどく）。
+    /// 普通のスキルツリーと同じく、根から上・左・右の 3 方向へ広がる（2026-12-20 に一本道から変えた）。
+    /// - 根：ワクチン①（これを取るまで、ほとんど攻撃が効かない）
+    /// - 上：攻撃（攻撃力・クリティカル・ボス）。途中で左右に分かれる
+    /// - 右：ボール（ボールの数・速さ）
+    /// - 左：にくしみ（集まりを増やす）
+    /// - 下：ワクチン②。ほかを全部取ると出てくる（元の薬を「きずつけなくなる」→「死んだ人がもどる」の順にほどく）
+    /// 並び順は id 順のまま変えない（取ったものはこの順の番号で覚える。一本道のときのセーブは「先頭から何個」で読み替える）。
+    /// 値はスプレッドシートの Revenge シートで管理する（SO_RevengeData）。ここにあるのは、アセットが無いときに使う元の値と、Locale に無いときに出す日本語。
     /// </summary>
-    public static readonly RevengeSkill[] Skills =
+    public static RevengeSkill[] Skills
     {
-        new RevengeSkill { id = 1, stat = RevengeStat.VaccineHurt, value = 1f, cost = 15,
+        get
+        {
+            var data = SOLoader.RevengeData;
+            return data != null && data.IsValid ? data.skills : DefaultSkills;
+        }
+    }
+
+    public static readonly RevengeSkill[] DefaultSkills =
+    {
+        new RevengeSkill { id = 1, stat = RevengeStat.VaccineHurt, value = 1f, cost = 15, x = 0, y = 0, parent = 0,
             jaName = "きずつけてもいいワクチン", jaDesc = "自分に打つ。人をきずつけられるようになる。" },
-        new RevengeSkill { id = 2, stat = RevengeStat.Damage, value = 1f, cost = 40,
+        new RevengeSkill { id = 2, stat = RevengeStat.Damage, value = 1f, cost = 40, x = 0, y = 1, parent = 1,
             jaName = "復讐の形", jaDesc = "攻撃力 +100%" },
-        new RevengeSkill { id = 3, stat = RevengeStat.BallCount, value = 2f, cost = 70,
+        new RevengeSkill { id = 3, stat = RevengeStat.BallCount, value = 2f, cost = 70, x = 1, y = 0, parent = 1,
             jaName = "敵意", jaDesc = "ボール +2" },
-        new RevengeSkill { id = 4, stat = RevengeStat.Gain, value = 0.5f, cost = 100,
+        new RevengeSkill { id = 4, stat = RevengeStat.Gain, value = 0.5f, cost = 100, x = -1, y = 0, parent = 1,
             jaName = "恨み", jaDesc = "にくしみの集まり +50%" },
-        new RevengeSkill { id = 5, stat = RevengeStat.Damage, value = 1f, cost = 140,
+        new RevengeSkill { id = 5, stat = RevengeStat.Damage, value = 1f, cost = 140, x = 0, y = 2, parent = 2,
             jaName = "怒り", jaDesc = "攻撃力 +100%" },
-        new RevengeSkill { id = 6, stat = RevengeStat.Crit, value = 0.2f, cost = 180,
+        new RevengeSkill { id = 6, stat = RevengeStat.Crit, value = 0.2f, cost = 180, x = -1, y = 3, parent = 5,
             jaName = "報い", jaDesc = "クリティカル率 +20%" },
-        new RevengeSkill { id = 7, stat = RevengeStat.Speed, value = 0.2f, cost = 230,
+        new RevengeSkill { id = 7, stat = RevengeStat.Speed, value = 0.2f, cost = 230, x = 2, y = 0, parent = 3,
             jaName = "牙", jaDesc = "ボールの速さ +20%" },
-        new RevengeSkill { id = 8, stat = RevengeStat.BossDamage, value = 1f, cost = 290,
+        new RevengeSkill { id = 8, stat = RevengeStat.BossDamage, value = 1f, cost = 290, x = 1, y = 3, parent = 5,
             jaName = "呪い", jaDesc = "ボスへの攻撃力 +100%" },
-        new RevengeSkill { id = 9, stat = RevengeStat.Damage, value = 1.5f, cost = 360,
+        new RevengeSkill { id = 9, stat = RevengeStat.Damage, value = 1.5f, cost = 360, x = -2, y = 3, parent = 6,
             jaName = "仕返し", jaDesc = "攻撃力 +150%" },
-        new RevengeSkill { id = 10, stat = RevengeStat.BallCount, value = 3f, cost = 440,
+        new RevengeSkill { id = 10, stat = RevengeStat.BallCount, value = 3f, cost = 440, x = 3, y = 0, parent = 7,
             jaName = "執念", jaDesc = "ボール +3" },
-        new RevengeSkill { id = 11, stat = RevengeStat.Damage, value = 2f, cost = 530,
+        new RevengeSkill { id = 11, stat = RevengeStat.Damage, value = 2f, cost = 530, x = 2, y = 3, parent = 8,
             jaName = "憎しみ", jaDesc = "攻撃力 +200%" },
-        new RevengeSkill { id = 12, stat = RevengeStat.VaccineMortal, value = 1f, cost = 650,
+        new RevengeSkill { id = 12, stat = RevengeStat.VaccineMortal, value = 1f, cost = 650, x = 0, y = -1, parent = 1, needsAll = true,
             jaName = "もどらないワクチン", jaDesc = "アジトの敵に撒く。倒したボスが、もうもどってこない。" },
+        new RevengeSkill { id = 13, stat = RevengeStat.Gain, value = 0.5f, cost = 200, x = -2, y = 0, parent = 4,
+            jaName = "妬み", jaDesc = "にくしみの集まり +50%" },
+        new RevengeSkill { id = 14, stat = RevengeStat.Gain, value = 1f, cost = 400, x = -3, y = 0, parent = 13,
+            jaName = "怨念", jaDesc = "にくしみの集まり +100%" },
     };
 
     static EndingRoute route;
@@ -110,7 +139,7 @@ public static class EndingRuntime
     static bool trueSeen;
     static bool badSeen;
     static long hate;
-    /// <summary>取った裏スキルの数（並び順の先頭から）。一本道なので数だけ持てばよい。</summary>
+    /// <summary>取った裏スキル（Skills の並びの番号のビット）。</summary>
     static int learned;
     static int editVersion;
     static int savedVersion;
@@ -131,7 +160,18 @@ public static class EndingRuntime
     public static bool BadSeen => badSeen;
     /// <summary>新しい資源（名前は未定。仮に「にくしみ」）。段 14 でだけ手に入る。</summary>
     public static long Hate => hate;
-    public static int LearnedCount => learned;
+    public static int LearnedMask => learned;
+    public static int AllMask => (1 << Skills.Length) - 1;
+    public static int LearnedCount
+    {
+        get
+        {
+            int count = 0;
+            for (int i = 0; i < Skills.Length; i++)
+                if (IsLearned(i)) count++;
+            return count;
+        }
+    }
 
     /// <summary>段 14 を選べる（思い出したあと。バッドエンドのあとも、空の段として選べる）。</summary>
     public static bool RevengeOpen => Remembered;
@@ -158,33 +198,58 @@ public static class EndingRuntime
     }
 
     #region -- 裏スキルツリー --
-    public static bool IsLearned(int index) => index >= 0 && index < learned;
+    public static bool IsLearned(int index) => index >= 0 && index < Skills.Length && (learned & (1 << index)) != 0;
 
-    /// <summary>次に取れるスキル（もう全部取っていれば null）。</summary>
-    public static RevengeSkill NextSkill => learned < Skills.Length ? Skills[learned] : null;
-
-    public static bool CanLearnNext()
+    static int IndexOf(int id)
     {
-        var next = NextSkill;
-        return Remembered && !revengeCleared && next != null && hate >= next.cost;
+        for (int i = 0; i < Skills.Length; i++)
+            if (Skills[i].id == id) return i;
+        return -1;
     }
 
-    /// <summary>新しい資源を払って、次のスキルを取る。</summary>
-    public static bool TryLearnNext()
+    /// <summary>前提のスキルの番号（根なら -1）。</summary>
+    public static int ParentIndex(int index) => index >= 0 && index < Skills.Length ? IndexOf(Skills[index].parent) : -1;
+
+    /// <summary>ツリーに出ている（取った、または前提を取ってある）。普通のツリーと同じく、出ていないノードは見せない。</summary>
+    public static bool IsVisible(int index)
     {
-        if (!CanLearnNext()) return false;
-        hate -= NextSkill.cost;
-        learned++;
+        if (index < 0 || index >= Skills.Length) return false;
+        if (IsLearned(index)) return true;
+        var skill = Skills[index];
+        if (skill.needsAll && (learned | (1 << index)) != AllMask) return false;
+        int parent = ParentIndex(index);
+        return parent < 0 || IsLearned(parent);
+    }
+
+    /// <summary>今取れる（出ていて、まだ取っていない）。にくしみが足りるかは見ない。</summary>
+    public static bool IsLearnable(int index) => Remembered && !revengeCleared && IsVisible(index) && !IsLearned(index);
+
+    public static bool CanLearn(int index) => IsLearnable(index) && hate >= Skills[index].cost;
+
+    /// <summary>新しい資源を払って、スキルを取る。</summary>
+    public static bool TryLearn(int index)
+    {
+        if (!CanLearn(index)) return false;
+        hate -= Skills[index].cost;
+        learned |= 1 << index;
         Touch();
         return true;
+    }
+
+    /// <summary>にくしみが足りていて、今取れるスキルがある。</summary>
+    public static bool AnyLearnable()
+    {
+        for (int i = 0; i < Skills.Length; i++)
+            if (CanLearn(i)) return true;
+        return false;
     }
 
     static float Sum(RevengeStat stat)
     {
         float total = 0f;
-        for (int i = 0; i < learned && i < Skills.Length; i++)
+        for (int i = 0; i < Skills.Length; i++)
         {
-            if (Skills[i].stat == stat) total += Skills[i].value;
+            if (IsLearned(i) && Skills[i].stat == stat) total += Skills[i].value;
         }
         return total;
     }
@@ -374,7 +439,18 @@ public static class EndingRuntime
         trueSeen = save != null && save.trueSeen;
         badSeen = save != null && save.badSeen;
         hate = save != null ? Math.Max(0L, save.hate) : 0L;
-        learned = save != null ? Mathf.Clamp(save.learned, 0, Skills.Length) : 0;
+        learned = 0;
+        if (save != null)
+        {
+            if (save.learnedMask != 0)
+                learned = save.learnedMask & AllMask;
+            else if (save.learned > 0)
+            {
+                // 一本道のときのセーブは「先頭から何個取ったか」。並び順（id 順）は変えていないので、先頭からその数だけ取ったことにする。
+                int count = Mathf.Clamp(save.learned, 0, Skills.Length);
+                learned = count >= 31 ? AllMask : ((1 << count) - 1) & AllMask;
+            }
+        }
         // 古いセーブ（払った値段の項目が無い）は -1 にならず 0 で読まれるので、数が 0 なら払っていないことにする。
         paidCount = save != null ? Math.Max(0, save.paidCount) : 0;
         paidType = save != null && paidCount > 0 && route != EndingRoute.None ? save.paidType : -1;
@@ -399,7 +475,8 @@ public static class EndingRuntime
             trueSeen = trueSeen,
             badSeen = badSeen,
             hate = hate,
-            learned = learned,
+            learned = LearnedCount,
+            learnedMask = learned,
             paidType = paidType,
             paidCount = paidCount,
         };
@@ -413,12 +490,13 @@ public static class EndingRuntime
 
     #region -- デバッグ --
     /// <summary>試すとき用（デバッグメニューから使う）。</summary>
+    /// <param name="newLearned">取った裏スキル（LearnedMask と同じビット）。</param>
     public static void DebugSet(EndingRoute newRoute, bool newRevengeCleared, long newHate, int newLearned)
     {
         route = newRoute;
         revengeCleared = newRoute == EndingRoute.Remember && newRevengeCleared;
         hate = Math.Max(0L, newHate);
-        learned = Mathf.Clamp(newLearned, 0, Skills.Length);
+        learned = newLearned & AllMask;
         if (revengeCleared) badSeen = true;
         if (newRoute == EndingRoute.Forget) trueSeen = true;
         Touch();
@@ -460,8 +538,10 @@ public class EndingSave
     public bool badSeen;
     /// <summary>新しい資源の数。</summary>
     public long hate;
-    /// <summary>取った裏スキルの数。</summary>
+    /// <summary>取った裏スキルの数（一本道のときの読み方。今は書くだけで、読むのは learnedMask が 0 のときだけ）。</summary>
     public int learned;
+    /// <summary>取った裏スキル（EndingRuntime.Skills の並びの番号のビット）。</summary>
+    public int learnedMask;
     /// <summary>9990・9991 を選んだときに払った資源（ResourceType の値。払っていなければ -1）と数。「選んだ日に戻る」で返す。</summary>
     public int paidType = -1;
     public int paidCount;

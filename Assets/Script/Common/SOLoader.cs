@@ -151,6 +151,23 @@ public static class SOLoader
         }
     }
 
+    private static SO_RevengeData so_revengeData;
+    private static bool revengeTried;
+    /// <summary>復讐のツリー（Revenge シート）。無ければ null（EndingRuntime がコードの値を使う）。</summary>
+    public static SO_RevengeData RevengeData
+    {
+        get
+        {
+            // 段 14 では当たるたびに読むので、無いときも探しに行くのは一度だけにする（エディタでアセットを作り直したら探し直す）。
+            if (so_revengeData == null && (!revengeTried || !Application.isPlaying))
+            {
+                revengeTried = true;
+                so_revengeData = LoadSO<SO_RevengeData>(pathBase + nameof(SO_RevengeData));
+            }
+            return so_revengeData;
+        }
+    }
+
     private static SO_VaccineData so_vaccineData;
     public static SO_VaccineData VaccineData
     {

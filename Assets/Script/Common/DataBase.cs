@@ -48,6 +48,7 @@ public class DataBase : MonoBehaviour
         await DataLoad_BestiaryData();
         await DataLoad_ConvertData();
         await DataLoad_ForgottenData();
+        await DataLoad_RevengeData();
 
 #if UNITY_EDITOR
         Debug.Log($"<color=yellow>End Master Data update!</color>");
@@ -68,6 +69,8 @@ public class DataBase : MonoBehaviour
             EditorUtility.SetDirty(SOLoader.ConvertData);
         if (SOLoader.ForgottenData != null)
             EditorUtility.SetDirty(SOLoader.ForgottenData);
+        if (SOLoader.RevengeData != null)
+            EditorUtility.SetDirty(SOLoader.RevengeData);
         Loc.Reload();
 
         // -- save --
@@ -206,6 +209,33 @@ public class DataBase : MonoBehaviour
         catch (Exception e)
         {
             Debug.LogWarning($"Forgotten の読み込みをスキップしました。{e.Message}");
+        }
+    }
+
+    // 復讐のツリー（裏スキルツリー）の効果・値段・位置・前提。Forgotten と同じく、間違いがあれば今の中身を残す。
+    private async UniTask DataLoad_RevengeData()
+    {
+        var data = SOLoader.RevengeData;
+        if (data == null)
+        {
+            Debug.LogWarning("SO_RevengeData が無いので、Revenge の読み込みをスキップしました。");
+            return;
+        }
+
+        try
+        {
+            var rows = CSVSerializer.ParseCSV(await DataLoad("Revenge"));
+            if (!data.TryImport(rows, out string error))
+            {
+                Debug.LogWarning($"Revenge は読み込まず、今の中身を残しました。{error}");
+                return;
+            }
+            foreach (var warning in data.Warnings())
+                Debug.LogWarning($"Revenge：{warning}");
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"Revenge の読み込みをスキップしました。{e.Message}");
         }
     }
 
