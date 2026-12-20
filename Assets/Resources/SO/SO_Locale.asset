@@ -2511,11 +2511,11 @@ MonoBehaviour:
     ja: "\u53D6\u3063\u305F"
     en: Taken
   - key: revenge.1.name
-    ja: "\u304D\u305A\u3064\u3051\u3066\u3082\u3044\u3044\u30EF\u30AF\u30C1\u30F3"
-    en: Vaccine to Hurt
+    ja: "\u5FA9\u8B90\u306E\u30EF\u30AF\u30C1\u30F3"
+    en: Vaccine of Revenge
   - key: revenge.1.desc
-    ja: "\u81EA\u5206\u306B\u6253\u3064\u3002\u4EBA\u3092\u304D\u305A\u3064\u3051\u3089\u308C\u308B\u3088\u3046\u306B\u306A\u308B\u3002"
-    en: Inject yourself. Now you can hurt people.
+    ja: "\u81EA\u5206\u306B\u6253\u3064\u3002\u6575\u610F\u3092\u6301\u3063\u3066\u30DC\u30FC\u30EB\u3092\u6295\u3052\u3001\u4EBA\u3092\u304D\u305A\u3064\u3051\u3089\u308C\u308B\u3088\u3046\u306B\u306A\u308B\u3002"
+    en: Inject yourself. Now you can throw the ball with hostility and hurt people.
   - key: revenge.2.name
     ja: "\u5FA9\u8B90\u306E\u5F62"
     en: Shape of Revenge
@@ -2577,11 +2577,12 @@ MonoBehaviour:
     ja: "\u653B\u6483\u529B +200%"
     en: Damage +200%
   - key: revenge.12.name
-    ja: "\u3082\u3069\u3089\u306A\u3044\u30EF\u30AF\u30C1\u30F3"
-    en: Vaccine of No Return
+    ja: "\u30BE\u30F3\u30D3\u5316\u3092\u89E3\u304F\u30EF\u30AF\u30C1\u30F3"
+    en: Vaccine to Undo Zombies
   - key: revenge.12.desc
-    ja: "\u30A2\u30B8\u30C8\u306E\u6575\u306B\u6492\u304F\u3002\u5012\u3057\u305F\u30DC\u30B9\u304C\u3001\u3082\u3046\u3082\u3069\u3063\u3066\u3053\u306A\u3044\u3002"
-    en: Spread it in the hideout. The boss stays down once defeated.
+    ja: "\u30A2\u30B8\u30C8\u306E\u6575\u306B\u6492\u304F\u3002\u3042\u306E\u5927\u4EBA\u305F\u3061\u306F\u3082\u3046\u5FA9\u6D3B\u3057\u306A\u3044\u3002\u3053\u308C\u3067\u304A\u3057\u307E\u3044"
+    en: Spread it in the hideout. Those grown-ups will never come back. This is the
+      end.
   - key: revenge.13.name
     ja: "\u59AC\u307F"
     en: Envy
