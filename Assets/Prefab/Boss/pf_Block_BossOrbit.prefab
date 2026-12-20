@@ -130,6 +130,7 @@ MonoBehaviour:
   noDrop: 0
   chest: 0
   shellTurnTime: 0
+  bossKing: 0
   bossHealTime: 0
   bossHealRate: 0.2
   bossHealBreakRate: 0.06

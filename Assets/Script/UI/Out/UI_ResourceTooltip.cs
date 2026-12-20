@@ -9,6 +9,7 @@ using UnityEngine.UI;
 /// 出るときのアニメはスキルの詳細（pf_ui_skillTreeDetail）と同じ animCont_UICommon を使う。
 /// このアニメは子の「main」を動かすので、外側（アニメーター）の中に main（枠と文字）を入れる形にする。
 /// 文言は SO_Locale の resource.<種類>.name / .desc / .source。
+/// 資源の欄でないもの（復讐のツリーのにくしみなど）も、文言を渡して同じ枠で出せる（<see cref="Show(RectTransform, string, string, string)"/>）。
 /// </summary>
 public class UI_ResourceTooltip : MonoBehaviour
 {
@@ -32,13 +33,25 @@ public class UI_ResourceTooltip : MonoBehaviour
     TextMeshProUGUI title;
     TextMeshProUGUI body;
     TextMeshProUGUI source;
-    UI_ResourceCounter owner;
+    Object owner;
 
     /// <summary>counter の下に、その資源の説明を出す。</summary>
     public static void Show(UI_ResourceCounter counter)
     {
         if (counter == null) return;
-        var canvas = counter.GetComponentInParent<Canvas>();
+        // AA などはコードネームなので画面には出さない。使い道も書かない（何なのかと、どこで手に入るかだけ）。
+        string id = counter.ResourceType.ToString();
+        Show((RectTransform)counter.transform,
+            Loc.Content($"resource.{id}.name", ""),
+            Loc.Content($"resource.{id}.desc", ""),
+            Loc.Content($"resource.{id}.source", ""));
+    }
+
+    /// <summary>target の横に、渡した文言で説明を出す。閉じるときは同じ target を <see cref="Hide"/> に渡す。</summary>
+    public static void Show(RectTransform target, string titleText, string bodyText, string sourceText)
+    {
+        if (target == null) return;
+        var canvas = target.GetComponentInParent<Canvas>();
         if (canvas == null) return;
         var root = canvas.rootCanvas;
         if (inst == null || inst.canvasRect != (RectTransform)root.transform)
@@ -46,13 +59,19 @@ public class UI_ResourceTooltip : MonoBehaviour
             if (inst != null) Destroy(inst.gameObject);
             inst = Create(root);
         }
-        inst.Open(counter);
+        inst.Open(target, titleText, bodyText, sourceText);
     }
 
     /// <summary>counter の説明を出しているときだけ閉じる（別の表示へ移ったときに消さないため）。</summary>
     public static void Hide(UI_ResourceCounter counter)
     {
-        if (inst == null || inst.owner != counter) return;
+        if (counter != null) Hide((RectTransform)counter.transform);
+    }
+
+    /// <summary>target の説明を出しているときだけ閉じる。</summary>
+    public static void Hide(RectTransform target)
+    {
+        if (inst == null || target == null || inst.owner != target) return;
         inst.owner = null;
         inst.gameObject.SetActive(false);
     }
@@ -131,19 +150,17 @@ public class UI_ResourceTooltip : MonoBehaviour
         return label;
     }
 
-    void Open(UI_ResourceCounter counter)
+    void Open(RectTransform target, string titleText, string bodyText, string sourceText)
     {
-        owner = counter;
-        // AA などはコードネームなので画面には出さない。使い道も書かない（何なのかと、どこで手に入るかだけ）。
-        string id = counter.ResourceType.ToString();
-        SetText(title, Loc.Content($"resource.{id}.name", ""));
-        SetText(body, Loc.Content($"resource.{id}.desc", ""));
-        SetText(source, Loc.Content($"resource.{id}.source", ""));
+        owner = target;
+        SetText(title, titleText);
+        SetText(body, bodyText);
+        SetText(source, sourceText);
 
         gameObject.SetActive(true);
         rect.SetAsLastSibling();
         LayoutRebuilder.ForceRebuildLayoutImmediate(main);
-        Place((RectTransform)counter.transform);
+        Place(target);
     }
 
     static void SetText(TextMeshProUGUI label, string text)

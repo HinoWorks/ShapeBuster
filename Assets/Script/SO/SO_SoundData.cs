@@ -41,8 +41,8 @@ public class BGMTrack
 {
     public string memo;
     public AudioClip clip;
-    [Tooltip("曲ごとの音量。曲どうしの大きさの差をそろえる")]
-    [Range(0f, 1f)] public float volume = 1f;
+    [Tooltip("曲ごとの音量。曲どうしの大きさの差をそろえる。1 を超えると、音源より大きく鳴らす（SoundManager の増幅）")]
+    [Range(0f, 1.5f)] public float volume = 1f;
 }
 
 /// <summary>BGM の場面ごとの音量と曇り。音量は曲の音量に掛ける。</summary>
@@ -51,7 +51,8 @@ public class BGMSetting
 {
     public BGMType type;
     public string memo;
-    [Range(0f, 1f)] public float volume = 0.7f;
+    [Tooltip("場面の音量。1 を超えると、音源より大きく鳴らす（SoundManager の増幅）")]
+    [Range(0f, 1.5f)] public float volume = 0.7f;
     [Tooltip("曇り（ローパスフィルター）。0 で曇らない、1 でいちばんこもる。場面が変わると音量と一緒にゆっくり変わる")]
     [Range(0f, 1f)] public float muffle;
 
@@ -68,6 +69,8 @@ public class SO_SoundData : ScriptableObject
 {
     [Tooltip("BGM の曲の一覧。場面によらず、ここからランダムに選んで流し続ける")]
     public BGMTrack[] bgmTracks = Array.Empty<BGMTrack>();
+    [Tooltip("思い出したあと（バッドの道）の BGM の一覧。タイトルとバッドエンドのあとは流さない。空なら、思い出したあとは何も流さない（LevelDesign/TrueStory.md の 11 章）")]
+    public BGMTrack[] rememberTracks = Array.Empty<BGMTrack>();
     [Tooltip("場面ごとの BGM の音量。場面が変わっても曲は変えず、音量だけをこの値へ寄せる")]
     public BGMSetting[] bgm = Array.Empty<BGMSetting>();
     public SESetting[] se = Array.Empty<SESetting>();
@@ -91,15 +94,31 @@ public class SO_SoundData : ScriptableObject
     /// 次に流す曲の番号。音素材のある曲からランダムに選ぶ。2 曲以上あれば、今の曲（current）は避ける。
     /// 曲がなければ -1。
     /// </summary>
-    public int PickBGMTrack(int current)
+    public int PickBGMTrack(int current, bool remember = false)
     {
-        if (bgmTracks == null) return -1;
+        var tracks = Tracks(remember);
+        if (tracks == null) return -1;
         var candidates = new List<int>();
-        for (int i = 0; i < bgmTracks.Length; i++)
-            if (bgmTracks[i] != null && bgmTracks[i].clip != null && i != current) candidates.Add(i);
+        for (int i = 0; i < tracks.Length; i++)
+            if (tracks[i] != null && tracks[i].clip != null && i != current) candidates.Add(i);
         if (candidates.Count == 0)
-            return current >= 0 && current < bgmTracks.Length && bgmTracks[current]?.clip != null ? current : -1;
+            return current >= 0 && current < tracks.Length && tracks[current]?.clip != null ? current : -1;
         return candidates[UnityEngine.Random.Range(0, candidates.Count)];
+    }
+
+    /// <summary>曲の一覧。remember なら思い出したあとの一覧（rememberTracks）。</summary>
+    public BGMTrack[] Tracks(bool remember) => remember ? rememberTracks : bgmTracks;
+
+    /// <summary>思い出したあとの一覧に、音素材のある曲が 1 つでもあるか。</summary>
+    public bool HasRememberTracks
+    {
+        get
+        {
+            if (rememberTracks == null) return false;
+            foreach (var t in rememberTracks)
+                if (t != null && t.clip != null) return true;
+            return false;
+        }
     }
 
     public BGMSetting GetBGM(BGMType type)

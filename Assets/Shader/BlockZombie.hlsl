@@ -4,7 +4,7 @@
 // ゾンビの顔と腐敗。BlockLevelFill と BlockBossFill で共通。
 // 使う側の CBUFFER に次の値を宣言してから include する。
 // _DotScale, _Zombie, _Seed, _EyeColor, _MouthColor, _TeethColor, _RotColor, _RotAmount, _WoundColor,
-// _Regen, _PodColor, _PodDim, _VeinAmount, _RegenGlow, _RegenCharge, _HealPulse, _ArmorSide, _Bloat, _BoilColor, _Split, _StitchColor, _PatchTint, _SplitSide, _Ghost, _PodCrack, _Flinch
+// _Regen, _PodColor, _PodDim, _VeinAmount, _RegenGlow, _RegenCharge, _HealPulse, _ArmorSide, _Bloat, _BoilColor, _Split, _StitchColor, _PatchTint, _SplitSide, _Ghost, _PodCrack, _Flinch, _Adult
 
 struct ZombieMask
 {
@@ -48,6 +48,79 @@ float ShellInnerCols(float totalX)
     return max(2.0, floor(totalX * 0.3));
 }
 
+/// 段 14 の大人の顔。p は顔の左下からのドット位置（上が +y）、size は顔の一辺のドット数。
+/// _Adult 1：閉じた笑い目（大きい顔は山なりの弧、小さい顔は横線）と、両端の上がった大きな口。目と口は _EyeColor・_MouthColor。
+/// _Adult 2：ふつうの人の顔。点の目（まばたきする）と、小さな横一文字の口。
+ZombieMask BuildAdult(float2 p, float size, float seed, float inFace)
+{
+    ZombieMask m = (ZombieMask)0;
+    float eyeSize = max(1.0, floor(size / 7.0));
+    float eyeRow = floor(size * 0.55);
+    float inset = max(1.0, floor(size * 0.2));
+    float mouthRow = max(1.0, floor(size * 0.22));
+    float halfW = max(1.0, floor(size * 0.25));
+    float cx = floor(size * 0.5);
+    float eye = 0.0;
+    float mouth = 0.0;
+    float shadow = 0.0;
+
+    if (_Adult < 1.5)
+    {
+        // 閉じた笑い目。
+        if (size >= 9.0)
+        {
+            float arm = eyeSize;
+            float w = arm * 2.0 + 1.0;
+            float lx = inset;
+            float rx = size - inset - w;
+            for (int side = 0; side < 2; side++)
+            {
+                float x0 = side == 0 ? lx : rx;
+                float k = p.x - x0;
+                float inW = step(0.0, k) * step(k, w - 1.0);
+                float rise = arm - abs(k - arm);          // まん中ほど高い
+                eye += inW * step(abs(p.y - (eyeRow + floor(rise * 0.5 + 0.5))), 0.25 + floor(eyeSize * 0.5));
+            }
+        }
+        else
+        {
+            float w = 2.0;
+            eye = Box(p, inset, eyeRow, w, 1.0) + Box(p, size - inset - w, eyeRow, w, 1.0);
+        }
+        // 両端の上がった大きな口。
+        float depth = max(1.0, floor(halfW * 0.6));
+        float k = p.x - cx;
+        float inW = step(-halfW - 0.25, k) * step(k, halfW + 0.25);
+        float t = abs(k) / halfW;
+        float row = mouthRow + floor(t * t * depth + 0.5);
+        mouth = inW * step(abs(p.y - row), 0.25);
+    }
+    else
+    {
+        // 人の顔：左右そろった点の目。当たると少し見開く。
+        float wide = step(0.001, _Flinch) * (size >= 6.0 ? 1.0 : 0.0);
+        float es = eyeSize + wide;
+        float leftCol = inset;
+        float rightCol = size - inset - es;
+        eye = Box(p, leftCol, eyeRow, es, es) + Box(p, rightCol, eyeRow, es, es);
+        float period = lerp(ZOMBIE_BLINK_MIN, ZOMBIE_BLINK_MAX, Hash21(float2(seed * 13.3, 4.4)));
+        float phase = frac(_Time.y / period + Hash21(float2(seed * 3.7, 9.1)));
+        float blink = step(phase, ZOMBIE_BLINK_CLOSED / period) * step(_Flinch, 0.001);
+        float lid = Box(p, leftCol, eyeRow + floor(es * 0.5), es, 1.0) + Box(p, rightCol, eyeRow + floor(es * 0.5), es, 1.0);
+        shadow = saturate(lid) * blink;
+        eye *= 1.0 - blink;
+        // 小さな口。当たると少し開く。
+        float mw = max(1.0, halfW);
+        float mx = cx - floor(mw * 0.5);
+        mouth = Box(p, mx, mouthRow, mw, 1.0) + step(0.001, _Flinch) * Box(p, mx, mouthRow - 1.0, mw, 1.0);
+    }
+
+    m.eye = saturate(eye) * inFace;
+    m.mouth = saturate(mouth) * inFace * (1.0 - m.eye);
+    m.shadow = shadow * inFace * (1.0 - m.eye);
+    return m;
+}
+
 /// ドット番号 cell、ブロック全体のドット数 total、マス数 cells から顔と腐敗の位置を求める。
 ZombieMask BuildZombieSeeded(float2 cell, float2 total, float2 cells, float seed)
 {
@@ -84,6 +157,10 @@ ZombieMask BuildZombieSeeded(float2 cell, float2 total, float2 cells, float seed
 #endif
     float2 p = cell - float2(ox, oy);
     float inFace = Box(p, 0.0, 0.0, size, size);
+
+    // 段 14 の大人（_Adult 1：ワクチン②の前の黒い笑い顔、2：②のあとの人の顔）。腐敗も傷も無い。
+    if (_Adult > 0.5)
+        return BuildAdult(p, size, seed, inFace);
 
     // 目：左右で高さや大きさをずらして虚ろにする。
     float eyeSize = max(1.0, floor(size / 7.0));

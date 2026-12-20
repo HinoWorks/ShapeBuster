@@ -373,8 +373,12 @@ public static class EndingFlow
         Playing = true;
         try
         {
+            // 消えるもの（アジトと裏のスキル）があるのは思い出したときだけなので、その一文は思い出していたときだけ足す。
+            string message = Loc.Content("ending.restore.confirm", "思い出す／思い出さないを選ぶ前の日に戻ります。");
+            if (EndingRuntime.Remembered)
+                message += "\n" + Loc.Content("ending.restore.lost", "アジトと裏のスキルの進み具合は消えます。");
             bool ok = await EndingDialog.Ask(
-                Loc.Content("ending.restore.confirm", "思い出す／思い出さないを選ぶ前の日に戻ります。\nアジトと裏のスキルの進み具合は消えます。"),
+                message,
                 Loc.Content("ending.restore.yes", "戻る"),
                 Loc.Content("ending.restore.no", "やめる"));
             if (!ok) return;

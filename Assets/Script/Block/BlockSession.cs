@@ -968,12 +968,27 @@ public class BlockSession : MonoBehaviour
     /// 床に、その段の場所の色（SO_FieldScenery）を渡す。A が 0 なら床のマテリアルの色になるので、
     /// 設定がない段では 0 を渡して、前の段の色を残さない。
     /// </summary>
+    /// <summary>
+    /// 景色と床を「撒いたあと」にするか。ふつうの段は本編のワクチン。
+    /// アジト（段 14）だけは、裏のスキルツリーのワクチン②（ゾンビ化を解くワクチン）で、夜の赤い明かりから蛍光灯の白に変わる。
+    /// </summary>
+    static bool SceneryCured
+    {
+        get
+        {
+            var time = StageTimeManager.Inst;
+            if (time != null && time.StageIndex == EndingRuntime.RevengeStageIndex)
+                return EndingRuntime.Mortal;
+            return VaccineRuntime.Cleared;
+        }
+    }
+
     static void ApplyFloorColor()
     {
         var table = SOLoader.FieldScenery;
         var time = StageTimeManager.Inst;
         var entry = table != null && time != null ? table.Find(time.StageIndex) : null;
-        var color = entry != null ? entry.FloorColor(VaccineRuntime.Cleared) : Color.clear;
+        var color = entry != null ? entry.FloorColor(SceneryCured) : Color.clear;
         // グローバルの Vector は色として変換されないので、マテリアルの色と同じリニアにして渡す。
         Shader.SetGlobalVector(FieldFloorColorId, color.linear);
     }
@@ -992,7 +1007,7 @@ public class BlockSession : MonoBehaviour
         var entry = table.Find(time.StageIndex);
         if (entry == null) return;
 
-        bool cured = VaccineRuntime.Cleared;
+        bool cured = SceneryCured;
         var left = cured && entry.leftAfter != null ? entry.leftAfter : entry.leftBefore;
         var right = cured && entry.rightAfter != null ? entry.rightAfter : entry.rightBefore;
         // 右の絵がなければ、左の絵を反転して使う。
@@ -3664,6 +3679,9 @@ public class BlockSession : MonoBehaviour
 
     static float SpawnWeight(BlockPiece prefab, float normal, StageData stage, bool staged)
     {
+        // アジト（段 14）の敵は「大人たち」の 1 種類だけ。スキルで足される再生・装甲・宝箱は出さない。
+        if (stage != null && stage.stageIndex == EndingRuntime.RevengeStageIndex)
+            return prefab.Regenerates || prefab.ArmorsBottom || prefab.IsChest ? 0f : stage.WeightOf(prefab);
         if (prefab.Regenerates)
         {
             float weight = staged ? stage.weightRegen : 0f;

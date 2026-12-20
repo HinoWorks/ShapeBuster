@@ -39,6 +39,7 @@ Shader "ShapeBuster/BlockLevelFill"
         [HideInInspector] _GhostFade ("すり抜けの透け", Range(0, 1)) = 0
         [HideInInspector] _PodCrack ("種のひび", Range(0, 1)) = 0
         [HideInInspector] _Flinch ("当たったときのびくっ", Range(0, 1)) = 0
+        [HideInInspector] _Adult ("段 14 の大人の顔（1 黒い笑い顔、2 人の顔）", Float) = 0
         [Header(Shape)] _FaceRect ("顔の大きさ（割合、0 で通常）と、ずらす量 xy", Vector) = (0,0,0,0)
         [ToggleUI] _Sweat ("汗を描く（せっかち）", Float) = 0
         _SweatColor ("汗の色", Color) = (0.7, 0.92, 1, 1)

@@ -31,6 +31,10 @@ MonoBehaviour:
   - memo: 
     clip: {fileID: 8300000, guid: 3698a409a8b424967827fc8d9b476578, type: 3}
     volume: 0.5
+  rememberTracks:
+  - memo: 
+    clip: {fileID: 8300000, guid: d8997afce3ee141fdba21f6e15c0fed9, type: 3}
+    volume: 1.306
   bgm:
   - type: 1
     memo: Title
@@ -304,10 +308,10 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: c4c3a8d7bdb6b4ec3a82753361ca3468, type: 3}
     volume: 0.6
-    pitch: {x: 0.92, y: 1.1}
-    minInterval: 0.04
-    maxVoices: 3
-    repeatWindow: 0
+    pitch: {x: 0.9, y: 1.02}
+    minInterval: 0.1
+    maxVoices: 2
+    repeatWindow: 0.3
     repeatVolumeStep: 0.8
     repeatMinVolume: 0.35
     repeatPitchStep: 0.02
@@ -397,7 +401,7 @@ MonoBehaviour:
   - type: 122
     memo: UI_SkillReveal
     clips:
-    - {fileID: 8300000, guid: d38b8b0b353574ba7be5f5a2cb577d57, type: 3}
+    - {fileID: 8300000, guid: 4d38316affaf640f2bb75b8f01643584, type: 3}
     volume: 0.5
     pitch: {x: 0.95, y: 1.05}
     minInterval: 0.05
@@ -438,6 +442,30 @@ MonoBehaviour:
     pitch: {x: 0.95, y: 1.05}
     minInterval: 0.2
     maxVoices: 2
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
+  - type: 127
+    memo: "UI_RevengeLearnAll\uFF08\u5FC3\u81D3\u306E\u97F3\uFF09"
+    clips:
+    - {fileID: 8300000, guid: cb6d9ad8ac7884f51b35c1697fe66ee4, type: 3}
+    volume: 0.8
+    pitch: {x: 0.98, y: 1.02}
+    minInterval: 0.03
+    maxVoices: 2
+    repeatWindow: 0
+    repeatVolumeStep: 0.8
+    repeatMinVolume: 0.35
+    repeatPitchStep: 0.02
+  - type: 128
+    memo: "UI_RevengeReveal\uFF08\u3053\u3082\u3063\u305F\u30AA\u30EB\u30B4\u30FC\u30EB\uFF09"
+    clips:
+    - {fileID: 8300000, guid: 7e7d523c9e2004d398666b3c1d9e4f84, type: 3}
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    minInterval: 0.05
+    maxVoices: 3
     repeatWindow: 0
     repeatVolumeStep: 0.8
     repeatMinVolume: 0.35

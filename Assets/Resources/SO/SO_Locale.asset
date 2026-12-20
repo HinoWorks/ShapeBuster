@@ -2481,11 +2481,11 @@ MonoBehaviour:
     ja: "\u9078\u3093\u3060\u65E5\u306B\u623B\u308B"
     en: Back to That Day
   - key: ending.restore.confirm
-    ja: "\u601D\u3044\u51FA\u3059\uFF0F\u601D\u3044\u51FA\u3055\u306A\u3044\u3092\u9078\u3076\u524D\u306E\u65E5\u306B\u623B\u308A\u307E\u3059\u3002\n\u30A2\u30B8\u30C8\u3068\u88CF\u306E\u30B9\u30AD\u30EB\u306E\u9032\u307F\u5177\u5408\u306F\u6D88\u3048\u307E\u3059\u3002"
-    en: 'Go back to the day before choosing whether to remember.
-
-      Progress
-      in the hideout and the hidden skills will be lost.'
+    ja: "\u601D\u3044\u51FA\u3059\uFF0F\u601D\u3044\u51FA\u3055\u306A\u3044\u3092\u9078\u3076\u524D\u306E\u65E5\u306B\u623B\u308A\u307E\u3059\u3002"
+    en: Go back to the day before choosing whether to remember.
+  - key: ending.restore.lost
+    ja: "\u30A2\u30B8\u30C8\u3068\u88CF\u306E\u30B9\u30AD\u30EB\u306E\u9032\u884C\u30C7\u30FC\u30BF\u306F\u6D88\u3048\u307E\u3059\u3002"
+    en: Progress in the hideout and the hidden skills will be lost.
   - key: ending.restore.yes
     ja: "\u623B\u308B"
     en: Go Back
@@ -2514,7 +2514,7 @@ MonoBehaviour:
     ja: "\u5FA9\u8B90\u306E\u30EF\u30AF\u30C1\u30F3"
     en: Vaccine of Revenge
   - key: revenge.1.desc
-    ja: "\u81EA\u5206\u306B\u6253\u3064\u3002\u6575\u610F\u3092\u6301\u3063\u3066\u30DC\u30FC\u30EB\u3092\u6295\u3052\u3001\u4EBA\u3092\u304D\u305A\u3064\u3051\u3089\u308C\u308B\u3088\u3046\u306B\u306A\u308B\u3002"
+    ja: "\u81EA\u5206\u306B\u6253\u3064\u3002\u3042\u306E\u5927\u4EBA\u305F\u3061\u3092\u304D\u305A\u3064\u3051\u3089\u308C\u308B\u3088\u3046\u306B\u306A\u308B\u3002"
     en: Inject yourself. Now you can throw the ball with hostility and hurt people.
   - key: revenge.2.name
     ja: "\u5FA9\u8B90\u306E\u5F62"
@@ -2580,7 +2580,7 @@ MonoBehaviour:
     ja: "\u30BE\u30F3\u30D3\u5316\u3092\u89E3\u304F\u30EF\u30AF\u30C1\u30F3"
     en: Vaccine to Undo Zombies
   - key: revenge.12.desc
-    ja: "\u30A2\u30B8\u30C8\u306E\u6575\u306B\u6492\u304F\u3002\u3042\u306E\u5927\u4EBA\u305F\u3061\u306F\u3082\u3046\u5FA9\u6D3B\u3057\u306A\u3044\u3002\u3053\u308C\u3067\u304A\u3057\u307E\u3044"
+    ja: "\u30A2\u30B8\u30C8\u306B\u6492\u304F\u3002\u3042\u306E\u5927\u4EBA\u305F\u3061\u306F\u3082\u3046\u5FA9\u6D3B\u3057\u306A\u3044\u3002\u3053\u308C\u3067\u304A\u3057\u307E\u3044\u3002"
     en: Spread it in the hideout. Those grown-ups will never come back. This is the
       end.
   - key: revenge.13.name
@@ -2595,3 +2595,12 @@ MonoBehaviour:
   - key: revenge.14.desc
     ja: "\u306B\u304F\u3057\u307F\u306E\u96C6\u307E\u308A +100%"
     en: Hatred gained +100%
+  - key: revenge.start
+    ja: "\u30A2\u30B8\u30C8\u3078"
+    en: To the Hideout
+  - key: revenge.currency.desc
+    ja: "\u80F8\u306E\u5965\u306B\u305F\u307E\u3063\u3066\u3044\u304F\u3001\u9ED2\u304F\u3066\u91CD\u3044\u3082\u306E\u3002\u306A\u304B\u306A\u304B\u6D88\u3048\u306A\u3044\u3002"
+    en: Something dark and heavy that piles up inside. It does not fade easily.
+  - key: revenge.currency.source
+    ja: "\u5165\u624B\uFF1A\u30A2\u30B8\u30C8\u306E\u5927\u4EBA\u305F\u3061\u3092\u5012\u3059\u3002"
+    en: 'Get: defeat the grown-ups in the hideout.'

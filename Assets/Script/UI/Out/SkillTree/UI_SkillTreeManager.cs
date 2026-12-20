@@ -407,6 +407,8 @@ public class UI_SkillTreeManager : MonoBehaviour
 
     bool IsTreeInteractive()
     {
+        // 復讐のツリーが前に開いている間は、ホイールのズーム・ドラッグ・位置のリセットを受けない。
+        if (EndingHud.TreeOpen) return false;
         var canvas = GetComponentInParent<Canvas>();
         return canvas == null || canvas.enabled;
     }

@@ -47,6 +47,27 @@ public class BlockPiece : MonoBehaviour
     static readonly int FlinchId = Shader.PropertyToID("_Flinch");
     static readonly int GlassCrackId = Shader.PropertyToID("_GlassCrack");
     static readonly int ChestDamageId = Shader.PropertyToID("_ChestDamage");
+    static readonly int AdultId = Shader.PropertyToID("_Adult");
+    static readonly int EyeColorId = Shader.PropertyToID("_EyeColor");
+    static readonly int MouthColorId = Shader.PropertyToID("_MouthColor");
+    static readonly int CorruptionId = Shader.PropertyToID("_Corruption");
+    static readonly int VeinStrengthId = Shader.PropertyToID("_VeinStrength");
+
+    // 段 14 の大人（LevelDesign/TrueStory.md）。ワクチン②の前は黒い体に暗い赤の枠、クリーム色の笑い顔。
+    // ②のあとは人の肌の色（個体ごとに 4 色から選ぶ）に灰色の枠、ふつうの顔。
+    static readonly Color AdultBlack = new Color(0.15f, 0.13f, 0.16f, 1f);
+    static readonly Color AdultBlackOutline = new Color(0.52f, 0.09f, 0.12f, 1f);
+    static readonly Color AdultSmile = new Color(0.87f, 0.82f, 0.72f, 1f);
+    static readonly Color[] AdultSkins =
+    {
+        new Color(0.93f, 0.78f, 0.65f, 1f),
+        new Color(0.86f, 0.67f, 0.52f, 1f),
+        new Color(0.71f, 0.51f, 0.37f, 1f),
+        new Color(0.53f, 0.37f, 0.27f, 1f),
+    };
+    static readonly Color AdultHumanOutline = new Color(0.40f, 0.36f, 0.38f, 1f);
+    static readonly Color AdultHumanEye = new Color(0.16f, 0.11f, 0.10f, 1f);
+    static readonly Color AdultHumanMouth = new Color(0.62f, 0.33f, 0.32f, 1f);
     /// <summary>甲羅ボスの殻が回る前に、点滅して知らせる秒数。</summary>
     const float ShellWarnTime = 0.7f;
     /// <summary>すり抜けの前後に、見た目だけ先に薄くし始める秒数。</summary>
@@ -194,6 +215,7 @@ public class BlockPiece : MonoBehaviour
     float pushedPlate = -1f;
     float pushedArmor = -1f;
     float pushedFlinch = -1f;
+    int pushedAdult = -1;
     /// <summary>当たったときのびくっの残り秒数（SO_BlockSession.hitFlinch）。0 以下なら、していない。</summary>
     float flinchLeft;
     /// <summary>びくっが終わってから、次にびくっとできるまでの残り秒数。</summary>
@@ -960,7 +982,12 @@ public class BlockPiece : MonoBehaviour
         float ratio = solid ? 1f : HpRatio;
         sprite.color = new Color(1f, 1f, 1f, ratio);
 
-        var nextFill = bodyColor;
+        var nextFill = AdultMode switch
+        {
+            1 => AdultBlack * Mathf.Lerp(0.85f, 1.15f, faceSeed),
+            2 => AdultSkins[Mathf.Clamp((int)(faceSeed * AdultSkins.Length), 0, AdultSkins.Length - 1)],
+            _ => bodyColor,
+        };
         nextFill.a = 1f;
         var nextUnder = new Color(0f, 0f, 0f, 0f);
         if (nextFill != fillColor || nextUnder != underColor)
@@ -997,7 +1024,7 @@ public class BlockPiece : MonoBehaviour
         bool liveOutline = ((regenDelay > 0f || Ghosts || Shelled || BossHeals || StepsDown || Spins) && IsAlive) || failTime >= 0f;
         if (!liveOutline && propertyBlock != null && width == pushedWidth && spanX == pushedX && spanY == pushedY
             && flash == pushedFlash && fillColor == pushedFill && underColor == pushedUnder && faceSeed == pushedSeed
-            && plateWhite == pushedPlate && ArmorSide() == pushedArmor && FlinchFace() == pushedFlinch)
+            && plateWhite == pushedPlate && ArmorSide() == pushedArmor && FlinchFace() == pushedFlinch && AdultMode == pushedAdult)
             return;
 
         pushedWidth = width;
@@ -1010,6 +1037,7 @@ public class BlockPiece : MonoBehaviour
         pushedPlate = plateWhite;
         pushedArmor = ArmorSide();
         pushedFlinch = FlinchFace();
+        pushedAdult = AdultMode;
         propertyBlock.Clear();
         propertyBlock.SetFloat(OutlineWidthId, width);
         // 小さいゾンビは 1 マスより小さいので、ドットの格子もその大きさに合わせる。
@@ -1030,6 +1058,17 @@ public class BlockPiece : MonoBehaviour
         propertyBlock.SetFloat(ZombieId, solid || chest || shieldPylonPart ? 0f : 1f);
         propertyBlock.SetFloat(SeedId, faceSeed);
         propertyBlock.SetFloat(FlinchId, pushedFlinch);
+        propertyBlock.SetFloat(AdultId, pushedAdult);
+        if (pushedAdult > 0)
+        {
+            bool human = pushedAdult == 2;
+            propertyBlock.SetColor(EyeColorId, human ? AdultHumanEye : AdultSmile);
+            propertyBlock.SetColor(MouthColorId, human ? AdultHumanMouth : AdultSmile);
+            // ボスの黒い侵食と、光る血管は描かない（ふちの光は枠と同じ色にする）。
+            propertyBlock.SetFloat(CorruptionId, 0f);
+            propertyBlock.SetFloat(VeinStrengthId, 0f);
+            propertyBlock.SetColor(VeinColorId, human ? AdultHumanOutline : AdultBlackOutline);
+        }
         if (armorBottom)
             propertyBlock.SetFloat(ArmorSideId, ArmorSide());
         if (Spins)
@@ -1168,9 +1207,14 @@ public class BlockPiece : MonoBehaviour
         outlineReady = true;
     }
 
+    /// <summary>段 14 の大人の見た目。0 ふつうのゾンビ、1 ワクチン②の前（黒い笑い顔）、2 ②のあと（人の顔）。</summary>
+    int AdultMode => !EndingRuntime.RevengeStageSelected || solid || chest ? 0 : EndingRuntime.Mortal ? 2 : 1;
+
     Color TraitOutline()
     {
-        Color outline = Color.Lerp(baseOutline, Color.white, flash);
+        int adult = AdultMode;
+        Color frame = adult == 1 ? AdultBlackOutline : adult == 2 ? AdultHumanOutline : baseOutline;
+        Color outline = Color.Lerp(frame, Color.white, flash);
         float warn = MoveWarn();
         if (warn > 0f)
             return Color.Lerp(outline, MoveHot, 0.5f + 0.5f * Mathf.Sin(Time.time * 6f * Mathf.PI * 2f));

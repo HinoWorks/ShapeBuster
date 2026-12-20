@@ -46,7 +46,7 @@ public class SoundManager : MonoBehaviour
     readonly System.Collections.Generic.Dictionary<SEType, float> lastRequested = new();
     readonly System.Collections.Generic.Dictionary<SEType, int> repeatCount = new();
 
-    // BGM は場面によらず同じ一覧（SO_SoundData の bgmTracks）からランダムに流し続ける。
+    // BGM は場面によらず同じ一覧（SO_SoundData の bgmTracks。思い出したあとは rememberTracks）からランダムに流し続ける。
     // 曲は最後まで鳴らし切り、TrackGap 秒の無音をはさんで次の曲を始める。場面が変わったときは音量だけ変える。
     // 2 つのソースは、曲が鳴っている途中で止めるとき（StopBGM のあとの再開など）に、前の曲をフェードアウトさせるために使う。
     // 曲の音声は Streaming で読む（Assets/Editor/BgmImportSettings.cs）。読み込み時に全部展開すると、曲を始める瞬間にかくつく。
@@ -54,6 +54,8 @@ public class SoundManager : MonoBehaviour
     float[] trackVolume = { 1f, 1f };
     int bgmFront;
     int currentTrack = -1;
+    // currentTrack が、思い出したあとの一覧（rememberTracks）の番号か。
+    bool trackRemember;
     BGMType currentBGM = BGMType.None;
     float sceneVolume = 1f;
     // 曇り（ローパス）の今のカットオフ周波数。場面が変わると、音量と同じ時間でそこへ寄せる。
@@ -122,6 +124,8 @@ public class SoundManager : MonoBehaviour
             bgmSources[i].spatialBlend = 0f;
             bgmFilters[i] = child.AddComponent<AudioLowPassFilter>();
             bgmFilters[i].enabled = false;
+            // 1 を超える音量のための増幅（BgmGain）。音源の音量は BgmHeadroom で割って渡す。
+            child.AddComponent<BgmGain>().gain = BgmHeadroom;
             child.SetActive(true);
         }
         ApplyCutoff();
@@ -299,15 +303,17 @@ public class SoundManager : MonoBehaviour
     /// </summary>
     public void PlayBGM(BGMType type, float fadeDuration = BGMFadeDuration)
     {
-        // 思い出したあと（バッドの道とバッドエンドのあと）は、BGM を流さない（LevelDesign/TrueStory.md の 11 章）。
-        if (EndingRuntime.Remembered)
+        // 思い出したあとは、別の一覧（rememberTracks）から流す（LevelDesign/TrueStory.md の 11 章）。
+        // ただしタイトル（落ちて開き直した瞬間に、音楽がないことで仕掛けだと伝える）とバッドエンドのあとは流さない。一覧が空でも流さない。
+        var data = SOLoader.SoundData;
+        bool remember = EndingRuntime.Remembered;
+        if (remember && (type == BGMType.Title || EndingRuntime.RevengeCleared || data == null || !data.HasRememberTracks))
         {
             currentBGM = type;
             if (!bgmStopped)
                 StopBGM(fadeDuration);
             return;
         }
-        var data = SOLoader.SoundData;
         var setting = data != null ? data.GetBGM(type) : null;
         currentBGM = type;
         sceneVolume = setting != null ? setting.volume : 1f;
@@ -319,7 +325,8 @@ public class SoundManager : MonoBehaviour
         FadeCutoff(TargetCutoff(), fadeDuration);
 
         var front = bgmSources[bgmFront];
-        if (currentTrack < 0 || front.clip == null)
+        // 曲が流れていないときと、流れている一覧が違うとき（思い出した前後）は、曲を替える。
+        if (currentTrack < 0 || front.clip == null || trackRemember != remember)
         {
             StartNextTrack(fadeDuration);
             return;
@@ -381,15 +388,18 @@ public class SoundManager : MonoBehaviour
     {
         gapLeft = -1f;
         var data = SOLoader.SoundData;
-        int next = data != null ? data.PickBGMTrack(currentTrack) : -1;
+        bool remember = EndingRuntime.Remembered;
+        // 一覧が替わったときは、前の一覧の番号を避ける意味がない。
+        int next = data != null ? data.PickBGMTrack(trackRemember == remember ? currentTrack : -1, remember) : -1;
         var outgoing = bgmSources[bgmFront];
         outgoing.DOKill();
         if (outgoing.isPlaying)
             outgoing.DOFade(0f, fadeDuration).SetUpdate(true).OnComplete(outgoing.Stop);
         currentTrack = next;
+        trackRemember = remember;
         if (next < 0) return; // 曲が未設定なら無音。
 
-        var track = data.bgmTracks[next];
+        var track = data.Tracks(remember)[next];
         bgmFront = 1 - bgmFront;
         var incoming = bgmSources[bgmFront];
         incoming.DOKill();
@@ -445,10 +455,17 @@ public class SoundManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// BGM の増幅の倍率。曲の音量と場面の音量はそれぞれ 1.5 まで上げられ（SO_SoundData）、掛けると最大 2.25 になる。
+    /// AudioSource の音量は 1 で頭打ちなので、音源にはこの倍率で割った音量を渡し、BgmGain でこの倍率に戻す。
+    /// </summary>
+    const float BgmHeadroom = 2.25f;
+
+    /// <summary>BGM の音源に渡す音量（BgmHeadroom で割ったもの。聞こえる大きさは、これの BgmHeadroom 倍）。</summary>
     float BGMTargetVolume(int index)
     {
         if (Muted) return 0f;
-        return trackVolume[index] * sceneVolume * VolumeMaster * VolumeBGM;
+        return Mathf.Min(1f, trackVolume[index] * sceneVolume * VolumeMaster * VolumeBGM / BgmHeadroom);
     }
 
     /// <summary>ポーズ画面などで BGM を一時停止する。</summary>

@@ -55,6 +55,11 @@ public enum SEType
     BossEat = 124,
     /// <summary>もぐもぐボスが、食べたボールを吐き出した。</summary>
     BossSpit = 125,
+    // 126 は使っていない（復讐のツリーの 1 つ取った音。スキルは 1 回で最大なので、127 にまとめた）。
+    /// <summary>復讐のツリーでスキルを取った（普通のツリーの UI_Purchase とは分ける。スキルは 1 回で最大になるので、これだけ）。</summary>
+    UI_RevengeLearnAll = 127,
+    /// <summary>復讐のツリーで、スキルを取って次のノードが出てきた（1 つ出るごと。普通のツリーの UI_SkillReveal とは分ける）。</summary>
+    UI_RevengeReveal = 128,
 }
 
 /// <summary>

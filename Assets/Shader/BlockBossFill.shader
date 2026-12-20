@@ -50,6 +50,7 @@ Shader "ShapeBuster/BlockBossFill"
         [HideInInspector] _GhostFade ("GhostFade", Float) = 0
         [HideInInspector] _PodCrack ("種のひび", Range(0, 1)) = 0
         [HideInInspector] _Flinch ("当たったときのびくっ", Range(0, 1)) = 0
+        [HideInInspector] _Adult ("段 14 の大人の顔（1 黒い笑い顔、2 人の顔）", Float) = 0
         [HideInInspector] _RendererColor ("RendererColor", Color) = (1,1,1,1)
         [HideInInspector] _Flip ("Flip", Vector) = (1,1,1,1)
         [HideInInspector] _AlphaTex ("External Alpha", 2D) = "white" {}

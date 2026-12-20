@@ -27,8 +27,13 @@ public class UI_ResourceCounter : MonoBehaviour, IPointerEnterHandler, IPointerE
     public Transform targetPosition => icon.transform;
 
 
+    /// <summary>インゲームの欄か（AwakeCall_Ingame で決まる）。</summary>
+    bool ingame;
+    bool HiddenInRevenge => ingame && EndingRuntime.RevengeStageSelected;
+
     public void AwakeCall_Ingame()
     {
+        ingame = true;
         showOwnedConvert = false;
         IngameRecordManager.ResourceMod_Ingame.Subscribe(Set_ResourceMod).AddTo(this);
         icon.sprite = SOLoader.ResourceData.GetResourceData(resourceType).icon;
@@ -122,6 +127,12 @@ public class UI_ResourceCounter : MonoBehaviour, IPointerEnterHandler, IPointerE
     }
     private bool ResourceUnlockCheck()
     {
+        // 段 14（アジト）のインゲームでは、ふつうの資源は落ちないので欄を出さない（にくしみの欄だけ。EndingHud）。
+        if (HiddenInRevenge)
+        {
+            this.gameObject.SetActive(false);
+            return false;
+        }
         var isResourceUnlock = SaveLoader.Inst.Check_ResourceKeyExists(resourceType);
         // 初めての変換では、1 D がまるごと書かれるまで DD のキーがない。変換が始まっていれば端数でも出す。
         if (!isResourceUnlock && showOwnedConvert && resourceType == ResourceType.DD)
@@ -177,6 +188,7 @@ public class UI_ResourceCounter : MonoBehaviour, IPointerEnterHandler, IPointerE
     private void Set_ResourceMod((ResourceType, BigInteger) _resourceMod)
     {
         if (_resourceMod.Item1 != resourceType) return;
+        if (HiddenInRevenge) return;
         if (!this.gameObject.activeSelf) this.gameObject.SetActive(true);
 
         if (showOwnedConvert && resourceType == ResourceType.DD)

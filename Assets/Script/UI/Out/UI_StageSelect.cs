@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// アウトゲームの Start から開くステージ選択。クリア済みの次のステージまで選べる。
+/// 段 14（アジト）はここに並べない。入口は別の「アジトへ」ボタン（<see cref="UI_RevengeStartButton"/>）。
 /// 選べるステージが 1 つしかない（最初の段をまだクリアしていない）ときは開かずに、そのまま始める（<see cref="TryStartOnlyStage"/>）。
 /// </summary>
 public class UI_StageSelect : MonoBehaviour
@@ -136,9 +137,6 @@ public class UI_StageSelect : MonoBehaviour
 
     bool CanSelect(int stageIndex)
     {
-        // 段 14（アジト）は、思い出したあとならいつでも選べる。
-        if (stageIndex == EndingRuntime.RevengeStageIndex && EndingRuntime.RevengeOpen)
-            return stageIndexes.Contains(stageIndex);
         return TryGetBounds(out _, out int maxSelectable)
             && stageIndex <= maxSelectable
             && stageIndexes.Contains(stageIndex);
@@ -181,9 +179,6 @@ public class UI_StageSelect : MonoBehaviour
             if (stage == null || stageIndexes.Contains(stage.stageIndex)) continue;
             stageIndexes.Add(stage.stageIndex);
         }
-        // 段 14（アジト）はシートに無いので、思い出したあとだけ足す。
-        if (EndingRuntime.RevengeOpen && !stageIndexes.Contains(EndingRuntime.RevengeStageIndex))
-            stageIndexes.Add(EndingRuntime.RevengeStageIndex);
         stageIndexes.Sort();
     }
 
