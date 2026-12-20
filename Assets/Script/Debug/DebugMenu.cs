@@ -545,6 +545,16 @@ public static class DebugMenu
         }
 #endif
 
+        // 録画用。ON の間はカーソルをゲームの中に描く（Unity Recorder は OS のカーソルを写さない）。ふだんは OFF（OS のカーソルのほうが遅れない）。
+        [Category("プレイ")]
+        [SRDebugger.Sort(7)]
+        [DisplayName("録画用のカーソル")]
+        public bool 録画用のカーソル
+        {
+            get => CursorManager.SoftwareMode;
+            set => CursorManager.SoftwareMode = value;
+        }
+
 #if UNITY_EDITOR
         // エディタ専用。ON の間は 1 キーでスクショを Screenshots/ に保存する（DebugScreenshot）。
         [Category("プレイ")]

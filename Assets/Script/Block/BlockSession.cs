@@ -1847,7 +1847,10 @@ public class BlockSession : MonoBehaviour
             ? pinnedScreen
             : mouse.position.ReadValue();
         int launchable = CountLaunchable();
-        cursorInfo.Show(launchable, total, screen, CannotFire(), !pinCursorUi && launchable <= 0);
+        bool cannotFire = CannotFire();
+        cursorInfo.Show(launchable, total, screen, cannotFire, !pinCursorUi && launchable <= 0);
+        // 真ん中の点（OS のカーソル）も、発射できないときは赤にする。
+        if (CursorManager.Inst != null) CursorManager.Inst.SetAimBlocked(cannotFire);
         cursorInfo.SetHint(TutorialHints.CursorHintKey(aiming));
     }
 

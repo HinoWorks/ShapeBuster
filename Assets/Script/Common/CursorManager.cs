@@ -3,14 +3,34 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
-/// カスタムカーソルをゲーム内UIとして描画する。
-/// OSカーソルは Unity Recorder に写らないため、ソフトウェアカーソルを使う。
+/// カーソルの見た目を替える。
+/// - ふだん：OS のカーソル（ハードウェアカーソル）の絵を替える。OS が描くので、手の動きにすぐ付いてくる。
+///   インゲームで照準の輪が出ている間は、矢印の代わりに真ん中の点（Resources/Cursor/ui_cursor_dot）を出す。輪と×はゲームの中で描いて後を追わせる。
+/// - 録画のとき（SoftwareMode。デバッグメニューの「プレイ」）：OS のカーソルは Unity Recorder に写らないので、ゲームの中に UI として描く。
+///   ゲームの中で描くと、画面に出るまでの数フレーム分だけ遅れて見える（2026-12-21 にふだんは OS のカーソルへ戻した）。
+/// OS のカーソルの絵は Read/Write を有効にし、圧縮しない RGBA32 で取り込む。
 /// </summary>
 public class CursorManager : MonoBehaviour
 {
     public static CursorManager Inst;
 
     const string DefaultResourcePath = "Cursor/GameCursor";
+    const string DotPath = "Cursor/ui_cursor_dot";
+    const string DotBlockedPath = "Cursor/ui_cursor_dot_blocked";
+    static readonly Vector2 DotHotspot = new Vector2(8f, 8f);
+
+    static bool softwareMode;
+    /// <summary>true の間は、カーソルをゲームの中に UI として描く（録画用）。ふだんは false（OS のカーソル）。</summary>
+    public static bool SoftwareMode
+    {
+        get => softwareMode;
+        set
+        {
+            if (softwareMode == value) return;
+            softwareMode = value;
+            if (Inst != null) Inst.Refresh();
+        }
+    }
 
     [SerializeField] Texture2D cursorTexture;
     [SerializeField] Vector2 hotspot = Vector2.zero;
@@ -24,6 +44,15 @@ public class CursorManager : MonoBehaviour
     bool isSoftwareCursorActive;
     // インゲームで照準の輪（UI_BlockCursorInfo）が出ている間は、矢印を隠す。輪と矢印が重なって見えにくいため。
     bool pointerHidden;
+    // 発射できないとき、真ん中の点を赤にする（輪・×と同じ）。
+    bool aimBlocked;
+    Texture2D pointerTexture;
+    Texture2D dotTexture;
+    Texture2D dotBlockedTexture;
+    // 今 OS に渡しているカーソル。同じものを毎フレーム渡し直さない。
+    Texture2D appliedTexture;
+    CursorMode appliedMode;
+    bool hasApplied;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void EnsureInstance()
@@ -44,10 +73,16 @@ public class CursorManager : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!isSoftwareCursorActive) return;
-
-        HideHardwareCursor();
+        if (!isSoftwareCursorActive || !softwareMode) return;
         UpdateCursorPosition();
+    }
+
+    // ほかのアプリから戻ったときに OS のカーソルが元に戻っていることがあるので、渡し直す。
+    void OnApplicationFocus(bool focus)
+    {
+        if (!focus || !isSoftwareCursorActive) return;
+        hasApplied = false;
+        Refresh();
     }
 
     void OnDestroy()
@@ -66,28 +101,80 @@ public class CursorManager : MonoBehaviour
         var texture = ResolveTexture();
         if (texture == null) return;
 
+        pointerTexture = texture;
+        if (dotTexture == null) dotTexture = Resources.Load<Texture2D>(DotPath);
+        if (dotBlockedTexture == null) dotBlockedTexture = Resources.Load<Texture2D>(DotBlockedPath);
         EnsureCursorView(texture);
-        if (cursorImage != null) cursorImage.enabled = !pointerHidden;
 
         isSoftwareCursorActive = true;
-        HideHardwareCursor();
+        hasApplied = false;
+        Refresh();
         UpdateCursorPosition();
     }
 
     public void ResetCursor()
     {
         isSoftwareCursorActive = false;
+        hasApplied = false;
         if (cursorImage != null) cursorImage.enabled = false;
         Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
         Cursor.visible = true;
     }
 
-    /// <summary>矢印を隠す／戻す。OS のカーソルは隠したまま（輪だけが見える）。</summary>
+    /// <summary>
+    /// 矢印を隠す／戻す。隠している間、ふだんは真ん中の点を OS のカーソルとして出す。
+    /// 録画のとき（SoftwareMode）は何も出さない（輪だけが見える）。
+    /// </summary>
     public void SetPointerHidden(bool hidden)
     {
+        if (pointerHidden == hidden) return;
         pointerHidden = hidden;
-        if (cursorImage != null && isSoftwareCursorActive)
-            cursorImage.enabled = !hidden;
+        Refresh();
+    }
+
+    /// <summary>発射できないかどうか。真ん中の点の色を替える。</summary>
+    public void SetAimBlocked(bool blocked)
+    {
+        if (aimBlocked == blocked) return;
+        aimBlocked = blocked;
+        if (pointerHidden) Refresh();
+    }
+
+    /// <summary>今の状態に合わせて、OS のカーソルとゲームの中の矢印を出し分ける。</summary>
+    void Refresh()
+    {
+        if (!isSoftwareCursorActive) return;
+
+        if (softwareMode)
+        {
+            if (cursorImage != null) cursorImage.enabled = !pointerHidden;
+            ApplyHardware(GetHiddenCursorTexture(), Vector2.zero, CursorMode.ForceSoftware);
+            return;
+        }
+
+        if (cursorImage != null) cursorImage.enabled = false;
+        if (!pointerHidden)
+        {
+            ApplyHardware(pointerTexture, hotspot, CursorMode.Auto);
+            return;
+        }
+
+        var dot = aimBlocked && dotBlockedTexture != null ? dotBlockedTexture : dotTexture;
+        if (dot != null)
+            ApplyHardware(dot, DotHotspot, CursorMode.Auto);
+        else
+            ApplyHardware(GetHiddenCursorTexture(), Vector2.zero, CursorMode.ForceSoftware);
+    }
+
+    void ApplyHardware(Texture2D texture, Vector2 spot, CursorMode mode)
+    {
+        if (hasApplied && appliedTexture == texture && appliedMode == mode) return;
+        Cursor.SetCursor(texture, spot, mode);
+        Cursor.visible = true;
+        Cursor.lockState = CursorLockMode.None;
+        appliedTexture = texture;
+        appliedMode = mode;
+        hasApplied = true;
     }
 
     void EnsureCursorView(Texture2D texture)
@@ -132,13 +219,6 @@ public class CursorManager : MonoBehaviour
         cursorImage.sprite = cursorSprite;
         cursorImage.SetNativeSize();
         cursorRect.pivot = pivot;
-    }
-
-    void HideHardwareCursor()
-    {
-        Cursor.SetCursor(GetHiddenCursorTexture(), Vector2.zero, CursorMode.ForceSoftware);
-        Cursor.visible = true;
-        Cursor.lockState = CursorLockMode.None;
     }
 
     Texture2D GetHiddenCursorTexture()
