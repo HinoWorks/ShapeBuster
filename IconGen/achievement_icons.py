@@ -371,8 +371,74 @@ def forgotten_first(cv):
 
 
 def forgotten_all(cv):
+    """わすれものなし：学校の「わすれものはありませんか」の確かめる紙。3 つの欄に、全部緑のチェックが付いている。"""
+    for y in range(5, 27):                        # 紙（右と下に影）
+        for x in range(7, 25):
+            c = PAGE["deep"] if x == 24 or y == 26 else PAGE["base"]
+            cv.put(x, y, c)
+    for x in range(12, 20):                       # 上の留め具
+        for y in range(4, 7):
+            cv.put(x, y, POLE["deep"] if y == 6 else POLE["base"])
+    line = (150, 140, 120, 255)
+    for i in range(3):
+        y = 9 + i * 6
+        for x in range(9, 13):                    # 欄の四角
+            for yy in range(y, y + 4):
+                if x in (9, 12) or yy in (y, y + 3):
+                    cv.put(x, yy, line)
+        check = ((9, y + 1), (10, y + 2), (11, y + 3), (12, y + 2), (13, y + 1), (14, y), (15, y - 1))
+        for x, yy in check:                       # 太い緑のチェック（欄からはみ出す）
+            cv.put(x, yy, PLUS_HI if x <= 10 else PLUS)
+            cv.put(x, yy + 1, PLUS)
+        for x in range(17, 23):                   # 書いてある行
+            cv.put(x, y + 2, line)
+
+
+def true_end(cv):
     """おねがいどおり：色のそろった丸い世界（はんぶんの世界と対）。真ん中に点線のつなぎ目が残る。"""
     world(cv, whole=True)
+
+
+# ---- 段 14 の「大人たち」（BlockPiece の AdultBlack・AdultBlackOutline・AdultSmile、BlockZombie.hlsl の BuildAdult） ----
+ADULT_BODY = (38, 33, 41)
+ADULT_FRAME = (133, 23, 31, 255)
+ADULT_SMILE = (222, 209, 184, 255)
+CRACK = (245, 242, 236, 255)
+
+
+def bad_end(cv):
+    """あの大人たちと同じ：段 14 の大人たちの顔（黒い体、暗い赤の枠、閉じた笑い目と、両はしの上がった大きな口）。
+    バッドエンドに入るときのひび割れが、顔をななめに割る。"""
+    x0, y0, n = 5, 5, 22
+    rnd = random.Random(1409)
+    for y in range(n):
+        for x in range(n):
+            if x <= 1 or y <= 1 or x >= n - 2 or y >= n - 2:
+                cv.put(x0 + x, y0 + y, ADULT_FRAME)
+                continue
+            shade = 0.9 + 0.2 * rnd.random()
+            cv.put(x0 + x, y0 + y, tuple(min(255, round(v * shade)) for v in ADULT_BODY) + (255,))
+    for ex in (x0 + 3, x0 + 13):                  # 閉じた笑い目（^ の形）
+        pattern(cv, ex, y0 + 7, [
+            "..##..",
+            ".####.",
+            "##..##",
+        ], {"#": ADULT_SMILE})
+    pattern(cv, x0 + 4, y0 + 13, [                # 両はしの上がった大きな口
+        "##............##",
+        "###..........###",
+        ".###........###.",
+        "..############..",
+        "...##########...",
+    ], {"#": ADULT_SMILE})
+    # ひび：上のふちから下のふちへ、ぎざぎざに割る。
+    pts = [(17, 5), (16, 8), (17, 11), (15, 14), (17, 17), (13, 21), (14, 23), (12, 26)]
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        steps = max(abs(bx - ax), abs(by - ay))
+        for s in range(steps + 1):
+            x = round(ax + (bx - ax) * s / steps)
+            y = round(ay + (by - ay) * s / steps)
+            cv.put(x, y, CRACK)
 
 
 ICONS = {
@@ -396,6 +462,8 @@ ICONS = {
     "ACH_ENDLESS_TIME": endless_time,
     "ACH_FORGOTTEN_FIRST": forgotten_first,
     "ACH_FORGOTTEN_ALL": forgotten_all,
+    "ACH_TRUE_END": true_end,
+    "ACH_BAD_END": bad_end,
 }
 
 
