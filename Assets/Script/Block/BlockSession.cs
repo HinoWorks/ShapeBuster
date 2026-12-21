@@ -657,7 +657,21 @@ public class BlockSession : MonoBehaviour
         }
     }
 
-    int CurrentHp => Mathf.Max(1, Mathf.RoundToInt(Rule.baseHp * blockHpRate * HpTimeRate));
+    /// <summary>
+    /// ブロック 1 つの HP の上限。エンドレスで HP が増え続けても、int を超えて 1 にならないように止める。
+    /// 分裂やボスの回復で足しても int を超えないよう、上限（約 21 億）の半分より下にしてある。
+    /// </summary>
+    public const int MaxBlockHp = 1_000_000_000;
+
+    /// <summary>HP を四捨五入して、1 から MaxBlockHp の間に収める。計算は double で行い、途中であふれないようにする。</summary>
+    static int ClampHp(double value)
+    {
+        if (double.IsNaN(value) || value < 1d) return 1;
+        if (value >= MaxBlockHp) return MaxBlockHp;
+        return (int)System.Math.Round(value);
+    }
+
+    int CurrentHp => ClampHp((double)Rule.baseHp * blockHpRate * HpTimeRate);
 
     /// <summary>
     /// 時間で上がるHPの倍率。hpStepTime 秒で hpStepRate を1回掛ける。
@@ -2046,7 +2060,7 @@ public class BlockSession : MonoBehaviour
             if (dir.y < -0.0001f)
                 floorDistance = (pos.y - floorY) / -dir.y;
 
-            var hit = Physics2D.CircleCast(pos, radius, dir, left, mask);
+            var hit = AimCast(pos, radius, dir, left, mask);
             float hitDistance = hit.collider != null ? hit.distance : float.PositiveInfinity;
             if (floorDistance <= hitDistance)
             {
@@ -2079,6 +2093,29 @@ public class BlockSession : MonoBehaviour
             dir = Vector2.Reflect(dir, hit.normal).normalized;
             pos += hit.normal * Player.aimSkin;
         }
+    }
+
+    readonly List<RaycastHit2D> aimHits = new();
+
+    /// <summary>
+    /// 照準の予測の CircleCast。トリガー（壁の加速帯・減速帯など）は、本物のボールが通り抜けるので当てない。
+    /// Physics2D の設定はクエリがトリガーにも当たる（Queries Hit Triggers）ので、ここだけフィルターで外す。
+    /// </summary>
+    RaycastHit2D AimCast(Vector2 origin, float radius, Vector2 direction, float distance, int mask)
+    {
+        var filter = new ContactFilter2D { useTriggers = false };
+        filter.SetLayerMask(mask);
+        int count = Physics2D.CircleCast(origin, radius, direction, filter, aimHits, distance);
+        RaycastHit2D nearest = default;
+        float best = float.PositiveInfinity;
+        for (int i = 0; i < count; i++)
+        {
+            var hit = aimHits[i];
+            if (hit.collider == null || hit.distance >= best) continue;
+            best = hit.distance;
+            nearest = hit;
+        }
+        return nearest;
     }
 
     float PierceDistance(Collider2D collider, Vector2 direction, float radius)
@@ -2677,9 +2714,11 @@ public class BlockSession : MonoBehaviour
     /// <summary>総 HP を、色の段（1 段 stepHp）と、今の段の残り HP に分ける。段の数は色数で止める。</summary>
     static void SplitTotal(int total, int stepHp, out int level, out int current, out int barMax)
     {
+        stepHp = Mathf.Max(1, stepHp);
         total = Mathf.Max(stepHp, total);
-        level = Mathf.Max(1, Mathf.CeilToInt(total / (float)stepHp));
-        current = total - (level - 1) * stepHp;
+        // 大きな HP では float の割り算がずれ、掛け算は int を超えるので、long で計算する。
+        level = Mathf.Max(1, (int)((total + (long)stepHp - 1) / stepHp));
+        current = (int)(total - (long)(level - 1) * stepHp);
         if (current <= 0)
             current = stepHp;
         barMax = stepHp;
@@ -2687,7 +2726,7 @@ public class BlockSession : MonoBehaviour
         int cap = SO_BlockLevel.MaxCount;
         if (level > cap)
         {
-            current += (level - cap) * stepHp;
+            current = (int)(current + (long)(level - cap) * stepHp);
             level = cap;
             barMax = current;
         }
@@ -3755,23 +3794,8 @@ public class BlockSession : MonoBehaviour
     {
         float scale = SizeScale(cells, hpScale);
         stepHp = Mathf.Max(1, Mathf.RoundToInt(Rule.baseHp * scale));
-        int total = Mathf.Max(stepHp, Mathf.RoundToInt(CurrentHp * scale));
-
-        level = Mathf.Max(1, Mathf.CeilToInt(total / (float)stepHp));
-        current = total - (level - 1) * stepHp;
-        if (current <= 0)
-            current = stepHp;
-
-        int cap = SO_BlockLevel.MaxCount;
-        if (level > cap)
-        {
-            current += (level - cap) * stepHp;
-            level = cap;
-            barMax = current;
-            return;
-        }
-
-        barMax = stepHp;
+        int total = Mathf.Max(stepHp, ClampHp((double)CurrentHp * scale));
+        SplitTotal(total, stepHp, out level, out current, out barMax);
     }
 
     float SizeScale(int cells, float hpScale)
