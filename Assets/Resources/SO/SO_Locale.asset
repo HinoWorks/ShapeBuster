@@ -94,7 +94,7 @@ MonoBehaviour:
     ja: "\u30B9\u30AD\u30EB\u306E\u5F37\u5316"
     en: Skill Upgrades
   - key: milestone.14.bonus
-    ja: "AA\u306E\u5165\u624B"
+    ja: "\u30BE\u30F3\u30D3\u306E\u7D30\u80DE\u306E\u5165\u624B"
     en: Zombie Cell Gain
   - key: milestone.15.title
     ja: "\u56F3\u9451\u306E\u7814\u7A76"
@@ -112,19 +112,19 @@ MonoBehaviour:
     ja: "\u901A\u5E38\u30D6\u30ED\u30C3\u30AF\u7834\u58CA"
     en: Regular Zombies Defeated
   - key: milestone.10000.bonus
-    ja: "AA\u306E\u5165\u624B"
+    ja: "\u30BE\u30F3\u30D3\u306E\u7D30\u80DE\u306E\u5165\u624B"
     en: Zombie Cell Gain
   - key: milestone.10001.title
     ja: "\u88C5\u7532\u30D6\u30ED\u30C3\u30AF\u7834\u58CA"
     en: Armored Zombies Defeated
   - key: milestone.10001.bonus
-    ja: "AA\u306E\u5165\u624B"
+    ja: "\u30BE\u30F3\u30D3\u306E\u7D30\u80DE\u306E\u5165\u624B"
     en: Zombie Cell Gain
   - key: milestone.10002.title
     ja: "\u518D\u751F\u30D6\u30ED\u30C3\u30AF\u7834\u58CA"
     en: Regen Zombies Defeated
   - key: milestone.10002.bonus
-    ja: "AA\u306E\u5165\u624B"
+    ja: "\u30BE\u30F3\u30D3\u306E\u7D30\u80DE\u306E\u5165\u624B"
     en: Zombie Cell Gain
   - key: milestone.10003.title
     ja: "\u30DC\u30B9\u7834\u58CA"
@@ -1510,13 +1510,14 @@ MonoBehaviour:
     ja: "\u53CE\u7A6B"
     en: Harvest
   - key: skill.3000.desc
-    ja: "\u30D6\u30ED\u30C3\u30AF\u304C\u843D\u3068\u3059A\u304C [A] \u5897\u3048\u308B\u3002"
+    ja: "\u30BE\u30F3\u30D3 1 \u4F53\u304C\u843D\u3068\u3059\u30BE\u30F3\u30D3\u306E\u7D30\u80DE\u304C
+      [A] \u5897\u3048\u308B\u3002"
     en: Zombie Cells per zombie [A].
   - key: skill.3001.name
     ja: "\u5927\u6F01"
     en: Jackpot
   - key: skill.3001.desc
-    ja: "\u30D6\u30ED\u30C3\u30AF\u304C\u843D\u3068\u3059A\u304C2\u500D\u306B\u306A\u308B\u78BA\u7387\u304C
+    ja: "\u30BE\u30F3\u30D3\u306E\u7D30\u80DE\u304C 2 \u500D\u843D\u3061\u308B\u78BA\u7387\u304C
       [A] \u4E0A\u304C\u308B\u3002"
     en: Chance for zombies to drop double Zombie Cells [A].
   - key: skill.3002.name
@@ -1587,7 +1588,7 @@ MonoBehaviour:
     ja: Convert
     en: Unlock Convert
   - key: skill.5001.desc
-    ja: "AA\u3092B\u3001C\u3001D\u306B\u63DB\u3048\u308B\u30BF\u30D6\u304C\u5897\u3048\u308B\u3002"
+    ja: "\u5909\u63DB\u306E\u30BF\u30D6\u304C\u5897\u3048\u308B\u3002\u30BE\u30F3\u30D3\u306E\u7D30\u80DE\u3092\u5C11\u3057\u305A\u3064\u62BD\u51FA\u6DB2\u306B\u63DB\u3048\u308B\u3002"
     en: Adds the Convert tab, where Zombie Cells slowly turn into Extract.
   - key: skill.5002.name
     ja: "\u30BE\u30F3\u30D3\u56F3\u9451"
@@ -1804,7 +1805,8 @@ MonoBehaviour:
     ja: "\u518D\u751F\u306E\u53CE\u91CF"
     en: Regen Yield
   - key: skill.3051.desc
-    ja: "\u518D\u751F\u30D6\u30ED\u30C3\u30AF\u306EB\u304C [A] \u5897\u3048\u308B\u3002"
+    ja: "\u518D\u751F\u30BE\u30F3\u30D3\u304C\u843D\u3068\u3059\u518D\u751F\u306E\u7A2E\u304C
+      [A] \u5897\u3048\u308B\u3002"
     en: Regen Seeds from regen zombies [A].
   - key: skill.3060.name
     ja: "\u58C1\u306E\u51FA\u73FE"
@@ -1816,7 +1818,8 @@ MonoBehaviour:
     ja: "\u58C1\u306E\u53CE\u91CF"
     en: Armor Yield
   - key: skill.3061.desc
-    ja: "\u58C1\u30D6\u30ED\u30C3\u30AF\u306EC\u304C [A] \u5897\u3048\u308B\u3002"
+    ja: "\u88C5\u7532\u30BE\u30F3\u30D3\u304C\u843D\u3068\u3059\u88C5\u7532\u306E\u304B\u3051\u3089\u304C
+      [A] \u5897\u3048\u308B\u3002"
     en: Armor Shards from armored zombies [A].
   - key: skill.3070.name
     ja: "\u5B9D\u7BB1\u306E\u51FA\u73FE"
@@ -1830,7 +1833,7 @@ MonoBehaviour:
     ja: "\u5B9D\u7BB1\u306E\u4E2D\u8EAB"
     en: Chest Loot
   - key: skill.3071.desc
-    ja: "\u5B9D\u7BB1\u304C\u843D\u3068\u3059A\u304C [A] \u5897\u3048\u308B\u3002"
+    ja: "\u5B9D\u7BB1\u304C\u843D\u3068\u3059\u8CC7\u6E90\u304C [A] \u5897\u3048\u308B\u3002"
     en: Treasure chest loot [A].
   - key: skill.3080.name
     ja: "\u52A0\u901F\u5E2F"
