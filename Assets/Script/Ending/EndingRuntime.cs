@@ -127,7 +127,7 @@ public static class EndingRuntime
         new RevengeSkill { id = 11, stat = RevengeStat.Damage, value = 2f, cost = 530, x = 2, y = 3, parent = 8,
             jaName = "憎しみ", jaDesc = "攻撃力 +200%" },
         new RevengeSkill { id = 12, stat = RevengeStat.VaccineMortal, value = 1f, cost = 650, x = 0, y = -1, parent = 1, needsAll = true,
-            jaName = "ゾンビ化を解くワクチン", jaDesc = "アジトの敵に撒く。あの大人たちはもう復活しない。これでおしまい" },
+            jaName = "ゾンビ化を解くワクチン", jaDesc = "アジトに撒く。あの大人たちはもうもどってこない。これでおしまい。" },
         new RevengeSkill { id = 13, stat = RevengeStat.Gain, value = 0.5f, cost = 200, x = -2, y = 0, parent = 4,
             jaName = "妬み", jaDesc = "にくしみの集まり +50%" },
         new RevengeSkill { id = 14, stat = RevengeStat.Gain, value = 1f, cost = 400, x = -3, y = 0, parent = 13,
