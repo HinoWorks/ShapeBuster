@@ -84,6 +84,16 @@ public class IngameRecordManager : MonoBehaviour
         if (Inst == this) Inst = null;
     }
 
+    /// <summary>
+    /// ランの途中でゲームを閉じたとき、そこまでに拾った資源を確定する（負けて終わったときと同じ扱い）。
+    /// にくしみは拾うたびに足して終了時に書くので、ほかの資源もそろえる。
+    /// </summary>
+    void OnApplicationQuit()
+    {
+        if (isRecording)
+            Save();
+    }
+
     private void OnGameState(GameStateType state)
     {
         switch (state)
@@ -122,6 +132,9 @@ public class IngameRecordManager : MonoBehaviour
     public void Save()
     {
         if (!isRecording) return;
+
+        // 吸い込み途中の資源も、記録を止める前に数える。
+        EnemyGenerateManager.Inst?.FinishCollecting();
 
         var stage = StageTimeManager.Inst;
         if (stage != null)

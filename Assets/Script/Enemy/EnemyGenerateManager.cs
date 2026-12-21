@@ -45,8 +45,12 @@ public class EnemyGenerateManager : MonoBehaviour
     {
         switch (state)
         {
-            case GameStateType.InGame_Ready:
             case GameStateType.InGame_End:
+                // ランの記録を確定する前に、吸い込み途中の分を数える（購読の順番によらず、記録中に入るように）。
+                FinishCollecting();
+                Clear();
+                break;
+            case GameStateType.InGame_Ready:
             case GameStateType.Title:
             case GameStateType.OutGame:
                 Clear();
@@ -83,6 +87,18 @@ public class EnemyGenerateManager : MonoBehaviour
         resource.PlayAppear();
         resourceActive.Add(resource);
         return resource;
+    }
+
+    /// <summary>吸い込まれている途中の資源を、動きの終わりを待たずに数える。ランが終わるときに、片付けの前に呼ぶ。</summary>
+    public void FinishCollecting()
+    {
+        if (resourceActive.Count == 0) return;
+        var snapshot = resourceActive.ToArray();
+        for (int i = 0; i < snapshot.Length; i++)
+        {
+            if (snapshot[i] != null && snapshot[i].isCollecting)
+                snapshot[i].FinishCollectNow();
+        }
     }
 
     public void Clear()

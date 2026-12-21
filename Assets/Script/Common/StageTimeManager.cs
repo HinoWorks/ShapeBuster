@@ -101,6 +101,8 @@ public class StageTimeManager : MonoBehaviour
         isStageCleared = true;
         isTimeRunning = false;
         stageTime = stageMaxTime;
+        // 片付ける前に、吸い込み途中の資源を数える（このあとのクリアの通知で、ランの記録を確定するため）。
+        EnemyGenerateManager.Inst?.FinishCollecting();
         EnemyGenerateManager.Inst?.Clear();
         // 段 14（アジト）を攻略した：クリアの記録は残さず、バッドエンドへ（LevelDesign/TrueStory.md の 11 章）。
         bool revenge = EndingRuntime.InRevengeStage && !EndingRuntime.RevengeCleared;

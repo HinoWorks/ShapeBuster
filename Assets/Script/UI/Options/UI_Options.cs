@@ -116,11 +116,15 @@ public class UI_Options : MonoBehaviour
     }
 
     #region -- 開く・閉じる --
-    /// <summary>オプションを開いてよい場面か。タイトルとアウトゲームだけ。画面の切り替え中やワクチンの演出中は開かない。</summary>
+    /// <summary>
+    /// オプションを開いてよい場面か。タイトルとアウトゲームだけ。画面の切り替え中と、演出の間（ワクチン・結末・オープニング）は開かない。
+    /// 結末の確認は Esc で閉じるので、同じ Esc でオプションまで開かないようにする。
+    /// </summary>
     public static bool CanOpen()
     {
         var watcher = GameWatcher.Inst;
-        if (watcher == null || watcher.IsChangingScreen || VaccineEnding.Playing) return false;
+        if (watcher == null || watcher.IsChangingScreen) return false;
+        if (VaccineEnding.Playing || EndingFlow.Playing || StoryIntro.Playing) return false;
         var state = watcher.currentGameState;
         return state == GameStateType.Title || state == GameStateType.OutGame;
     }

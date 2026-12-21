@@ -2020,6 +2020,8 @@ public class BlockSession : MonoBehaviour
         {
             if (aiming && released)
                 ReleaseAim();
+            else if (aiming)
+                CancelAim();
             return;
         }
 
@@ -2132,6 +2134,22 @@ public class BlockSession : MonoBehaviour
         var circle = ball.GetComponentInChildren<CircleCollider2D>();
         if (circle == null) return BallDiameter * 0.5f;
         return circle.radius * Mathf.Abs(circle.transform.lossyScale.x);
+    }
+
+    /// <summary>
+    /// 離したことを取りこぼしたとき（押したまま Alt+Tab などでウィンドウを離れたとき）に、撃たずに狙いをやめる。
+    /// そのままだと、狙ったままの状態とカーソルの固定が残る。
+    /// </summary>
+    void CancelAim()
+    {
+        var ball = aimingBall;
+        aiming = false;
+        aimingBall = null;
+        pinCursorUi = false;
+        if (ball != null)
+            ball.SetVisible(false);
+        aimGuide?.Hide();
+        aimGuide?.CancelLaunch();
     }
 
     void ReleaseAim()

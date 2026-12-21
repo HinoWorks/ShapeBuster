@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using System;
 using System.Numerics;
+using System.Globalization;
 using DG.Tweening;
 
 public enum ResourceType
@@ -77,32 +78,32 @@ public class StaticManager : MonoBehaviour
         else if (_coin / Get_Num(6) < 1)
         {
             float st_coin = (float)(_coin / Get_Num(2)) / 10f;
-            return (st_coin.ToString("f1") + "K");
+            return (st_coin.ToString("f1", CultureInfo.InvariantCulture) + "K");
         }
         else if (_coin / Get_Num(9) < 1)
         {
             float st_coin = (float)(_coin / Get_Num(5)) / 10f;
-            return (st_coin.ToString("f1") + "M");
+            return (st_coin.ToString("f1", CultureInfo.InvariantCulture) + "M");
         }
         else if (_coin / Get_Num(12) < 1)
         {
             float st_coin = (float)(_coin / Get_Num(8)) / 10f;
-            return (st_coin.ToString("f1") + "B");
+            return (st_coin.ToString("f1", CultureInfo.InvariantCulture) + "B");
         }
         else if (_coin / Get_Num(15) < 1)
         {
             float st_coin = (float)(_coin / Get_Num(11)) / 10f;
-            return (st_coin.ToString("f1") + "T");
+            return (st_coin.ToString("f1", CultureInfo.InvariantCulture) + "T");
         }
         else if (_coin / Get_Num(18) < 1)
         {
             float st_coin = (float)(_coin / Get_Num(14)) / 10f;
-            return (st_coin.ToString("f1") + "Q");
+            return (st_coin.ToString("f1", CultureInfo.InvariantCulture) + "Q");
         }
         else
         {
             float st_coin = (float)(_coin / Get_Num(17)) / 10f;
-            return (st_coin.ToString("f1") + "Qa");
+            return (st_coin.ToString("f1", CultureInfo.InvariantCulture) + "Qa");
         }
     }
 
@@ -120,37 +121,37 @@ public class StaticManager : MonoBehaviour
     {
         if (_coin / Get_Num(3) < 1)
         {
-            return (float.Parse(_coin.ToString("f1")), "", 0);
+            return (float.Parse(_coin.ToString("f1", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture), "", 0);
         }
         else if (_coin / Get_Num(6) < 1)
         {
             float st_coin = (float)(_coin / Get_Num(2)) / 10f;
-            return (float.Parse(st_coin.ToString("f1")), "K", 3);
+            return (float.Parse(st_coin.ToString("f1", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture), "K", 3);
         }
         else if (_coin / Get_Num(9) < 1)
         {
             float st_coin = (float)(_coin / Get_Num(5)) / 10f;
-            return (float.Parse(st_coin.ToString("f1")), "M", 6);
+            return (float.Parse(st_coin.ToString("f1", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture), "M", 6);
         }
         else if (_coin / Get_Num(12) < 1)
         {
             float st_coin = (float)(_coin / Get_Num(8)) / 10f;
-            return (float.Parse(st_coin.ToString("f1")), "B", 9);
+            return (float.Parse(st_coin.ToString("f1", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture), "B", 9);
         }
         else if (_coin / Get_Num(15) < 1)
         {
             float st_coin = (float)(_coin / Get_Num(11)) / 10f;
-            return (float.Parse(st_coin.ToString("f1")), "T", 12);
+            return (float.Parse(st_coin.ToString("f1", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture), "T", 12);
         }
         else if (_coin / Get_Num(18) < 1)
         {
             float st_coin = (float)(_coin / Get_Num(14)) / 10f;
-            return (float.Parse(st_coin.ToString("f1")), "q", 15);
+            return (float.Parse(st_coin.ToString("f1", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture), "q", 15);
         }
         else
         {
             float st_coin = (float)(_coin / Get_Num(17)) / 10f;
-            return (float.Parse(st_coin.ToString("f1")), "Qa", 18);
+            return (float.Parse(st_coin.ToString("f1", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture), "Qa", 18);
         }
 
     }

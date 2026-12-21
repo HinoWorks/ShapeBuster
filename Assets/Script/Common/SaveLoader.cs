@@ -299,6 +299,7 @@ public class SaveLoader : MonoBehaviour
             VaccineRuntime.Flush();
             ForgottenRuntime.Flush();
             EndingRuntime.Flush();
+            PlayTimeRecord.Flush();
             FlushQueue();
         }
     }
@@ -700,20 +701,20 @@ public class SaveLoader : MonoBehaviour
     }
 
     /// <summary>
-    /// 未登録なら一覧へ追加して保存する。破損時は書かない。
+    /// 未登録なら一覧へ追加して保存する。破損時は一覧に足すだけで、ディスクには書かない。
     /// </summary>
     private void SaveTutorialShown(int _index)
     {
+        if (tutorialShownIndices == null) tutorialShownIndices = new List<int>();
+        if (tutorialShownIndices.Contains(_index)) return;
+
+        // 壊れた記録の上には書かないが、手元の一覧には足して、この起動の間は同じ案内を出さない。
+        tutorialShownIndices.Add(_index);
         if (tutorialLoadFailed)
         {
             Debug.LogError("Skip tutorial save because loaded data is corrupt.");
             return;
         }
-
-        if (tutorialShownIndices == null) tutorialShownIndices = new List<int>();
-        if (tutorialShownIndices.Contains(_index)) return;
-
-        tutorialShownIndices.Add(_index);
         ES3.Save(KEY_TUTORIAL_SHOWN, tutorialShownIndices);
     }
 

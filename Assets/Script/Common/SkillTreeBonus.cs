@@ -439,9 +439,16 @@ public static class SkillTreeBonus
         };
     }
 
+    /// <summary>
+    /// 1 回のダメージの上限。ブロックの HP の上限（BlockSession.MaxBlockHp）と同じ。
+    /// これより大きいと int を超えて 1 になるので止める（あとで倍率を掛けても int を超えないよう、int の上限の半分より下）。
+    /// </summary>
+    public const int MaxDamage = BlockSession.MaxBlockHp;
+
     public static int RoundDamage(float value)
     {
-        if (value <= 0f) return 0;
+        if (float.IsNaN(value) || value <= 0f) return 0;
+        if (value >= MaxDamage) return MaxDamage;
         return Math.Max(0, (int)Math.Round(value, MidpointRounding.AwayFromZero));
     }
 

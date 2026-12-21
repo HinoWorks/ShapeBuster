@@ -748,7 +748,7 @@ public class BlockPiece : MonoBehaviour
             BestiaryRuntime.NotifyHit(BestiaryId);
         // もぐもぐボス：食べている間は、口が弱点になる。
         if (Eats && eatenBall != null && InMouth(worldPoint))
-            damage = Mathf.Max(1, Mathf.RoundToInt(damage * Mathf.Max(1f, bossEatWeakRate)));
+            damage = Mathf.Max(1, SkillTreeBonus.RoundDamage(damage * Mathf.Max(1f, bossEatWeakRate)));
         if (RejectsArmor(worldPoint))
         {
             PlayPlateDeflect(worldPoint);
@@ -1333,6 +1333,8 @@ public class BlockPiece : MonoBehaviour
 
         PulseRegenMark();
         if (regenDelay <= 0f || !IsAlive || solid || breaking) return;
+        // 場が止まっている間（画面の幕・デッドラインに着いたあとの止め・片付け）は、時計を進めない。
+        if (session != null && !session.FieldMoving) return;
         if (!MissingDurability())
         {
             regenTimer = 0f;
@@ -1429,6 +1431,8 @@ public class BlockPiece : MonoBehaviour
     void TickGhost()
     {
         if (!Ghosts || !IsAlive || breaking) return;
+        // 場が止まっている間（画面の幕・デッドラインに着いたあとの止め・片付け）は、時計を進めない。
+        if (session != null && !session.FieldMoving) return;
 
         float dt = Time.deltaTime;
         float cycle = GhostCycle;
@@ -1481,6 +1485,8 @@ public class BlockPiece : MonoBehaviour
     void TickStep()
     {
         if (!StepsDown || !IsAlive || breaking || session == null) return;
+        // 場が止まっている間（画面の幕・デッドラインに着いたあとの止め・片付け）は、時計を進めない。
+        if (!session.FieldMoving) return;
 
         if (stepOffset > 0f)
         {
@@ -2475,6 +2481,8 @@ public class BlockPiece : MonoBehaviour
     void TickBossHeal()
     {
         if (!BossHeals || !IsAlive || breaking) return;
+        // 場が止まっている間（画面の幕・デッドラインに着いたあとの止め・片付け）は、時計を進めない。
+        if (session != null && !session.FieldMoving) return;
 
         InvalidateFill();
         if (bossHealStunLeft > 0f)

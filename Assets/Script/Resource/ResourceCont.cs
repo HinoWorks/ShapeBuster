@@ -358,15 +358,32 @@ public class ResourceCont : MonoBehaviour
                 if (inPool) return;
                 // 価値が高いほど、大きく低い音にする。
                 SoundManager.SE(SEType.ResourceCollect, 1f + 0.25f * Tier, 1f - 0.12f * Tier);
-                if (IsHate)
-                    EndingRuntime.GainHate(Value);
-                else
-                    GameEvent.UI.PublishResourceMod_Ingame(ResourceType, Value);
+                Grant();
                 var effects = owner != null ? owner.Effects : null;
                 if (effects != null && effects.Labels != null)
                     effects.Labels.Show(ResourceType, Value, towardCollector, collector, IsHate);
                 Release();
             });
+    }
+
+    /// <summary>拾った分を入れる。</summary>
+    void Grant()
+    {
+        if (IsHate)
+            EndingRuntime.GainHate(Value);
+        else
+            GameEvent.UI.PublishResourceMod_Ingame(ResourceType, Value);
+    }
+
+    /// <summary>
+    /// 吸い込まれている途中なら、動きの終わりを待たずに数えてプールへ戻す。ランが終わって場を片付ける前に呼ぶ。
+    /// 片付け（Release）で動きを止めると、終わりで数える処理が呼ばれず、拾った分が入らないため。音と数字の表示は出さない。
+    /// </summary>
+    public void FinishCollectNow()
+    {
+        if (inPool || !isCollecting) return;
+        Grant();
+        Release();
     }
 
     /// <summary>塊を粒にほどく。まだ粒が集まっている途中なら、その粒がそのまま付いてくるので何もしない。</summary>

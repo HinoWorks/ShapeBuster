@@ -47,7 +47,7 @@ public class GameWatcher : MonoBehaviour
     {
         if (state != GameStateType.Title && !GameParamManager.isInitEnd)
         {
-            SetGameStateWhenReady(state);
+            SetGameStateWhenReady(state).Forget();
             return;
         }
 
@@ -101,7 +101,8 @@ public class GameWatcher : MonoBehaviour
         }
     }
 
-    async void SetGameStateWhenReady(GameStateType state)
+    // async void だと、終了で待ちがキャンセルされたときに例外がログに出る。UniTaskVoid はキャンセルを黙って捨てる。
+    async UniTaskVoid SetGameStateWhenReady(GameStateType state)
     {
         await UniTask.WaitUntil(() => GameParamManager.isInitEnd, cancellationToken: this.GetCancellationTokenOnDestroy());
         ApplyState(state);
@@ -145,10 +146,10 @@ public class GameWatcher : MonoBehaviour
     {
         int version = ++ingameReadyVersion;
         GameParamManager.Init_IngameStart();
-        EnterIngame(version);
+        EnterIngame(version).Forget();
     }
 
-    async void EnterIngame(int version)
+    async UniTaskVoid EnterIngame(int version)
     {
         await UniTask.Delay(IngameReadyDelayMs, DelayType.UnscaledDeltaTime, cancellationToken: this.GetCancellationTokenOnDestroy());
         if (version != ingameReadyVersion) return;
