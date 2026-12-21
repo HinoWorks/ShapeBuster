@@ -6,6 +6,9 @@
   出力は Assets/Texture/UI/Cursor/ui_cursor_cross.png（照準の「×」、pf_ui_CursorBase）
         と ui_cursor_ring.png（「○」、pf_ui_blockCursorInfo の Image）。
   確認用に 8 倍に拡大した一覧を IconGen/_preview_cursor.png に出す。
+python3 IconGen/cursor_icons.py dot
+  インゲームの真ん中の点（OS のカーソルの絵、16x16 の実寸）を
+  Assets/Resources/Cursor/ui_cursor_dot.png と ui_cursor_dot_blocked.png（発射できないときの赤）に出す。
 """
 import math
 import os
@@ -71,6 +74,48 @@ def ring():
     return outline(img)
 
 
+# ---- インゲームの真ん中の点（OS のカーソルの絵） ----
+# 輪と×はゲームの中で描くので少し遅れて付いてくる。狙う点そのものは OS に描かせて、手の動きにすぐ付いてこさせる。
+# OS のカーソルは引き伸ばされないので、輪と同じ 1 ドット 4px で、実寸の 16x16 に描く。中心がホットスポット（8, 8）。
+DOT_PX = 4
+DOT_OUT_DIR = "Assets/Resources/Cursor"
+BLOCKED = (255, 71, 71)          # UI_BlockCursorInfo.BlockedColor と同じ（発射できないとき）
+
+
+def dot(tint=None):
+    """2x2 ドットの点に、1 ドットの輪郭。光は左上から。"""
+    cells = {(0, 0): HI, (1, 0): BASE, (0, 1): BASE, (1, 1): SHADE}
+    size = 4 * DOT_PX
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(size):
+        for x in range(size):
+            cx, cy = x // DOT_PX - 1, y // DOT_PX - 1
+            if (cx, cy) in cells:
+                c = cells[(cx, cy)]
+                if tint:
+                    c = tuple(c[i] * tint[i] // 255 for i in range(3)) + (255,)
+                px[x, y] = c
+            else:
+                px[x, y] = OUT
+    # 四隅の 1 ドットは削って丸く見せる
+    for bx, by in ((0, 0), (3, 0), (0, 3), (3, 3)):
+        for y in range(by * DOT_PX, (by + 1) * DOT_PX):
+            for x in range(bx * DOT_PX, (bx + 1) * DOT_PX):
+                px[x, y] = (0, 0, 0, 0)
+    return img
+
+
+def main_dot():
+    """python3 IconGen/cursor_icons.py dot：真ん中の点だけを書き出す。"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    os.chdir(os.path.dirname(here))
+    os.makedirs(DOT_OUT_DIR, exist_ok=True)
+    dot().save(os.path.join(DOT_OUT_DIR, "ui_cursor_dot.png"))
+    dot(BLOCKED).save(os.path.join(DOT_OUT_DIR, "ui_cursor_dot_blocked.png"))
+    print("ok")
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     os.chdir(os.path.dirname(here))
@@ -88,4 +133,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "dot":
+        main_dot()
+    else:
+        main()

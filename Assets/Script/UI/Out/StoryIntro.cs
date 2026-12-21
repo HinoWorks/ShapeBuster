@@ -13,11 +13,16 @@ using UnityEngine.UI;
 /// 画面の幕が閉じきったところで黒を消し、幕が開くとインゲームが見える。そうでなければ黒を明るく戻す。
 /// 出したことは SaveLoader の「出したチュートリアル」の番号 <see cref="ShownIndex"/> に残す。
 /// すでに段をクリアしたことのあるセーブでは出さない。文の出し方はワクチンのそのあとの日記と同じ（VaccineEnding.PlayLines）。
+/// 同じ見せ方で、思い出して落ちたあと初めてタイトルの Start を押したときの一言（revenge.intro1〜）も出す（<see cref="PlayRevenge"/>）。
+/// こちらは <see cref="RevengeShownIndex"/> に残し、「選んだ日に戻る」で消す（もう一度思い出したら、また出す）。
 /// </summary>
 public static class StoryIntro
 {
     /// <summary>SaveLoader の IsTutorialShown／Request_SaveTutorialShown で使う番号。</summary>
     public const int ShownIndex = 1000;
+    /// <summary>思い出したあとの一言を出したか。TutorialHints の 1001〜1003 の次。</summary>
+    public const int RevengeShownIndex = 1004;
+    const int RevengeLines = 1;
     // 画面の幕（TransitionCurtain は 32000）より下、ほかの UI より上。
     const int SortingOrder = 31000;
     const int Lines = 3;
@@ -49,13 +54,29 @@ public static class StoryIntro
         }
     }
 
+    /// <summary>思い出して（段 14 を終える前）、まだ一言を出していない。</summary>
+    public static bool RevengeShouldPlay
+    {
+        get
+        {
+            var save = SaveLoader.Inst;
+            if (save == null) return false;
+            return EndingRuntime.Remembered && !EndingRuntime.RevengeCleared && !save.IsTutorialShown(RevengeShownIndex);
+        }
+    }
+
     /// <summary>演出を始める。暗転したところで next を呼ぶ。始められたら true。</summary>
-    public static bool Play(Action next)
+    public static bool Play(Action next) => Begin(next, "story.intro", Lines, ShownIndex);
+
+    /// <summary>思い出したあとの一言を出す。暗転したところで next を呼ぶ。始められたら true。</summary>
+    public static bool PlayRevenge(Action next) => Begin(next, "revenge.intro", RevengeLines, RevengeShownIndex);
+
+    static bool Begin(Action next, string keyPrefix, int lines, int shownIndex)
     {
         if (Playing) return false;
         var watcher = GameWatcher.Inst;
         if (watcher == null || watcher.IsChangingScreen) return false;
-        PlayAsync(next).Forget();
+        PlayAsync(next, keyPrefix, lines, shownIndex).Forget();
         return true;
     }
 
@@ -84,12 +105,12 @@ public static class StoryIntro
         return first == int.MaxValue ? 0 : first;
     }
 
-    static async UniTaskVoid PlayAsync(Action next)
+    static async UniTaskVoid PlayAsync(Action next, string keyPrefix, int lineCount, int shownIndex)
     {
         Playing = true;
         // 途中で閉じても、次の起動でまた出ないように先に記録する。
         if (SaveLoader.Inst != null)
-            SaveLoader.Inst.Request_SaveTutorialShown(ShownIndex);
+            SaveLoader.Inst.Request_SaveTutorialShown(shownIndex);
 
         var root = BuildCanvas(out var black);
         var token = root.GetCancellationTokenOnDestroy();
@@ -103,7 +124,7 @@ public static class StoryIntro
             black.color = Color.black;
             await VaccineEnding.Wait(BlackHold, token);
 
-            await VaccineEnding.PlayLines(root.transform, "story.intro", Lines, token);
+            await VaccineEnding.PlayLines(root.transform, keyPrefix, lineCount, token);
 
             nextCalled = true;
             next?.Invoke();

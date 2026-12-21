@@ -323,6 +323,8 @@ public class UI_OutGameManager : MonoBehaviour
     {
         // 初めて Start を押したときは、物語の始まりの文を出してから進む。
         if (StoryIntro.Playing) return;
+        // 思い出したあとは町の段へは行けない（ボタンも UI_NormalStartButton が隠している）。
+        if (EndingRuntime.Remembered) return;
         if (StoryIntro.ShouldPlay && StoryIntro.Play(OpenIngame)) return;
         OpenIngame();
     }

@@ -4,7 +4,9 @@
 
 ## 今あるファイル
 
-なし（復讐のツリーの Revenge シート、Locale の `revenge.13`・`revenge.14`、ワクチン①・②の文言の直しは、2026-12-20 にシートへ反映済み。結末の分岐の SkillBase・SkillCost・Locale は 2026-12-19 に反映済みで、9990・9991 の値段は FF 1）。
+なし。
+
+これまでの分（「選んだ日に戻る」の確認を 2 つに分けた `ending.restore.confirm`・`ending.restore.lost` と、思い出したあとのタイトルの一言 `revenge.intro1` は、2026-12-21 にシートへ反映済み。「アジトへ」ボタンと、にくしみの説明の Locale 3 行は、2026-12-20 にシートへ反映済み。復讐のツリーの Revenge シート、Locale の `revenge.13`・`revenge.14`、ワクチン①・②の文言の直しは、2026-12-20 にシートへ反映済み。結末の分岐の SkillBase・SkillCost・Locale は 2026-12-19 に反映済みで、9990・9991 の値段は FF 1）。
 
 ## 使い方
 

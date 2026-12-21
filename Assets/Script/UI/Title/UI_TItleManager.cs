@@ -47,6 +47,8 @@ public class UI_TItleManager : MonoBehaviour
         // 初めてのプレイは、物語の始まりの文を出してから、アウトゲームを通らずに最初の段を始める。
         if (StoryIntro.Playing) return;
         if (StoryIntro.ShouldPlay && StoryIntro.Play(StoryIntro.StartFirstStage)) return;
+        // 思い出して落ちたあと、初めて Start を押したときは、アジトへ向かうことを匂わせる一言を出してからアウトゲームへ。
+        if (StoryIntro.RevengeShouldPlay && StoryIntro.PlayRevenge(() => GameWatcher.Inst.ChangeScreen(GameStateType.OutGame))) return;
         // アウトゲームへも、ほかの画面の切り替えと同じ幕を通す。
         GameWatcher.Inst.ChangeScreen(GameStateType.OutGame);
     }

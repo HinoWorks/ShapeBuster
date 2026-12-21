@@ -1065,6 +1065,98 @@ def lab_top(cured, variant):
     return cv
 
 
+# ---- アジト（上から。段 14、思い出したあとだけ） ----
+# 大人たちのアジト。町の道路に面した高い塀、窓の大きな建物、黒い車の並ぶ中庭。
+# before はワクチン②を撒く前：夜。地面は暗いワイン色、窓と灯りは赤い。
+# after は撒いたあと：蛍光灯の白い光。地面はつめたい灰色、窓は白っぽい。だれもいない、ただの建物になる。
+# （この場所だけ、before / after の切り替えは本編のワクチンではなく、裏のスキルツリーのワクチン②で決まる）
+HIDE_GROUND = {"before": (52, 34, 40, 255), "after": (84, 86, 92, 255)}
+HIDE_GROUND_DOT = {"before": (60, 40, 46, 255), "after": (92, 94, 100, 255)}
+HIDE_WALL = {"before": {"base": (66, 46, 52, 255), "cap": (84, 60, 66, 255)},
+             "after": {"base": (112, 114, 120, 255), "cap": (130, 132, 138, 255)}}
+HIDE_ROOF = {"before": (40, 28, 34, 255), "after": (96, 98, 104, 255)}
+HIDE_ROOF_EDGE = {"before": (30, 20, 26, 255), "after": (78, 80, 86, 255)}
+HIDE_WIN = {"before": (122, 40, 46, 255), "after": (158, 166, 172, 255)}
+HIDE_WIN_GLOW = {"before": (64, 28, 34, 255), "after": (118, 124, 132, 255)}
+HIDE_WIN_DARK = {"before": (28, 18, 24, 255), "after": (84, 88, 96, 255)}
+HIDE_LAMP = {"before": (190, 60, 56, 255), "after": (214, 220, 224, 255)}
+HIDE_LAMP_GLOW = {"before": (96, 36, 40, 255), "after": (150, 156, 162, 255)}
+HIDE_CAR = (24, 22, 28, 255)
+HIDE_CAR_HI = (44, 40, 50, 255)
+HIDE_CAR_GLASS = {"before": (54, 36, 44, 255), "after": (120, 132, 144, 255)}
+HIDE_WIRE = (40, 36, 42, 255)
+
+
+def hideout_frame(cv, phase):
+    """額縁（左右で同じ）：中庭の舗装（x 52〜59）、内側の低い塀（x 60〜63）と灯り（x 61、周期 24）。"""
+    td_fill(cv, 52, 59, HIDE_GROUND[phase], HIDE_GROUND_DOT[phase], 5)
+    wall = HIDE_WALL[phase]
+    cv.rect(60, 0, 63, TH - 1, wall["base"])
+    cv.rect(60, 0, 60, TH - 1, wall["cap"])
+    for y in range(6, TH, 24):
+        glow_dot(cv, 61, y, HIDE_LAMP[phase], HIDE_LAMP_GLOW[phase], 1)
+
+
+def hide_car(cv, x, y, phase):
+    """上から見た黒い車（幅 5、長さ 9。前が上）。"""
+    pts = set()
+    for yy in range(y, y + 9):
+        for xx in range(x, x + 5):
+            if (yy in (y, y + 8)) and xx in (x, x + 4):
+                continue
+            cv.put(xx, yy, HIDE_CAR_HI if xx == x else HIDE_CAR)
+            pts.add((xx, yy))
+    cv.rect(x + 1, y + 2, x + 3, y + 3, HIDE_CAR_GLASS[phase])   # 前の窓
+    cv.rect(x + 1, y + 6, x + 3, y + 6, HIDE_CAR_GLASS[phase])   # 後ろの窓
+    shadow_of(cv, pts, 1, 1)
+
+
+def hideout_top(cured, variant):
+    """左の帯の絵（右の端がフィールド側）。外から順に、町の道路・高い塀と有刺鉄線・アジトの屋根と窓・中庭の黒い車・内側の塀。"""
+    phase = "after" if cured else "before"
+    cv = Canvas(TW, TH)
+    td_road(cv)
+    # 高い塀（x 12〜17）。上に有刺鉄線（x 15）
+    wall = HIDE_WALL[phase]
+    cv.rect(12, 0, 17, TH - 1, wall["base"])
+    cv.rect(12, 0, 13, TH - 1, wall["cap"])
+    for y in range(TH):
+        if y % 2 == 0:
+            cv.put(15, y, HIDE_WIRE)
+    # 塀と建物のすき間（地面）
+    td_fill(cv, 18, 20, HIDE_GROUND[phase], HIDE_GROUND_DOT[phase], 5)
+    # アジトの屋根（x 21〜49）。左の帯は 1 棟が縦に続き、右の帯は 2 棟に分かれて中庭が見える。
+    roof, edge = HIDE_ROOF[phase], HIDE_ROOF_EDGE[phase]
+    blocks = [(0, TH - 1)] if variant == 0 else [(4, 40), (52, 90)]
+    g = rnd("hideout", variant)
+    for y0, y1 in blocks:
+        cv.rect(21, y0, 49, y1, roof)
+        cv.rect(21, y0, 21, y1, edge)
+        cv.rect(49, y0, 49, y1, edge)
+        if variant == 1:
+            cv.rect(21, y0, 49, y0, edge)
+            cv.rect(21, y1, 49, y1, edge)
+            shadow_of(cv, {(x, y1) for x in range(21, 50)}, 0, 1)
+        # 天窓（3 列、周期 10）。撒く前は赤く、ところどころ暗い。撒いたあとは白い蛍光灯。
+        for y in range(y0 + 3, y1 - 3, 10):
+            for x in (26, 33, 40):
+                dark = g.random() < 0.25
+                if dark and not cured:
+                    cv.rect(x, y, x + 3, y + 4, HIDE_WIN_DARK[phase])
+                    continue
+                cv.rect(x - 1, y - 1, x + 4, y + 5, HIDE_WIN_GLOW[phase])
+                cv.rect(x, y, x + 3, y + 4, HIDE_WIN[phase])
+    if variant == 1:
+        # 2 棟のあいだの中庭に、黒い車を 1 台
+        cv.rect(21, 41, 49, 51, HIDE_GROUND[phase])
+        hide_car(cv, 30, 42, phase)
+    # 中庭（額縁の内側）に、黒い車を縦に並べる
+    hideout_frame(cv, phase)
+    for y in ((10, 58) if variant == 0 else (30, 78)):
+        hide_car(cv, 53, y, phase)
+    return cv
+
+
 # ---- 右の帯の中身（額縁は左と同じ。その内側を左と変える） ----
 SAKURA = {"base": (164, 116, 136, 255), "hi": (190, 144, 164, 255)}
 SOTOBA = (110, 96, 78, 255)
@@ -1374,6 +1466,7 @@ TOP_PLACES = {
     "river_top": (_left(river_top), _flipped(riverbank_top)),
     "shrine_top": (_left(shrine_top), _flipped(cemetery_top)),
     "lab_top": (_left(lab_top), _flipped(tankyard_top)),
+    "hideout_top": (_left(hideout_top), _right(hideout_top)),
 }
 
 

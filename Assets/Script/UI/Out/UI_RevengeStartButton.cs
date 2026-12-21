@@ -17,6 +17,8 @@ public class UI_RevengeStartButton : MonoBehaviour
         GameEvent.GameState.SetGameState
             .Subscribe(state => { if (state == GameStateType.OutGame) Refresh(); })
             .AddTo(this);
+        // 「選んだ日に戻る」やデバッグで結末が変わったときも、すぐ出し入れする（いつもの Start と入れ替わる）。
+        EndingRuntime.Changed.Subscribe(_ => Refresh()).AddTo(this);
         Refresh();
     }
 

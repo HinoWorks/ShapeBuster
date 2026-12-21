@@ -2604,3 +2604,6 @@ MonoBehaviour:
   - key: revenge.currency.source
     ja: "\u5165\u624B\uFF1A\u30A2\u30B8\u30C8\u306E\u5927\u4EBA\u305F\u3061\u3092\u5012\u3059\u3002"
     en: 'Get: defeat the grown-ups in the hideout.'
+  - key: revenge.intro1
+    ja: "\u3042\u306E\u5927\u4EBA\u305F\u3061\u306F\u3001\u8A31\u3055\u306A\u3044\u3002"
+    en: Those grown-ups will not be forgiven.

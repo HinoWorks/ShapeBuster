@@ -393,6 +393,9 @@ public static class EndingFlow
                 await VaccineEnding.Wait(0.25f, token);
 
                 EndingRuntime.Restore();
+                // もう一度思い出したときに、タイトルの一言をまた出す。
+                if (SaveLoader.Inst != null)
+                    SaveLoader.Inst.Request_ForgetTutorials(StoryIntro.RevengeShownIndex);
                 if (SaveLoader.Inst != null)
                     SaveLoader.Inst.SaveNow();
                 onRestored?.Invoke();

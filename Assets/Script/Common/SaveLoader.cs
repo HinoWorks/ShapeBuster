@@ -718,7 +718,7 @@ public class SaveLoader : MonoBehaviour
     }
 
     /// <summary>
-    /// 指定したチュートリアルを、まだ出していないことにする（デバッグ用）。破損時は書かない。
+    /// 指定したチュートリアルを、まだ出していないことにする（デバッグ用と、「選んだ日に戻る」で思い出したあとの一言を戻すとき）。破損時は書かない。
     /// </summary>
     public void Request_ForgetTutorials(params int[] _indices)
     {

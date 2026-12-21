@@ -565,3 +565,46 @@ F を押して発射場所が決まったとき、今までは音が鳴ってい
 | `BossSpit`（125） | 食べたボールを吐き出した | `SE_RegenHeal` | 同じ |
 
 - 音はユーザーが選ぶ。仮の音は Inspector で差し替える。食べるのは「ぱくっ」、吐き出すのは「ぽん」のような、短く柔らかい音が合う。
+
+## 8. 思い出したあと（バッドの道）の BGM と、復讐のツリーの音（2026-12-21）
+
+### BGM の候補
+
+思い出すを選んだあと（`EndingRuntime.Remembered`）に流す、不穏で静かな曲。Web で調べた結果で、曲はまだ聴いていない（印象はタイトル・説明からの判断）。今の BGM（HoliznaCC0 の lo-fi）とのつながりを考えて、同じ作者の曲を第一候補にした。
+
+| 候補 | 出どころ・ライセンス | ねらい |
+|---|---|---|
+| **HoliznaCC0 のアルバム「Gamer Soundtrack: Haunted Mansion」**<br>https://freemusicarchive.org/music/holiznacc0/gamer-soundtrack-haunted-mansion | Free Music Archive、CC0（クレジット不要）。曲目は未確認 | 今の BGM と同じ作者なので、音色のつながりを保ったまま暗くできる |
+| HoliznaCC0「The Edge Of Nowhere」（アルバム A Small Town On Pluto）<br>https://freemusicarchive.org/music/holiznacc0/a-small-town-on-pluto/the-edge-of-nowhere-2 | 同上、CC0 | 題名どおりの、何もない場所の寂しさ。不穏さの強さは未確認 |
+| HoliznaCC0「Three Feet Of Snow」（アルバム Depression）<br>https://freemusicarchive.org/music/holiznacc0/depression/three-feet-of-snow | 同上、CC0 | 沈んだ静けさ。アルバム名から暗い曲と推測（未確認） |
+| かずち「Flutter」（OpenTracks） | OpenTracks（旧 DOVA-SYNDROME）。クレジット不要 | 静かで寂しく、少し怪しいアンビエント。説明のうえでは一番ねらいに近い。曲のページは未確認（アンビエントの一覧から探す）<br>https://opentracks.com/en/bgm/category/ambient/ |
+| kinono「不穏な空気」<br>https://opentracks.com/en/bgm/detail/8913 | OpenTracks。クレジット不要 | どこか不穏で切ないピアノ。チルさを残せる |
+| epb9000「Creepy Ambient Loop」<br>https://opengameart.org/content/creepy-ambient-loop | OpenGameArt、CC0 | 低い音とビブラフォン・オルゴール。復讐のツリーの音（オルゴール）とそろう。ループ用 |
+| MAKOOTO「不穏ROOM」<br>https://opentracks.com/bgm/detail/9957 | OpenTracks。クレジット不要 | 静けさの中でじわじわ来る不気味さ。ループ、90bpm。少しホラー寄り |
+
+- おすすめの組み方：アウトゲームは Holizna の暗い曲かかずち「Flutter」、段 14 のインゲームはもう少し緊張のある「不穏な空気」か「Creepy Ambient Loop」。
+- ワクチン②のあと（段 14 の敵が人になる）は、音を減らす（BGM の音量を下げる、こもらせる）と空しさが出る。今の `BGMSetting` の `muffle` で作れる。
+- 曲は `SO_SoundData` の `rememberTracks` に入れる（2026-12-21 に仕組みを作った）。思い出したあとは、場面によらずこの一覧からランダムに流し、場面ごとの音量と曇りは今の `bgm` の設定を使う。タイトルとバッドエンドのあとは流さない。一覧が空なら何も流さない。
+
+### 復讐のツリーでスキルを取った音
+
+普通のツリー（`UI_Purchase`・`UI_PurchaseMax`）とは分け、`UI_RevengeLearnAll` を足した。復讐のツリーのスキルは 1 回取ると最大なので、取ったときはいつもこれが鳴る（1 つ取ったとき用の `UI_RevengeLearn`（126）は 2026-12-21 にやめた）。音は `SoundGen/revenge_gen.py` で作り、`Assets/SE/Gen/Revenge/` に書き出す。低く暗いが、大きな音・鋭い音・電子音にはしない。
+
+| ファイル | 中身 | 今の割り当て |
+|---|---|---|
+| `SE_Revenge_D_heart_only` | くぐもった心臓の音（どくん・どくん）だけ | `UI_RevengeLearnAll` |
+| `SE_Revenge_E_reveal` | 低く外れたオルゴールの 1 音を、こもらせて短く | `UI_RevengeReveal` |
+| `SE_Revenge_E2_reveal_heart` | 小さな心臓の音 1 拍 | 候補（`UI_RevengeReveal`） |
+| `SE_Revenge_C_box` | 音程の少し外れたオルゴールが、短調で 2 音下がる | 候補 |
+| `SE_Revenge_C_box_all` | 同じオルゴールが 4 音下がり、最後に低い鐘と心臓の音 | 候補 |
+| `SE_Revenge_A_heart` | くぐもった心臓の音（どくん・どくん）と遠くの低い鐘 | 候補 |
+| `SE_Revenge_A_heart_all` | 心臓の音が 2 回と、半音でぶつかる低い鐘 | 候補 |
+| `SE_Revenge_B_bell` | 低い鐘を 1 つ。半音ずれた音をわずかに重ねる | 候補 |
+
+スキルを取って次のノードが出てくるときの音も、普通のツリーの `UI_SkillReveal`（カリンバ）とは分け、`UI_RevengeReveal` にした（2026-12-21）。1 つ出るごとに鳴るので、続けて鳴っても耳につかないよう控えめにする。
+
+差し替えは `SO_SoundData` の `UI_RevengeLearnAll`・`UI_RevengeReveal` の項目で行う。
+
+### BGM の音量
+
+`SO_SoundData` の曲ごとの音量（`bgmTracks`・`rememberTracks` の `volume`）と、場面ごとの音量（`bgm` の `volume`）は、1.5 まで上げられる（2026-12-21）。AudioSource の音量は 1 で頭打ちなので、BGM の音源には 2.25 で割った音量を渡し、`BgmGain`（音源の後ろの増幅）で 2.25 倍に戻している。上げすぎると音が割れるので、元の曲が大きいときは 1 以下で使う。
