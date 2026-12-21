@@ -429,15 +429,29 @@ public class UI_SkillTreeManager : MonoBehaviour
         return RectTransformUtility.RectangleContainsScreenPoint(view, Mouse.current.position.ReadValue(), UiCamera());
     }
 
-    bool PointerHitsSkillUnit()
+    void RaycastUnderPointer()
     {
-        if (EventSystem.current == null || Mouse.current == null) return false;
         pointerHits.Clear();
+        if (EventSystem.current == null || Mouse.current == null) return;
         var eventData = new PointerEventData(EventSystem.current)
         {
             position = Mouse.current.position.ReadValue()
         };
         EventSystem.current.RaycastAll(eventData, pointerHits);
+    }
+
+    /// <summary>
+    /// マウスの下の一番手前の UI が、スキルツリーの画面の中にあるか（何も無ければ true）。
+    /// オプション・ステージ選択・結末の確認など、手前に別の画面が開いている間は、後ろのツリーを動かさないため。
+    /// </summary>
+    bool PointerOnTree()
+    {
+        RaycastUnderPointer();
+        return pointerHits.Count == 0 || pointerHits[0].gameObject.transform.IsChildOf(transform);
+    }
+
+    bool PointerHitsSkillUnit()
+    {
         for (int i = 0; i < pointerHits.Count; i++)
         {
             if (pointerHits[i].gameObject.GetComponentInParent<UI_SkillTreeUnit>() != null)
@@ -453,6 +467,7 @@ public class UI_SkillTreeManager : MonoBehaviour
 
         float wheel = Mouse.current.scroll.ReadValue().y;
         if (Mathf.Abs(wheel) < 0.01f) return;
+        if (!PointerOnTree()) return;
 
         RectTransformUtility.ScreenPointToLocalPointInRectangle(
             scrollContent,
@@ -480,7 +495,8 @@ public class UI_SkillTreeManager : MonoBehaviour
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
             lastMousePos = Mouse.current.position.ReadValue();
-            panBlocked = PointerHitsSkillUnit();
+            // スキルのマスの上で押したときと、手前に別の画面があるときは、ドラッグしてもツリーを動かさない。
+            panBlocked = !PointerOnTree() || PointerHitsSkillUnit();
         }
 
         if (!Mouse.current.leftButton.isPressed)
@@ -503,7 +519,7 @@ public class UI_SkillTreeManager : MonoBehaviour
     {
         if (scrollContent == null || Keyboard.current == null) return;
         if (!Keyboard.current.rKey.wasPressedThisFrame) return;
-        if (!PointerOverView()) return;
+        if (!PointerOverView() || !PointerOnTree()) return;
 
         DOTween.Kill(scrollContent);
         DOTween.To(() => scrollContent.anchoredPosition, x => scrollContent.anchoredPosition = x, Vector2.zero, 0.2f)

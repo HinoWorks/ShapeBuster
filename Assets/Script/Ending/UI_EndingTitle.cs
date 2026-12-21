@@ -220,8 +220,10 @@ public class UI_EndingTitle : MonoBehaviour
 
     void SetRestoreLabel(GameLanguage _)
     {
-        if (restoreLabel != null)
-            restoreLabel.SetText(Loc.Content("ending.restore", "選んだ日に戻る"));
+        if (restoreLabel == null) return;
+        // 複製元の「終了」と同じく、言語に合わせてフォントも替える（替えないと、英語のフォントに日本語が入って四角になる）。
+        Loc.UseFont(restoreLabel);
+        restoreLabel.SetText(Loc.Content("ending.restore", "選んだ日に戻る"));
     }
 
     void OnDestroy()

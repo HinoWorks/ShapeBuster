@@ -20,7 +20,14 @@ public class UI_ResourceCounter : MonoBehaviour, IPointerEnterHandler, IPointerE
     [SerializeField] TextMeshProUGUI tmp_resourceCount;
     [Tooltip("マウスが乗ったときに出す黄色の枠（下地の後ろに少し大きく敷いた板）。アウトゲームだけで使う")]
     [SerializeField] GameObject obj_hoverOutline;
-    private float currentResourceFloat;
+    /// <summary>今、欄に出している数（数え上げの途中ならその数）。</summary>
+    BigInteger shownCount;
+    /// <summary>数え上げの行き先。</summary>
+    BigInteger targetCount;
+    /// <summary>欄に出したときの数字の表示（K・M か指数か）。オプションで変わったら出し直す。</summary>
+    NumberNotation shownNotation;
+    Tween modTween;
+    Tween modScale;
     bool showOwnedConvert;
     bool showTooltip;
 
@@ -72,7 +79,9 @@ public class UI_ResourceCounter : MonoBehaviour, IPointerEnterHandler, IPointerE
         }
 
         if (tmp_resourceCount == null) return;
-        currentResourceFloat = 0f;
+        StopModTween();
+        shownCount = targetCount = count;
+        shownNotation = GameOptions.Notation;
         tmp_resourceCount.text = StaticManager.Get_BigintegerToString(count);
     }
 
@@ -121,7 +130,9 @@ public class UI_ResourceCounter : MonoBehaviour, IPointerEnterHandler, IPointerE
     /// </summary>
     public void Set_Init() // TODO here ここをつなぐ
     {
-        currentResourceFloat = 0;
+        StopModTween();
+        shownCount = targetCount = BigInteger.Zero;
+        shownNotation = GameOptions.Notation;
         tmp_resourceCount.text = "0";
         ResourceUnlockCheck();
     }
@@ -154,9 +165,15 @@ public class UI_ResourceCounter : MonoBehaviour, IPointerEnterHandler, IPointerE
     }
     void Update()
     {
-        if (!showOwnedConvert || resourceType != ResourceType.DD || tmp_resourceCount == null) return;
-        if (!gameObject.activeInHierarchy) return;
-        tmp_resourceCount.text = ConvertMine.OwnedText();
+        if (tmp_resourceCount == null || !gameObject.activeInHierarchy) return;
+        if (showOwnedConvert && resourceType == ResourceType.DD)
+        {
+            tmp_resourceCount.text = ConvertMine.OwnedText();
+            return;
+        }
+        // オプションで数字の表示を変えたら、次に増えるのを待たずに出し直す。
+        if (shownNotation != GameOptions.Notation && countUp == null)
+            ShowCount(shownCount);
     }
 
     public void OnPointerEnter(PointerEventData eventData)
@@ -175,6 +192,12 @@ public class UI_ResourceCounter : MonoBehaviour, IPointerEnterHandler, IPointerE
     void OnDisable()
     {
         StopCountUp();
+        // 数え上げの途中で隠れたら、行き先の数で止めておく。
+        if (modTween != null)
+        {
+            StopModTween();
+            ShowCount(targetCount);
+        }
         UI_ResourceTooltip.Hide(this);
         SetHoverOutline(false);
     }
@@ -197,24 +220,51 @@ public class UI_ResourceCounter : MonoBehaviour, IPointerEnterHandler, IPointerE
             return;
         }
 
-        var modCoin = StaticManager.Get_BigintegerToUnit(_resourceMod.Item2);
-        tmp_resourceCount.transform.DOScale(1.05f, 0.05f).SetEase(Ease.OutSine);
-        DOTween.To(() => currentResourceFloat, x => currentResourceFloat = x, modCoin.num, 0.2f)
-            .OnUpdate(() =>
+        StartModCount(_resourceMod.Item2);
+    }
+
+    /// <summary>
+    /// 今の数から count まで、0.2 秒かけて数え上げる。数は BigInteger のまま動かし、書き方は Get_BigintegerToString に任せる
+    /// （単位の境目で「999.9 M」のような桁違いの数が出ないように。オプションの指数の表示にも従う）。
+    /// 続けて増えたときは、前の数え上げを止めて、今出している数から数え直す。
+    /// </summary>
+    void StartModCount(BigInteger count)
+    {
+        StopModTween();
+        var from = shownCount;
+        targetCount = count;
+        float rate = 0f;
+        modScale = tmp_resourceCount.transform.DOScale(1.05f, 0.05f).SetEase(Ease.OutSine);
+        modTween = DOTween.To(() => rate, x =>
             {
-                if (modCoin.unit == "")
-                {
-                    tmp_resourceCount.text = $"{currentResourceFloat.ToString("F0")} {modCoin.unit}";
-                }
-                else
-                {
-                    tmp_resourceCount.text = $"{currentResourceFloat.ToString("F1")} {modCoin.unit}";
-                }
-            }).OnComplete(() =>
-        {
-            currentResourceFloat = modCoin.num;
-            tmp_resourceCount.transform.DOScale(1f, 0.05f).SetEase(Ease.OutSine);
-        });
+                rate = x;
+                // 割合は 1/1000 刻みにして BigInteger で掛ける（PlayCountUp と同じ）。
+                ShowCount(from + (count - from) * (BigInteger)Mathf.RoundToInt(rate * 1000f) / 1000);
+            }, 1f, 0.2f)
+            .OnComplete(() =>
+            {
+                modTween = null;
+                ShowCount(count);
+                modScale?.Kill();
+                modScale = tmp_resourceCount.transform.DOScale(1f, 0.05f).SetEase(Ease.OutSine);
+            });
+    }
+
+    void ShowCount(BigInteger count)
+    {
+        shownCount = count;
+        shownNotation = GameOptions.Notation;
+        tmp_resourceCount.text = StaticManager.Get_BigintegerToString(count);
+    }
+
+    void StopModTween()
+    {
+        modTween?.Kill();
+        modTween = null;
+        modScale?.Kill();
+        modScale = null;
+        if (tmp_resourceCount != null)
+            tmp_resourceCount.transform.localScale = UnityEngine.Vector3.one;
     }
 
 }

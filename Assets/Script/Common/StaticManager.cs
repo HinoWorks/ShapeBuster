@@ -26,6 +26,18 @@ public class StaticManager : MonoBehaviour
     public static string tag_AroundWall = "AroundWall";
     public static string tag_WorldBase = "WorldBase";
 
+    /// <summary>
+    /// 数の書き方（小数点・千の区切り）を、PC の地域設定によらず英語の形（1,234.5）にそろえる。
+    /// ドイツ語などの地域では、ToString("F1") や "N0" が「1.234,5」になり、ゲームの言語（日本語・英語）とずれるため。
+    /// </summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void UseInvariantCulture()
+    {
+        var culture = CultureInfo.InvariantCulture;
+        CultureInfo.DefaultThreadCurrentCulture = culture;
+        CultureInfo.CurrentCulture = culture;
+    }
+
 
 
     /// ========= Initial Param
