@@ -354,8 +354,8 @@ public static class EndingFlow
         "ゾンビじゃなくしたから、もうもどってこない。",
         "あの大人たちと同じことをした。",
         "帰り道、まわりを見るとだれもだれかをきずつけていなかった。",
-        "きずつけたいと思っていたのは、このまちで自分だけだった。",
-        "研究所で、みんなに撒いたワクチンを自分にも打った。",
+        "きずつけたいと思っていたのは、この町で自分だけだった。",
+        "研究所で、みんなにまいたワクチンを自分にも打った。",
         "お母さんはいつもみたいに頭をなでてくれた。",
     };
     #endregion
@@ -379,7 +379,7 @@ public static class EndingFlow
                 message += "\n" + Loc.Content("ending.restore.lost", "アジトと裏のスキルの進み具合は消えます。");
             bool ok = await EndingDialog.Ask(
                 message,
-                Loc.Content("ending.restore.yes", "あの日に戻る"),
+                Loc.Content("ending.restore.yes", "選んだ日に戻る"),
                 Loc.Content("ending.restore.no", "やめる"));
             if (!ok) return;
 

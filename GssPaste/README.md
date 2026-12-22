@@ -6,7 +6,7 @@
 
 なし。
 
-これまでの分（トゥルーエンドの `ending.true4`〜`6` と「あの日に戻る」（`ending.restore.yes`）はシートで直接直し、バッドエンドの `ending.bad1`〜`7` とワクチン②の説明 `revenge.12.desc` は貼って、2026-12-22 に反映済み。日本語に出ていたコードネームを資源の名前に直した Locale の ja 10 行と、英語の直し 201 行は、2026-12-21 にシートへ反映済み。「選んだ日に戻る」の確認を 2 つに分けた `ending.restore.confirm`・`ending.restore.lost` と、思い出したあとのタイトルの一言 `revenge.intro1` は、2026-12-21 にシートへ反映済み。「アジトへ」ボタンと、にくしみの説明の Locale 3 行は、2026-12-20 にシートへ反映済み。復讐のツリーの Revenge シート、Locale の `revenge.13`・`revenge.14`、ワクチン①・②の文言の直しは、2026-12-20 にシートへ反映済み。結末の分岐の SkillBase・SkillCost・Locale は 2026-12-19 に反映済みで、9990・9991 の値段は FF 1）。
+これまでの分（物語の食い違いの直し 10 行（ワクチン①・②の説明 `revenge.1.desc`・`revenge.12.desc`、`ending.bad5`・`bad6`、`ending.restore`・`.yes` など）は、2026-12-23 にシートへ反映済み。トゥルーエンドの `ending.true4`〜`6` と「あの日に戻る」（`ending.restore.yes`）はシートで直接直し、バッドエンドの `ending.bad1`〜`7` とワクチン②の説明 `revenge.12.desc` は貼って、2026-12-22 に反映済み。日本語に出ていたコードネームを資源の名前に直した Locale の ja 10 行と、英語の直し 201 行は、2026-12-21 にシートへ反映済み。「選んだ日に戻る」の確認を 2 つに分けた `ending.restore.confirm`・`ending.restore.lost` と、思い出したあとのタイトルの一言 `revenge.intro1` は、2026-12-21 にシートへ反映済み。「アジトへ」ボタンと、にくしみの説明の Locale 3 行は、2026-12-20 にシートへ反映済み。復讐のツリーの Revenge シート、Locale の `revenge.13`・`revenge.14`、ワクチン①・②の文言の直しは、2026-12-20 にシートへ反映済み。結末の分岐の SkillBase・SkillCost・Locale は 2026-12-19 に反映済みで、9990・9991 の値段は FF 1）。
 
 ## 使い方
 

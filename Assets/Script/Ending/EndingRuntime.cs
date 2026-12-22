@@ -19,7 +19,7 @@ public enum RevengeStat
     None = 0,
     /// <summary>ワクチン①：人をきずつけることを許す。取るまでは攻撃力が NoHurtScale 倍しか出ない。</summary>
     VaccineHurt = 1,
-    /// <summary>ワクチン②：ゾンビ化を一時的に消す。取るまでは、倒したボスがよみがえる。</summary>
+    /// <summary>ワクチン②：ゾンビになる前の状態に戻す。取るまでは、倒したボスがよみがえる。</summary>
     VaccineMortal = 2,
     /// <summary>攻撃力への倍率の加算。1 で +100%。</summary>
     Damage = 3,
@@ -79,7 +79,7 @@ public static class EndingRuntime
     public const int RememberSkillIndex = 9991;
     /// <summary>復讐の段（段 14）の stageIndex。ステージ選択は 0 から数えるので、画面では「13」と出る。</summary>
     public const int RevengeStageIndex = 13;
-    /// <summary>ワクチン①を取るまでの攻撃力の倍率（左手がほとんど動かない）。</summary>
+    /// <summary>ワクチン①を取るまでの攻撃力の倍率（当ててもにこにこしている）。</summary>
     public const float NoHurtScale = 0.1f;
 
     /// <summary>
@@ -105,7 +105,7 @@ public static class EndingRuntime
     public static readonly RevengeSkill[] DefaultSkills =
     {
         new RevengeSkill { id = 1, stat = RevengeStat.VaccineHurt, value = 1f, cost = 15, x = 0, y = 0, parent = 0,
-            jaName = "復讐のワクチン", jaDesc = "自分に打つ。敵意を持ってボールを投げ、人をきずつけられるようになる。" },
+            jaName = "復讐のワクチン", jaDesc = "あの大人たちは当ててもにこにこしている。\n自分に打つ。もうやさしくしなくていい。" },
         new RevengeSkill { id = 2, stat = RevengeStat.Damage, value = 1f, cost = 40, x = 0, y = 1, parent = 1,
             jaName = "復讐の形", jaDesc = "攻撃力 +100%" },
         new RevengeSkill { id = 3, stat = RevengeStat.BallCount, value = 2f, cost = 70, x = 1, y = 0, parent = 1,
@@ -127,7 +127,7 @@ public static class EndingRuntime
         new RevengeSkill { id = 11, stat = RevengeStat.Damage, value = 2f, cost = 530, x = 2, y = 3, parent = 8,
             jaName = "憎しみ", jaDesc = "攻撃力 +200%" },
         new RevengeSkill { id = 12, stat = RevengeStat.VaccineMortal, value = 1f, cost = 650, x = 0, y = -1, parent = 1, needsAll = true,
-            jaName = "ゾンビ化を解くワクチン", jaDesc = "アジトに撒く。あの大人たちはもうもどってこない。これでおしまい。" },
+            jaName = "ゾンビ化を解くワクチン", jaDesc = "アジトに撒く。\nあの大人たちはゾンビになる前にもどる。\n町には使わない。\nお母さんがいなくなってしまうから。" },
         new RevengeSkill { id = 13, stat = RevengeStat.Gain, value = 0.5f, cost = 200, x = -2, y = 0, parent = 4,
             jaName = "妬み", jaDesc = "にくしみの集まり +50%" },
         new RevengeSkill { id = 14, stat = RevengeStat.Gain, value = 1f, cost = 400, x = -3, y = 0, parent = 13,

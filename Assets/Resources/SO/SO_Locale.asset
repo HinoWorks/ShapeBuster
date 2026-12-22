@@ -393,8 +393,8 @@ MonoBehaviour:
     en: When its forehead twitches, it looks a little sleepy. Hitting it then works
       really well.
   - key: bestiary.3.diary3
-    ja: "\u5143\u6C17\u306B\u306A\u308B\u3072\u307F\u3064\u306F\u65E5\u306A\u305F\u307C\u3063\u3053\u3060\u3068\u601D\u3046\u3002\u65E5\u304B\u3052\u306B\u3044\u308B\u3068\u6CBB\u308B\u306E\u304C\u304A\u305D\u3044\u3002"
-    en: I think its secret is sunbathing. It heals slower in the shade.
+    ja: "\u5143\u6C17\u306B\u306A\u308B\u3072\u307F\u3064\u306F\u3072\u308B\u306D\u3060\u3068\u601D\u3046\u3002\u3046\u308B\u3055\u3044\u3068\u6CBB\u308B\u306E\u304C\u304A\u305D\u3044\u3002"
+    en: I think its secret is naps. It heals slower when it's noisy.
   - key: bestiary.3.diary4
     ja: "\u4F55\u56DE\u3082\u5F53\u3066\u3066\u3044\u308B\u3068\u6CBB\u3059\u306E\u306B\u3042\u304D\u3066\u304F\u308B\u307F\u305F\u3044\u3002\u3042\u304F\u3073\u304C\u3075\u3048\u305F\u3002"
     en: After lots of hits, it seems to get bored of healing. It yawns more now.
@@ -605,8 +605,8 @@ MonoBehaviour:
     ja: "\u3055\u3055\u3084\u304D"
     en: Whisper
   - key: skill.9001.desc
-    ja: "\u3069\u3053\u304B\u3067\u3060\u308C\u304B\u304C\u547C\u3093\u3067\u3044\u308B\u3002\u8FD4\u4E8B\u306F\u3057\u306A\u3044\u307B\u3046\u304C\u3044\u3044\u6C17\u304C\u3059\u308B\u3002"
-    en: Someone is calling from somewhere. Better not to answer.
+    ja: "\u307E\u305F\u3042\u306E\u58F0\u304C\u547C\u3093\u3067\u3044\u308B\u3002\u304D\u306E\u3046\u3088\u308A\u5C11\u3057\u8FD1\u3044\u6C17\u304C\u3059\u308B\u3002"
+    en: That voice is calling again. It feels a little closer than yesterday.
   - key: skill.9002.name
     ja: "\u306B\u3058\u3080\u5883\u754C"
     en: Blurred Edge
@@ -745,8 +745,8 @@ MonoBehaviour:
     en: It heals right away when it falls. When we play tag, it's always the last
       one still running.
   - key: bestiary.4.after
-    ja: "\u3046\u308C\u3057\u3044\u3068\u3077\u304F\u3063\u3068\u3075\u304F\u3089\u3080\u3002\u3082\u3046\u306F\u3058\u3051\u306A\u3044\u3002"
-    en: It puffs up when it's happy. It doesn't pop anymore.
+    ja: "\u3046\u308C\u3057\u3044\u3068\u3077\u304F\u3063\u3068\u3075\u304F\u3089\u3080\u3002\u306F\u3058\u3051\u308B\u3068\u307F\u3093\u306A\u304C\u306F\u304F\u624B\u3059\u308B\u3002"
+    en: It puffs up when it's happy. When it pops, everyone claps.
   - key: bestiary.5.after
     ja: "\u5C0F\u3055\u3044\u5B50\u305F\u3061\u306F\u3079\u3064\u3079\u3064\u306E\u540D\u524D\u304C\u3044\u3044\u307F\u305F\u3044\u3002\u4ECA\u3044\u3063\u3057\u3087\u306B\u8003\u3048\u3066\u3044\u308B\u3002"
     en: I think the little ones each want their own name. We're coming up with some
@@ -941,7 +941,7 @@ MonoBehaviour:
     en: Three little ones circle around it. Balls bounce off them. Shoot when a gap
       between them comes in front of the big one.
   - key: bestiary.121.after
-    ja: "\u4ECA\u3082\u4E09\u4EBA\u3092\u9023\u308C\u3066\u6B69\u3044\u3066\u3044\u308B\u3002\u8AB0\u304B\u304C\u306F\u3050\u308C\u308B\u3068\u3001\u307F\u3093\u306A\u3067\u6B62\u307E\u3063\u3066\u5F85\u3063\u3066\u3044\u308B\u3002"
+    ja: "\u4ECA\u3082\u4E09\u4EBA\u3092\u9023\u308C\u3066\u6B69\u3044\u3066\u3044\u308B\u3002\u3060\u308C\u304B\u304C\u306F\u3050\u308C\u308B\u3068\u3001\u307F\u3093\u306A\u3067\u6B62\u307E\u3063\u3066\u5F85\u3063\u3066\u3044\u308B\u3002"
     en: It still walks around with the three little ones. If one wanders off, they
       all stop and wait.
   - key: bestiary.123.name
@@ -2518,17 +2518,17 @@ MonoBehaviour:
     ja: "\u5E30\u308A\u9053\u3001\u307E\u308F\u308A\u3092\u898B\u308B\u3068\u3060\u308C\u3082\u3060\u308C\u304B\u3092\u304D\u305A\u3064\u3051\u3066\u3044\u306A\u304B\u3063\u305F\u3002"
     en: On the way home, I looked around. No one was hurting anyone.
   - key: ending.bad5
-    ja: "\u304D\u305A\u3064\u3051\u305F\u3044\u3068\u601D\u3063\u3066\u3044\u305F\u306E\u306F\u3001\u3053\u306E\u307E\u3061\u3067\u81EA\u5206\u3060\u3051\u3060\u3063\u305F\u3002"
+    ja: "\u304D\u305A\u3064\u3051\u305F\u3044\u3068\u601D\u3063\u3066\u3044\u305F\u306E\u306F\u3001\u3053\u306E\u753A\u3067\u81EA\u5206\u3060\u3051\u3060\u3063\u305F\u3002"
     en: I was the only one in town who wanted to hurt someone.
   - key: ending.bad6
-    ja: "\u7814\u7A76\u6240\u3067\u3001\u307F\u3093\u306A\u306B\u6492\u3044\u305F\u30EF\u30AF\u30C1\u30F3\u3092\u81EA\u5206\u306B\u3082\u6253\u3063\u305F\u3002"
+    ja: "\u7814\u7A76\u6240\u3067\u3001\u307F\u3093\u306A\u306B\u307E\u3044\u305F\u30EF\u30AF\u30C1\u30F3\u3092\u81EA\u5206\u306B\u3082\u6253\u3063\u305F\u3002"
     en: At the lab, I gave myself the vaccine I'd spread to everyone.
   - key: ending.bad7
     ja: "\u304A\u6BCD\u3055\u3093\u306F\u3044\u3064\u3082\u307F\u305F\u3044\u306B\u982D\u3092\u306A\u3067\u3066\u304F\u308C\u305F\u3002"
     en: Mom patted my head, like always.
   - key: ending.restore
     ja: "\u9078\u3093\u3060\u65E5\u306B\u623B\u308B"
-    en: Back to That Day
+    en: Back to the Choice
   - key: ending.restore.confirm
     ja: "\u601D\u3044\u51FA\u3059\uFF0F\u601D\u3044\u51FA\u3055\u306A\u3044\u3092\u9078\u3076\u524D\u306E\u65E5\u306B\u623B\u308A\u307E\u3059\u3002"
     en: Go back to the day before choosing whether to remember.
@@ -2536,7 +2536,7 @@ MonoBehaviour:
     ja: "\u30A2\u30B8\u30C8\u3068\u88CF\u306E\u30B9\u30AD\u30EB\u306E\u9032\u884C\u30C7\u30FC\u30BF\u306F\u6D88\u3048\u307E\u3059\u3002"
     en: Progress in the hideout and the Revenge Tree will be lost.
   - key: ending.restore.yes
-    ja: "\u3042\u306E\u65E5\u306B\u623B\u308B"
+    ja: "\u9078\u3093\u3060\u65E5\u306B\u623B\u308B"
     en: Go Back
   - key: ending.restore.no
     ja: "\u3084\u3081\u308B"
@@ -2563,8 +2563,11 @@ MonoBehaviour:
     ja: "\u5FA9\u8B90\u306E\u30EF\u30AF\u30C1\u30F3"
     en: Vaccine of Revenge
   - key: revenge.1.desc
-    ja: "\u81EA\u5206\u306B\u6253\u3064\u3002\u3042\u306E\u5927\u4EBA\u305F\u3061\u3092\u304D\u305A\u3064\u3051\u3089\u308C\u308B\u3088\u3046\u306B\u306A\u308B\u3002"
-    en: Inject yourself. Now you can hurt those grown-ups.
+    ja: "\u3042\u306E\u5927\u4EBA\u305F\u3061\u306F\u5F53\u3066\u3066\u3082\u306B\u3053\u306B\u3053\u3057\u3066\u3044\u308B\u3002\n\u81EA\u5206\u306B\u6253\u3064\u3002\u3082\u3046\u3084\u3055\u3057\u304F\u3057\u306A\u304F\u3066\u3044\u3044\u3002"
+    en: 'The ball hits those grown-ups, and they just keep smiling.
+
+      This shot
+      is for me. I don''t have to be kind anymore.'
   - key: revenge.2.name
     ja: "\u5FA9\u8B90\u306E\u5F62"
     en: Shape of Revenge
@@ -2629,9 +2632,11 @@ MonoBehaviour:
     ja: "\u30BE\u30F3\u30D3\u5316\u3092\u89E3\u304F\u30EF\u30AF\u30C1\u30F3"
     en: Unzombifying Vaccine
   - key: revenge.12.desc
-    ja: "\u30A2\u30B8\u30C8\u306B\u6492\u304F\u3002\u3042\u306E\u5927\u4EBA\u305F\u3061\u306F\u3082\u3046\u3082\u3069\u3063\u3066\u3053\u306A\u3044\u3002\u3053\u308C\u3067\u304A\u3057\u307E\u3044\u3002"
-    en: Spread it in the hideout. Those grown-ups will never come back. This is the
-      end.
+    ja: "\u30A2\u30B8\u30C8\u306B\u6492\u304F\u3002\n\u3042\u306E\u5927\u4EBA\u305F\u3061\u306F\u30BE\u30F3\u30D3\u306B\u306A\u308B\u524D\u306B\u3082\u3069\u308B\u3002\n\u753A\u306B\u306F\u4F7F\u308F\u306A\u3044\u3002\n\u304A\u6BCD\u3055\u3093\u304C\u3044\u306A\u304F\u306A\u3063\u3066\u3057\u307E\u3046\u304B\u3089\u3002"
+    en: 'Spread it in the hideout. Those grown-ups go back to how they were before
+      they turned.
+
+      I won''t use it on the town. I''d lose Mom.'
   - key: revenge.13.name
     ja: "\u59AC\u307F"
     en: Envy
