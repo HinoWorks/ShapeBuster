@@ -73,6 +73,15 @@ public class SoundManager : MonoBehaviour
     float trackHeard;
     // 曲が終わってから次の曲までの残りの無音（秒）。0 未満なら、曲の終わりを待っている。
     float gapLeft = -1f;
+    // 曲の途中なのに再生が進んでいない時間（秒）。StallWait を超えたら、止まった所から鳴らし直す。
+    float stalled;
+    const float StallWait = 1f;
+    // 最後に「進んだ」とみなした再生位置（秒）。ここから StallStep 秒以上動いたら、進んでいるとみなす。
+    float lastTrackTime = -1f;
+    const float StallStep = 0.05f;
+    // 続けて鳴らし直した回数。StallRetryMax 回で進まなければ、その曲はあきらめて次の曲にする。
+    int stallRetry;
+    const int StallRetryMax = 5;
 
     /// <summary>今の BGM の場面（音量を決める）。</summary>
     public BGMType CurrentBGMScene => currentBGM;
@@ -408,13 +417,18 @@ public class SoundManager : MonoBehaviour
         incoming.volume = 0f;
         incoming.time = 0f;
         trackHeard = 0f;
+        stalled = 0f;
+        lastTrackTime = -1f;
         ApplyCutoff();
         incoming.Play();
         if (paused) incoming.Pause();
         incoming.DOFade(BGMTargetVolume(bgmFront), fadeDuration).SetUpdate(true);
     }
 
-    /// <summary>曲が最後まで鳴り終わったら、TrackGap 秒の無音のあとに次の曲を始める。</summary>
+    /// <summary>
+    /// 曲が最後まで鳴り終わったら、TrackGap 秒の無音のあとに次の曲を始める。
+    /// 曲の途中で進まなくなっていたら、止まった所から鳴らし直す。
+    /// </summary>
     void Update()
     {
         if (paused || bgmStopped || currentTrack < 0) return;
@@ -430,15 +444,61 @@ public class SoundManager : MonoBehaviour
         var front = bgmSources[bgmFront];
         var clip = front.clip;
         if (clip == null) return;
-        if (front.isPlaying)
+        float time = front.time;
+        if (front.isPlaying && Mathf.Abs(time - lastTrackTime) >= StallStep)
         {
-            trackHeard = Mathf.Max(trackHeard, front.time);
+            lastTrackTime = time;
+            if (time > trackHeard)
+            {
+                trackHeard = time;
+                stallRetry = 0;
+            }
+            stalled = 0f;
+            KeepBGMVolume(front);
             return;
         }
-        // 止まっているだけ（音が出ない環境やエディタの一時停止）では次へ進めない。
         // 終わりの近くまで聞いたあとに止まったときだけ、曲が鳴り終わったとみなす。
-        if (trackHeard >= clip.length - 1f)
+        if (!front.isPlaying && trackHeard >= clip.length - 1f)
+        {
             gapLeft = TrackGap;
+            return;
+        }
+        // 曲の途中で進まなくなっている。音の出力先が変わる（イヤホンの抜き差しなど）と、Unity は鳴っている音をすべて止める。
+        // 放っておくと BGM が二度と鳴らないので、少し待ってから、止まった所から鳴らし直す。
+        if (clip.loadState == AudioDataLoadState.Loading) return;
+        // 裏から戻った直後の長いフレームで、すぐに待ち時間を超えないようにする。
+        stalled += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+        if (stalled < StallWait) return;
+        stalled = 0f;
+        // 音が出ない環境では毎秒ここへ来るので、ログは最初の 1 回だけ出す。
+        if (stallRetry == 0)
+            Debug.LogWarning($"BGM が途中で止まったので鳴らし直す：{clip.name} {trackHeard:F1}/{clip.length:F1} 秒、再生中の扱い={front.isPlaying}、読み込み={clip.loadState}、場面={currentBGM}、音量={front.volume:F3}");
+        stallRetry++;
+        if (stallRetry % StallRetryMax == 0)
+            StartNextTrack(BGMFadeDuration);
+        else
+            ResumeTrack(front);
+    }
+
+    /// <summary>途中で止まった曲を、止まった所から短いフェードインで鳴らし直す。</summary>
+    void ResumeTrack(AudioSource source)
+    {
+        source.DOKill();
+        source.Stop();
+        source.volume = 0f;
+        source.Play();
+        source.time = trackHeard;
+        lastTrackTime = trackHeard;
+        source.DOFade(BGMTargetVolume(bgmFront), BGMFadeDuration).SetUpdate(true);
+    }
+
+    /// <summary>フェードが途中で消えるなどして音量がずれたまま残っていたら、あるべき音量へ寄せ直す。</summary>
+    void KeepBGMVolume(AudioSource source)
+    {
+        float target = BGMTargetVolume(bgmFront);
+        if (Mathf.Abs(source.volume - target) < 0.001f || DOTween.IsTweening(source)) return;
+        Debug.LogWarning($"BGM の音量がずれていたので戻す：{source.clip.name} {source.volume:F3} → {target:F3}、場面={currentBGM}");
+        source.DOFade(target, BGMFadeDuration).SetUpdate(true);
     }
 
     public void StopBGM(float fadeDuration = BGMFadeDuration)
