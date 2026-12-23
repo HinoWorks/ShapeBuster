@@ -233,19 +233,28 @@ public static class ConvertMine
         return false;
     }
 
-    public static string RateText()
+    /// <summary>変換中か（預けた AA が残っているか）。</summary>
+    public static bool Converting => deposited > 0;
+
+    /// <summary>次の 1 D までの進み（0〜1）。</summary>
+    public static float UnitProgress => Mathf.Clamp01((float)((credit + bitCarry) / BitsPerUnit));
+
+    /// <summary>所持Dに、まだ書いていない整数を足した数。1 未満の端数は入れない。</summary>
+    public static BigInteger OwnedWhole
     {
-        return (1m / BitsPerUnit).ToString("0.###", CultureInfo.InvariantCulture);
+        get
+        {
+            BigInteger whole = SaveLoader.Inst != null ? SaveLoader.Inst.Get_ResourceCount(ResourceType.DD) : BigInteger.Zero;
+            if (whole < 0) whole = BigInteger.Zero;
+            return whole + unsavedWhole;
+        }
     }
 
     /// <summary>所持Dに、まだ書いていない整数と1未満の端数を足した表示。</summary>
     public static string OwnedText()
     {
-        BigInteger whole = SaveLoader.Inst != null ? SaveLoader.Inst.Get_ResourceCount(ResourceType.DD) : BigInteger.Zero;
-        if (whole < 0) whole = BigInteger.Zero;
-        whole += unsavedWhole;
         decimal pending = (decimal)credit / BitsPerUnit;
-        return FormatDecimal(ToDecimal(whole) + pending);
+        return FormatDecimal(ToDecimal(OwnedWhole) + pending);
     }
 
     public static string FormatUnits(BigInteger units)

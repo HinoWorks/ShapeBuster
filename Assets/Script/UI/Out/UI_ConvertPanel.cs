@@ -13,6 +13,8 @@ public class UI_ConvertPanel : MonoBehaviour
     [SerializeField] TMP_Text depositedLabel;
     [SerializeField] TMP_Text returnsLabel;
     [SerializeField] TMP_Text timeLabel;
+    [Tooltip("次の 1 個までの進みのバーの中身。親の枠の幅に対する割合で伸ばすので、親の大きさは自由に変えてよい")]
+    [SerializeField] RectTransform progressFill;
     [SerializeField] TMP_Text speedLabel;
     [SerializeField] TMP_Text nextSpeedLabel;
     [SerializeField] HButton[] depositButtons;
@@ -144,11 +146,17 @@ public class UI_ConvertPanel : MonoBehaviour
 
     void Refresh()
     {
-        if (rateFrom != null) rateFrom.text = "1";
-        if (rateTo != null) rateTo.text = ConvertMine.RateText();
-        if (depositedLabel != null) depositedLabel.text = ConvertMine.Deposited.ToString();
-        if (returnsLabel != null) returnsLabel.text = ConvertMine.OwnedText();
-        if (timeLabel != null) timeLabel.text = ConvertMine.TimeText();
+        // 1 個もらうのに要る数で出す（0.001 のような小数にしない）。
+        if (rateFrom != null) rateFrom.text = ConvertMine.BitsPerUnit.ToString();
+        if (rateTo != null) rateTo.text = "1";
+        // 変換していないときは、0 や 00:00 を出さない。
+        bool converting = ConvertMine.Converting;
+        if (depositedLabel != null) depositedLabel.text = converting ? ConvertMine.Deposited.ToString() : "-";
+        // 端数はバーで見せるので、ここは整数だけ。
+        if (returnsLabel != null) returnsLabel.text = ConvertMine.OwnedWhole.ToString();
+        if (timeLabel != null) timeLabel.text = converting ? ConvertMine.TimeText() : "";
+        if (progressFill != null)
+            progressFill.anchorMax = new Vector2(ConvertMine.UnitProgress, progressFill.anchorMax.y);
         SetSpeed(speedLabel, ConvertMine.Speed);
         SetSpeed(nextSpeedLabel, ConvertMine.NextSpeed);
 
