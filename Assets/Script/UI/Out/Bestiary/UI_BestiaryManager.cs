@@ -86,6 +86,9 @@ public class UI_BestiaryManager : MonoBehaviour
         inited = true;
 
         BuildCards();
+        // にっきの見出しに敷く帯。
+        if (tmp_diary != null && tmp_diary.GetComponent<UI_JournalBands>() == null)
+            tmp_diary.gameObject.AddComponent<UI_JournalBands>();
         if (button_research != null)
         {
             // 研究できたかどうかで音を変えるので、ボタンの押した音は鳴らさない。

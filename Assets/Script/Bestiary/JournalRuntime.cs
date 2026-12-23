@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 /// <summary>
@@ -16,6 +17,14 @@ public static class JournalRuntime
     public const int PageCount = 13;
     /// <summary>一覧のカードの絵（Resources からの道すじ）。</summary>
     public const string PortraitPath = "Bestiary/bestiary_journal";
+
+    // 詳細の文の組み方。空きは「小さい文字の空行」で作り、ページの間 ＞ 段落の間 ＞ 見出しの下 の順に広くする。
+    const string TitleColor = "#FFD75E";
+    /// <summary>見出しに付ける link の名前。帯（UI_JournalBands）が、これで見出しの場所を見つける。</summary>
+    public const string TitleLink = "journalTitle";
+    const string PageGap = "<size=200%>\n</size>";
+    const string ParagraphGap = "<size=45%>\n</size>";
+    const string TitleGap = "<size=35%>\n</size>";
 
     /// <summary>段のページのうち、読めるページの数。</summary>
     public static int UnlockedPages
@@ -65,7 +74,10 @@ public static class JournalRuntime
     static void Append(StringBuilder sb, string title, string body)
     {
         if (string.IsNullOrEmpty(body)) return;
-        if (sb.Length > 0) sb.Append("\n\n");
-        sb.Append("<b>").Append(title).Append("</b>\n").Append(body);
+        if (sb.Length > 0) sb.Append('\n').Append(PageGap);
+        sb.Append("<link=\"").Append(TitleLink).Append("\"><size=115%><b><color=").Append(TitleColor).Append('>').Append(title).Append("</color></b></size></link>\n");
+        sb.Append(TitleGap);
+        // 文の中の空行（段落の空き）は詰める。ページの間と同じ幅だと、別の日に見える。
+        sb.Append(Regex.Replace(body.Replace("\r", ""), "\n[ \t]*\n", "\n" + ParagraphGap));
     }
 }
