@@ -78,7 +78,34 @@ public static class BestiaryPortraitExport
         Debug.Log($"ゾンビ図鑑の絵を {written} 枚書き出しました（{Folder}）");
     }
 
-    static bool Capture(GameObject prefab, string path)
+    // アジト（段 14）のボス。図鑑には載らないので、リザルトの印にだけ使う（EndingArt.Boss）。
+    // 倒せるのはワクチン②のあとなので、人の顔（AdultMode の 2）で撮る。
+    const string AdultBossPath = "Assets/Resources/Revenge/boss_adult.png";
+    const int AdultHuman = 2;
+    const float AdultSeed = 0.1f;
+
+    [MenuItem("Tools/ゾンビ図鑑/アジトのボスの絵を書き出す")]
+    public static void ExportAdultBoss()
+    {
+        int bossIndex = EndingRuntime.RevengeStage.bossIndex;
+        GameObject source = null;
+        foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { BossFolder }))
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+            var piece = prefab != null ? prefab.GetComponent<BlockPiece>() : null;
+            if (piece != null && piece.BossIndex == bossIndex) source = prefab;
+        }
+        if (source == null || !Capture(source, AdultBossPath, AdultHuman))
+        {
+            Debug.LogWarning($"アジトのボスの絵を書き出せませんでした（bossIndex: {bossIndex}）");
+            return;
+        }
+        AssetDatabase.Refresh();
+        ImportAsSprite(AdultBossPath);
+        Debug.Log($"アジトのボスの絵を書き出しました（{AdultBossPath}）");
+    }
+
+    static bool Capture(GameObject prefab, string path, int adultMode = 0)
     {
         var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
         var cameraObject = new GameObject("BestiaryPortraitCamera");
@@ -86,6 +113,8 @@ public static class BestiaryPortraitExport
         try
         {
             instance.transform.position = StagePoint;
+            if (adultMode > 0)
+                instance.GetComponent<BlockPiece>().PreviewAdult(adultMode, AdultSeed);
             var renderers = instance.GetComponentsInChildren<Renderer>();
             if (renderers.Length == 0) return false;
             var bounds = renderers[0].bounds;

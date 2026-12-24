@@ -231,14 +231,16 @@ public class UI_ResultManager : MonoBehaviour
             CreateBossMark();
         if (bossIcon == null) return;
 
-        int id = BossBestiaryId();
-        Sprite portrait = id > 0 ? UI_BestiaryManager.Portrait(id) : null;
+        // アジト（段 14）のボスは図鑑に載らず、見た目も「大人」なので、専用の絵を使う。
+        bool revenge = IsRevengeStage();
+        int id = revenge ? 0 : BossBestiaryId();
+        Sprite portrait = revenge ? EndingArt.Boss : id > 0 ? UI_BestiaryManager.Portrait(id) : null;
         show = show && portrait != null;
         bossIcon.gameObject.SetActive(show);
         if (!show) return;
 
         bossIcon.sprite = portrait;
-        bool found = BestiaryRuntime.Get(id).found;
+        bool found = revenge ? EndingRuntime.RevengeCleared : BestiaryRuntime.Get(id).found;
         bossIcon.color = found || cleared ? Color.white : BossUnseen;
 
         var cross = bossCross.rectTransform;
@@ -287,6 +289,13 @@ public class UI_ResultManager : MonoBehaviour
         bossCross.raycastTarget = false;
         if (bossCross.sprite == null)
             Debug.LogWarning($"✕ の絵がありません: Resources/{BossCrossPath}");
+    }
+
+    /// <summary>今の段がアジト（段 14）か。</summary>
+    static bool IsRevengeStage()
+    {
+        var time = StageTimeManager.Inst;
+        return EndingRuntime.Remembered && time != null && time.activeStageIndex == EndingRuntime.RevengeStageIndex;
     }
 
     /// <summary>今の段のボスの図鑑の ID（101 ＋ bossIndex）。わからなければ 0。</summary>

@@ -860,7 +860,9 @@ public class BlockPiece : MonoBehaviour
 
         if (!noDrop)
             MilestoneRuntime.NotifyBlockBroken();
-        BestiaryRuntime.NotifyKill(this);
+        // アジト（段 14）の大人は町のゾンビではないので、図鑑には数えない。
+        if (AdultMode == 0)
+            BestiaryRuntime.NotifyKill(this);
         session.NotifyBroken(this);
         if (BossIndex >= 0 && session != null && session.BeginBossDefeat(this))
             return;
@@ -1208,7 +1210,28 @@ public class BlockPiece : MonoBehaviour
     }
 
     /// <summary>段 14 の大人の見た目。0 ふつうのゾンビ、1 ワクチン②の前（黒い笑い顔）、2 ②のあと（人の顔）。</summary>
-    int AdultMode => !EndingRuntime.RevengeStageSelected || solid || chest ? 0 : EndingRuntime.Mortal ? 2 : 1;
+    int AdultMode
+    {
+        get
+        {
+#if UNITY_EDITOR
+            if (previewAdult > 0) return previewAdult;
+#endif
+            return !EndingRuntime.RevengeStageSelected || solid || chest ? 0 : EndingRuntime.Mortal ? 2 : 1;
+        }
+    }
+
+#if UNITY_EDITOR
+    int previewAdult;
+
+    /// <summary>絵の書き出し用に、段 14 の大人の見た目にする（BestiaryPortraitExport）。mode は AdultMode と同じ番号。seed で肌の色が決まる。</summary>
+    public void PreviewAdult(int mode, float seed)
+    {
+        previewAdult = mode;
+        faceSeed = seed;
+        RefreshColor();
+    }
+#endif
 
     Color TraitOutline()
     {
