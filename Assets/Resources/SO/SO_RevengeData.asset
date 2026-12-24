@@ -48,7 +48,7 @@ MonoBehaviour:
     value: 0.5
     cost: 80
     jaName: "\u6068\u307F"
-    jaDesc: "\u306B\u304F\u3057\u307F\u306E\u96C6\u307E\u308A +50%"
+    jaDesc: "\u306B\u304F\u3057\u307F +50%"
     x: -1
     y: 0
     parent: 1
@@ -127,7 +127,7 @@ MonoBehaviour:
     stat: 2
     value: 1
     cost: 444
-    jaName: "\u30BE\u30F3\u30D3\u5316\u3092\u89E3\u304F\u30EF\u30AF\u30C1\u30F3"
+    jaName: "\u5143\u306B\u3082\u3069\u3059\u85AC"
     jaDesc: "\u30A2\u30B8\u30C8\u306B\u6492\u304F\u3002\n\u3042\u306E\u5927\u4EBA\u305F\u3061\u306F\u30BE\u30F3\u30D3\u306B\u306A\u308B\u524D\u306B\u3082\u3069\u308B\u3002\n\u753A\u306B\u306F\u4F7F\u308F\u306A\u3044\u3002\n\u304A\u6BCD\u3055\u3093\u304C\u3044\u306A\u304F\u306A\u3063\u3066\u3057\u307E\u3046\u304B\u3089\u3002"
     x: 0
     y: -1
@@ -138,7 +138,7 @@ MonoBehaviour:
     value: 0.5
     cost: 100
     jaName: "\u59AC\u307F"
-    jaDesc: "\u306B\u304F\u3057\u307F\u306E\u96C6\u307E\u308A +50%"
+    jaDesc: "\u306B\u304F\u3057\u307F +50%"
     x: -2
     y: 0
     parent: 4
@@ -148,7 +148,7 @@ MonoBehaviour:
     value: 1
     cost: 100
     jaName: "\u6028\u5FF5"
-    jaDesc: "\u306B\u304F\u3057\u307F\u306E\u96C6\u307E\u308A +100%"
+    jaDesc: "\u306B\u304F\u3057\u307F +100%"
     x: -3
     y: 0
     parent: 13

@@ -111,7 +111,7 @@ public static class EndingRuntime
         new RevengeSkill { id = 3, stat = RevengeStat.BallCount, value = 2f, cost = 70, x = 1, y = 0, parent = 1,
             jaName = "敵意", jaDesc = "ボール +2" },
         new RevengeSkill { id = 4, stat = RevengeStat.Gain, value = 0.5f, cost = 100, x = -1, y = 0, parent = 1,
-            jaName = "恨み", jaDesc = "にくしみの集まり +50%" },
+            jaName = "恨み", jaDesc = "にくしみ +50%" },
         new RevengeSkill { id = 5, stat = RevengeStat.Damage, value = 1f, cost = 140, x = 0, y = 2, parent = 2,
             jaName = "怒り", jaDesc = "攻撃力 +100%" },
         new RevengeSkill { id = 6, stat = RevengeStat.Crit, value = 0.2f, cost = 180, x = -1, y = 3, parent = 5,
@@ -127,11 +127,11 @@ public static class EndingRuntime
         new RevengeSkill { id = 11, stat = RevengeStat.Damage, value = 2f, cost = 530, x = 2, y = 3, parent = 8,
             jaName = "憎しみ", jaDesc = "攻撃力 +200%" },
         new RevengeSkill { id = 12, stat = RevengeStat.VaccineMortal, value = 1f, cost = 650, x = 0, y = -1, parent = 1, needsAll = true,
-            jaName = "ゾンビ化を解くワクチン", jaDesc = "アジトに撒く。\nあの大人たちはゾンビになる前にもどる。\n町には使わない。\nお母さんがいなくなってしまうから。" },
+            jaName = "元にもどす薬", jaDesc = "アジトに撒く。\nあの大人たちはゾンビになる前にもどる。\n町には使わない。\nお母さんがいなくなってしまうから。" },
         new RevengeSkill { id = 13, stat = RevengeStat.Gain, value = 0.5f, cost = 200, x = -2, y = 0, parent = 4,
-            jaName = "妬み", jaDesc = "にくしみの集まり +50%" },
+            jaName = "妬み", jaDesc = "にくしみ +50%" },
         new RevengeSkill { id = 14, stat = RevengeStat.Gain, value = 1f, cost = 400, x = -3, y = 0, parent = 13,
-            jaName = "怨念", jaDesc = "にくしみの集まり +100%" },
+            jaName = "怨念", jaDesc = "にくしみ +100%" },
     };
 
     static EndingRoute route;
