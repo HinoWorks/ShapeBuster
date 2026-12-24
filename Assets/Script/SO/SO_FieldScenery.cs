@@ -20,6 +20,8 @@ public class FieldSceneryEntry
 {
     [Tooltip("見分けるための名前（画面には出さない）。")]
     public string memo;
+    [Tooltip("ステージ選択に出す場所の名前の、Locale のキー（place.home など）。空なら出さない。")]
+    public string nameKey;
     [Tooltip("見せ方。SO_FieldScenery の activeStyle と同じ行だけを使う。")]
     public FieldSceneryStyle style;
     [Tooltip("この景色を出す最初の段（stageIndex、0 から）。")]

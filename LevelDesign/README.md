@@ -476,7 +476,7 @@ python3 LevelDesign/pacing_sim.py 2 LevelDesign/proposal_1.0_1.8.json   # 案を
 - 自己ベストだけを、`SaveLoader` が `key_endlessBest`（秒）に保存する。読み込みに失敗したら上書きしない。
 - リザルトは題を「エンドレス」にし、時間を 1/100 秒まで出す。ゲージは自己ベストに対する割合で、横に自己ベストか「新記録！」を出す。ステージ選択には出さない。
 - プレイ中は、エンドレスモードのときだけ、画面の上に経過時間を 1/100 秒まで出す（`UI_EndlessTimer`、`HUD/obj_endlessTimer`）。リザルトの記録と同じ `stageTime` で、自己ベストを超えると金色になる。
-- ステージ選択では、クリア済みの段の番号の横に星を出す（`ui_stage_star`。絵は `IconGen/stage_star.py`）。
+- ステージ選択では、クリア済みの段の番号の横に星を出す（`ui_stage_star`。絵は `IconGen/stage_star.py`）。番号の下には場所の名前を出す（`ZombieVaccine.md` の「左右の帯の景色」）。
 
 ### 2026-12-03：マイルストーンを整理した
 

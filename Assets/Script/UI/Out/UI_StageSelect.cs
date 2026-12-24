@@ -13,6 +13,8 @@ public class UI_StageSelect : MonoBehaviour
     readonly List<int> stageIndexes = new();
 
     [SerializeField] TextMeshProUGUI tmp_stageLevel;
+    [Tooltip("番号の下に出す場所の名前。名前は景色の設定（SO_FieldScenery の nameKey）から引く")]
+    [SerializeField] TextMeshProUGUI tmp_placeName;
     [Tooltip("クリア済みのステージに付ける星")]
     [SerializeField] GameObject obj_clearStar;
     [SerializeField] HButton button_prev;
@@ -30,6 +32,21 @@ public class UI_StageSelect : MonoBehaviour
         button_next?.onClick.AddListener(OnClick_Next);
         button_start?.onClick.AddListener(OnClick_Start);
         button_close?.onClick.AddListener(Close);
+    }
+
+    void OnEnable()
+    {
+        Loc.Changed += OnLanguage;
+    }
+
+    void OnDisable()
+    {
+        Loc.Changed -= OnLanguage;
+    }
+
+    void OnLanguage(GameLanguage _)
+    {
+        RefreshPlaceName(IndexOf(selectedStageIndex) >= 0);
     }
 
     public void Open()
@@ -100,10 +117,23 @@ public class UI_StageSelect : MonoBehaviour
 
         int index = IndexOf(selectedStageIndex);
         bool hasStage = index >= 0;
+        RefreshPlaceName(hasStage);
         RefreshClearStar(hasStage);
         SetInteractable(button_prev, hasStage && index > 0);
         SetInteractable(button_next, hasStage && index + 1 < stageIndexes.Count && CanSelect(stageIndexes[index + 1]));
         SetInteractable(button_start, hasStage && CanSelect(selectedStageIndex));
+    }
+
+    /// <summary>選んでいるステージの場所の名前を出す。景色と同じ設定から引くので、絵と名前がずれない。名前が無ければ隠す。</summary>
+    void RefreshPlaceName(bool hasStage)
+    {
+        if (tmp_placeName == null) return;
+        var scenery = hasStage && SOLoader.FieldScenery != null ? SOLoader.FieldScenery.Find(selectedStageIndex) : null;
+        bool hasName = scenery != null && Loc.Has(scenery.nameKey);
+        tmp_placeName.gameObject.SetActive(hasName);
+        if (!hasName) return;
+        Loc.UseFont(tmp_placeName);
+        tmp_placeName.text = Loc.Text(scenery.nameKey);
     }
 
     /// <summary>選んでいるステージがクリア済みなら、星を出す。</summary>

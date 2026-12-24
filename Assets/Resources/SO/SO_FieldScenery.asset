@@ -16,6 +16,7 @@ MonoBehaviour:
   pixelsPerUnit: 12
   entries:
   - memo: "\u4F4F\u5B85\u5730\uFF08\u6A2A\u304B\u3089\uFF09"
+    nameKey: place.home
     style: 0
     fromStage: 0
     toStage: 1
@@ -28,6 +29,7 @@ MonoBehaviour:
     floorBefore: {r: 0.43529412, g: 0.43529412, b: 0.43529412, a: 1}
     floorAfter: {r: 0.46666667, g: 0.4509804, b: 0.4392157, a: 1}
   - memo: "\u4F4F\u5B85\u5730\uFF08\u4E0A\u304B\u3089\uFF09"
+    nameKey: place.home
     style: 1
     fromStage: 0
     toStage: 1
@@ -40,6 +42,7 @@ MonoBehaviour:
     floorBefore: {r: 0.43529412, g: 0.43529412, b: 0.43529412, a: 1}
     floorAfter: {r: 0.46666667, g: 0.4509804, b: 0.4392157, a: 1}
   - memo: "\u516C\u5712\uFF08\u4E0A\u304B\u3089\uFF09"
+    nameKey: place.park
     style: 1
     fromStage: 2
     toStage: 3
@@ -52,6 +55,7 @@ MonoBehaviour:
     floorBefore: {r: 0.44313726, g: 0.42352942, b: 0.38431373, a: 1}
     floorAfter: {r: 0.47058824, g: 0.44313726, b: 0.37254903, a: 1}
   - memo: "\u5C0F\u3055\u306A\u99C5\uFF08\u4E0A\u304B\u3089\uFF09"
+    nameKey: place.station
     style: 1
     fromStage: 4
     toStage: 5
@@ -64,6 +68,7 @@ MonoBehaviour:
     floorBefore: {r: 0.4, g: 0.41960785, b: 0.44705883, a: 1}
     floorAfter: {r: 0.4392157, g: 0.4627451, b: 0.4862745, a: 1}
   - memo: "\u5546\u5E97\u8857\uFF08\u4E0A\u304B\u3089\uFF09"
+    nameKey: place.shops
     style: 1
     fromStage: 6
     toStage: 7
@@ -76,6 +81,7 @@ MonoBehaviour:
     floorBefore: {r: 0.4509804, g: 0.40392157, b: 0.38039216, a: 1}
     floorAfter: {r: 0.48235294, g: 0.41960785, b: 0.3764706, a: 1}
   - memo: "\u5DDD\u3079\u308A\uFF08\u4E0A\u304B\u3089\uFF09"
+    nameKey: place.river
     style: 1
     fromStage: 8
     toStage: 9
@@ -88,6 +94,7 @@ MonoBehaviour:
     floorBefore: {r: 0.36078432, g: 0.42352942, b: 0.44705883, a: 1}
     floorAfter: {r: 0.36862746, g: 0.45882353, b: 0.5019608, a: 1}
   - memo: "\u795E\u793E\u3068\u5893\u5730\uFF08\u4E0A\u304B\u3089\uFF09"
+    nameKey: place.shrine
     style: 1
     fromStage: 10
     toStage: 11
@@ -100,6 +107,7 @@ MonoBehaviour:
     floorBefore: {r: 0.40784314, g: 0.38431373, b: 0.42745098, a: 1}
     floorAfter: {r: 0.4509804, g: 0.39215687, b: 0.44705883, a: 1}
   - memo: "\u7814\u7A76\u6240\u306E\u305D\u3070\uFF08\u4E0A\u304B\u3089\uFF09"
+    nameKey: place.lab
     style: 1
     fromStage: 12
     toStage: 12
@@ -112,6 +120,7 @@ MonoBehaviour:
     floorBefore: {r: 0.3137255, g: 0.34901962, b: 0.40784314, a: 1}
     floorAfter: {r: 0.34509805, g: 0.42745098, b: 0.40392157, a: 1}
   - memo: "\u30A2\u30B8\u30C8\uFF08\u4E0A\u304B\u3089\uFF09"
+    nameKey: 
     style: 1
     fromStage: 13
     toStage: 13

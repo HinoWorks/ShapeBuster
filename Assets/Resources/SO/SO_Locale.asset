@@ -2772,3 +2772,24 @@ MonoBehaviour:
   - key: revenge.intro6
     ja: "\u3042\u306E\u5927\u4EBA\u305F\u3061\u306F\u8A31\u3055\u306A\u3044\u3002"
     en: I won't forgive those grown-ups.
+  - key: place.home
+    ja: "\u5BB6\u306E\u307E\u308F\u308A"
+    en: Around Home
+  - key: place.park
+    ja: "\u516C\u5712"
+    en: The Park
+  - key: place.station
+    ja: "\u99C5"
+    en: The Station
+  - key: place.shops
+    ja: "\u5546\u5E97\u8857"
+    en: The Shopping Street
+  - key: place.river
+    ja: "\u5DDD\u3079\u308A"
+    en: The Riverside
+  - key: place.shrine
+    ja: "\u795E\u793E\u3068\u304A\u5893"
+    en: The Shrine and Graves
+  - key: place.lab
+    ja: "\u7814\u7A76\u6240"
+    en: The Lab
