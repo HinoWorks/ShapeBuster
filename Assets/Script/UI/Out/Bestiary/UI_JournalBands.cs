@@ -5,15 +5,15 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 「にっき」のページの見出しに、横いっぱいの薄い帯を敷く。日ごとの区切りを、スクロール中もひと目で分かるようにする。
-/// 図鑑の日記の欄（tmp_diary）に実行時に付ける。見出しは文の中の link（<see cref="JournalRuntime.TitleLink"/>）で見つけるので、
+/// 図鑑の日記の欄（tmp_diary）と、ワクチンの記録の欄（UI_VaccineManager の tmp_log）に実行時に付ける。見出しは文の中の link（<see cref="JournalRuntime.TitleLink"/>）で見つけるので、
 /// 図鑑のほかの項目の文には何も出ない。
 /// 日記の欄はスクロールの中身そのものなので、帯は文字の子にして一緒に動かす（文字の上に重なるぶん、色を薄くする）。
 /// </summary>
 [RequireComponent(typeof(TextMeshProUGUI))]
 public class UI_JournalBands : MonoBehaviour
 {
-    // 見出しの文字の色（JournalRuntime の黄色）を薄くしたもの。
-    static readonly Color BandColor = new(1f, 0.84f, 0.37f, 0.13f);
+    // 帯の濃さ。色は見出しの文字の色に合わせる。
+    const float BandAlpha = 0.13f;
     // 見出しの文字の上下に足す幅。
     const float PadY = 3f;
 
@@ -60,6 +60,9 @@ public class UI_JournalBands : MonoBehaviour
             if (link.linkTextLength <= 0 || link.GetLinkID() != JournalRuntime.TitleLink) continue;
             var first = info.characterInfo[link.linkTextfirstCharacterIndex];
             var band = Band(used++);
+            Color color = first.color;
+            color.a = BandAlpha;
+            band.GetComponent<Image>().color = color;
             // 欄の上端からの位置で置く（欄の高さが変わってもずれない）。
             float top = first.ascender - label.rectTransform.rect.yMax + PadY;
             float bottom = first.descender - label.rectTransform.rect.yMax - PadY;
@@ -84,7 +87,6 @@ public class UI_JournalBands : MonoBehaviour
             // 欄の左右の余白まで届かせる。はみ出したぶんは欄の枠で切れる。
             rect.sizeDelta = new Vector2(12f, 0f);
             var image = go.GetComponent<Image>();
-            image.color = BandColor;
             image.raycastTarget = false;
             bands.Add(rect);
         }

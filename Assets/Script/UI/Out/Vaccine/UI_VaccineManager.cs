@@ -52,6 +52,9 @@ public class UI_VaccineManager : MonoBehaviour
         }
         if (button_spread != null)
             button_spread.onClick.AddListener(OnClickSpread);
+        // 工程の見出しに敷く帯（にっきと同じ）。
+        if (tmp_log != null && tmp_log.GetComponent<UI_JournalBands>() == null)
+            tmp_log.gameObject.AddComponent<UI_JournalBands>();
 
         VaccineRuntime.Changed
             .Subscribe(_ => { if (isActiveAndEnabled) Refresh(); })
@@ -149,33 +152,29 @@ public class UI_VaccineManager : MonoBehaviour
 
     // 「そのあと」の見出しの色（ワクチンのしずくと同じ緑）。
     const string AfterColor = "#8FE8A8";
+    // 研究の成果（「できたこと」など）の色。日記の文と見分ける。
+    const string ResultColor = "#9CC8E8";
 
     /// <summary>
-    /// 工程の記録。終わった工程ごとに、名前・研究の成果・日記を並べる。
+    /// 工程の記録。終わった工程ごとに、名前・研究の成果・日記を並べる。組み方はにっきと同じ（JournalRuntime.AppendSection）。
     /// 撒いたあとは、「そのあと」を一番上に出す（開いてすぐ目に入るように）。工程はその下に続く。
     /// </summary>
     static string LogText(int done, bool cleared)
     {
         var sb = new StringBuilder();
         if (cleared)
-        {
-            sb.Append("<b><color=").Append(AfterColor).Append('>').Append(Loc.Text("vaccine.clear.name")).Append("</color></b>\n");
-            sb.Append(Loc.Text("vaccine.clear.diary"));
-            sb.Append("\n\n\n");
-        }
+            JournalRuntime.AppendSection(sb, Loc.Text("vaccine.clear.name"), Loc.Text("vaccine.clear.diary"), AfterColor);
         if (done <= 0)
         {
             sb.Append(Loc.Text("vaccine.stage0"));
             return sb.ToString();
         }
-        bool first = true;
         for (int i = 1; i <= done; i++)
         {
-            if (!first) sb.Append("\n\n");
-            first = false;
-            sb.Append("<b>").Append(Loc.Text("vaccine.stage" + i + ".name")).Append("</b>\n");
-            sb.Append(Loc.Text("vaccine.stage" + i + ".result")).Append('\n');
-            sb.Append(Loc.Text("vaccine.stage" + i + ".diary"));
+            string key = "vaccine.stage" + i;
+            // 研究の成果は色を変え、日記との間を段落ひとつぶん空ける。
+            string body = "<color=" + ResultColor + ">" + Loc.Text(key + ".result") + "</color>\n\n" + Loc.Text(key + ".diary");
+            JournalRuntime.AppendSection(sb, Loc.Text(key + ".name"), body, JournalRuntime.TitleColor);
         }
         return sb.ToString();
     }
