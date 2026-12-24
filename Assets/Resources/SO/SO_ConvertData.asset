@@ -44,44 +44,60 @@ MonoBehaviour:
   - level: 7
     speed: 21
     costResource: 4
-    cost: 300
+    cost: 200
   - level: 8
     speed: 25
     costResource: 4
-    cost: 400
+    cost: 300
   - level: 9
     speed: 30
     costResource: 4
-    cost: 500
+    cost: 300
   - level: 10
     speed: 40
     costResource: 4
-    cost: 600
+    cost: 400
   - level: 11
     speed: 50
     costResource: 4
-    cost: 700
+    cost: 400
   - level: 12
     speed: 70
     costResource: 4
-    cost: 800
+    cost: 500
   - level: 13
     speed: 90
     costResource: 4
-    cost: 1000
+    cost: 500
   - level: 14
     speed: 120
     costResource: 4
-    cost: 1500
+    cost: 600
   - level: 15
     speed: 150
     costResource: 4
-    cost: 2500
+    cost: 600
   - level: 16
     speed: 180
     costResource: 4
-    cost: 3500
+    cost: 700
   - level: 17
     speed: 200
     costResource: 4
-    cost: 5000
+    cost: 700
+  - level: 18
+    speed: 225
+    costResource: 4
+    cost: 800
+  - level: 19
+    speed: 250
+    costResource: 4
+    cost: 800
+  - level: 20
+    speed: 300
+    costResource: 4
+    cost: 1000
+  - level: 21
+    speed: 400
+    costResource: 4
+    cost: 1000

@@ -262,7 +262,7 @@ MonoBehaviour:
     blockSpeedRate: 1.3
     blockResourceRate: 20.5
     bossIndex: 16
-    bossHpRate: 1.3
+    bossHpRate: 1.2
     weightSquare: 24
     weightWide: 14
     weightTall: 14
@@ -284,7 +284,7 @@ MonoBehaviour:
     blockSpeedRate: 1.3
     blockResourceRate: 21
     bossIndex: 22
-    bossHpRate: 1.5
+    bossHpRate: 1.2
     weightSquare: 25
     weightWide: 12
     weightTall: 12

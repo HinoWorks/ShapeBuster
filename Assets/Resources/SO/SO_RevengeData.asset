@@ -86,7 +86,7 @@ MonoBehaviour:
   - id: 8
     stat: 8
     value: 1
-    cost: 150
+    cost: 100
     jaName: "\u546A\u3044"
     jaDesc: "\u30DC\u30B9\u3078\u306E\u653B\u6483\u529B +100%"
     x: 1
@@ -96,7 +96,7 @@ MonoBehaviour:
   - id: 9
     stat: 3
     value: 1.5
-    cost: 150
+    cost: 100
     jaName: "\u4ED5\u8FD4\u3057"
     jaDesc: "\u653B\u6483\u529B +150%"
     x: -2
@@ -106,7 +106,7 @@ MonoBehaviour:
   - id: 10
     stat: 4
     value: 3
-    cost: 200
+    cost: 100
     jaName: "\u57F7\u5FF5"
     jaDesc: "\u30DC\u30FC\u30EB +3"
     x: 3
@@ -116,7 +116,7 @@ MonoBehaviour:
   - id: 11
     stat: 3
     value: 2
-    cost: 200
+    cost: 100
     jaName: "\u618E\u3057\u307F"
     jaDesc: "\u653B\u6483\u529B +200%"
     x: 2
@@ -126,7 +126,7 @@ MonoBehaviour:
   - id: 12
     stat: 2
     value: 1
-    cost: 300
+    cost: 444
     jaName: "\u30BE\u30F3\u30D3\u5316\u3092\u89E3\u304F\u30EF\u30AF\u30C1\u30F3"
     jaDesc: "\u30A2\u30B8\u30C8\u306B\u6492\u304F\u3002\n\u3042\u306E\u5927\u4EBA\u305F\u3061\u306F\u30BE\u30F3\u30D3\u306B\u306A\u308B\u524D\u306B\u3082\u3069\u308B\u3002\n\u753A\u306B\u306F\u4F7F\u308F\u306A\u3044\u3002\n\u304A\u6BCD\u3055\u3093\u304C\u3044\u306A\u304F\u306A\u3063\u3066\u3057\u307E\u3046\u304B\u3089\u3002"
     x: 0
@@ -136,7 +136,7 @@ MonoBehaviour:
   - id: 13
     stat: 5
     value: 0.5
-    cost: 300
+    cost: 100
     jaName: "\u59AC\u307F"
     jaDesc: "\u306B\u304F\u3057\u307F\u306E\u96C6\u307E\u308A +50%"
     x: -2
@@ -146,7 +146,7 @@ MonoBehaviour:
   - id: 14
     stat: 5
     value: 1
-    cost: 300
+    cost: 100
     jaName: "\u6028\u5FF5"
     jaDesc: "\u306B\u304F\u3057\u307F\u306E\u96C6\u307E\u308A +100%"
     x: -3
