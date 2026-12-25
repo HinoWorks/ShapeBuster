@@ -31,6 +31,27 @@ MonoBehaviour:
   - memo: 
     clip: {fileID: 8300000, guid: 3698a409a8b424967827fc8d9b476578, type: 3}
     volume: 0.5
+  - memo: 
+    clip: {fileID: 8300000, guid: 453e98f42b54b4ba1a43d8e56ec2ccaa, type: 3}
+    volume: 0.5
+  - memo: 
+    clip: {fileID: 8300000, guid: 5480f2809361242f3af2e7cfc6877814, type: 3}
+    volume: 0.5
+  - memo: 
+    clip: {fileID: 8300000, guid: 7bda3690609034b46b15c42ad5cff397, type: 3}
+    volume: 0.5
+  - memo: 
+    clip: {fileID: 8300000, guid: a68b486249e2d4a6886bef884ebb31a4, type: 3}
+    volume: 0.5
+  - memo: 
+    clip: {fileID: 8300000, guid: 9adfea03f777b4ebdaf0d8e2f821a347, type: 3}
+    volume: 0.5
+  - memo: 
+    clip: {fileID: 8300000, guid: 6483d23a3096c4d4d9e7ea265404ed4a, type: 3}
+    volume: 0.5
+  - memo: 
+    clip: {fileID: 8300000, guid: cbd8dce1608ad44a7b0f14d670313397, type: 3}
+    volume: 0.5
   rememberTracks:
   - memo: 
     clip: {fileID: 8300000, guid: d8997afce3ee141fdba21f6e15c0fed9, type: 3}
