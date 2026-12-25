@@ -2793,3 +2793,6 @@ MonoBehaviour:
   - key: place.lab
     ja: "\u7814\u7A76\u6240"
     en: The Lab
+  - key: revenge.empty
+    ja: "\u3060\u308C\u3082\u3044\u306A\u3044\u3002"
+    en: No one's here.

@@ -84,6 +84,12 @@ public class UIManager_Ingame : MonoBehaviour
     #region -- OnClick --
     public void OnClick_ForceEnd()
     {
+        // 空のアジトはリザルトを挟まずにアウトゲームへもどるので、幕を使う。
+        if (EndingRuntime.InEmptyRevengeStage)
+        {
+            GameWatcher.Inst?.ChangeScreen(GameStateType.InGame_End);
+            return;
+        }
         GameWatcher.Inst?.SetGameState(GameStateType.InGame_End);
     }
     #endregion

@@ -10,6 +10,7 @@ using UnityEngine.UI;
 /// - 裏のスキルツリー：プレハブ Resources/Revenge/pf_ui_revengeTree（部品は UI_RevengeTreeView）。普通のスキルツリーと同じく、根（ワクチン①）から 3 方向へ広がる。
 ///   前提を取ると、線が伸びて次のノードが出てくる。新しい資源（にくしみ）で取る。ノードと線は、プレハブの中のひな形から実行時に並べる。
 /// - インゲーム（段 14）：にくしみの数。プレハブ Resources/Revenge/pf_ui_hateCounter（UI_HateCounter）。段 14 では、ふつうの資源の欄の代わりにこれだけを出す。
+/// - インゲーム（バッドエンドのあとの空のアジト）：「だれもいない。」の一文。しばらくすると自動でアウトゲームへもどる。
 /// ランが終わったら、増えたにくしみを書き出す（1 体ごとには書かない）。
 /// </summary>
 public class EndingHud : MonoBehaviour
@@ -21,6 +22,11 @@ public class EndingHud : MonoBehaviour
     const int HudOrder = 60;
     const int TreeOrder = 70;
 
+    // 空のアジト：文を出し始める時間、浮かび上がる長さ、もどる時間（幕が開いてからの秒数）。
+    const float EmptyTextAt = 2f;
+    const float EmptyTextFade = 1f;
+    const float EmptyLeaveAt = 8f;
+
     static EndingHud inst;
 
     Canvas hudCanvas;
@@ -28,6 +34,8 @@ public class EndingHud : MonoBehaviour
     TextMeshProUGUI treeButtonLabel;
     GameObject hateCounter;
     TextMeshProUGUI hateLabel;
+    TextMeshProUGUI emptyLabel;
+    float emptyTime;
 
     Canvas treeCanvas;
     UI_RevengeTreeView view;
@@ -93,6 +101,31 @@ public class EndingHud : MonoBehaviour
         if (state != GameStateType.OutGame)
             CloseTree();
         Refresh();
+    }
+
+    void Update()
+    {
+        if (emptyLabel == null) return;
+        if (State != GameStateType.InGame || !EndingRuntime.InEmptyRevengeStage)
+        {
+            // もどるときは、幕で隠れてから文を消す（状態は幕が閉じたあとに変わる）。
+            emptyTime = 0f;
+            if (emptyLabel.gameObject.activeSelf) emptyLabel.gameObject.SetActive(false);
+            return;
+        }
+        if (BlockSession.CurtainHolds) return;
+
+        emptyTime += Time.deltaTime;
+        if (emptyTime < EmptyTextAt) return;
+        if (!emptyLabel.gameObject.activeSelf)
+        {
+            Loc.UseFont(emptyLabel);
+            emptyLabel.gameObject.SetActive(true);
+        }
+        emptyLabel.SetText(Loc.Content("revenge.empty", "だれもいない。"));
+        emptyLabel.alpha = Mathf.Clamp01((emptyTime - EmptyTextAt) / EmptyTextFade);
+        if (emptyTime >= EmptyLeaveAt && GameWatcher.Inst != null)
+            GameWatcher.Inst.ChangeScreen(GameStateType.InGame_End);
     }
 
     GameStateType State => GameWatcher.Inst != null ? GameWatcher.Inst.currentGameState : GameStateType.Title;
@@ -184,6 +217,19 @@ public class EndingHud : MonoBehaviour
         }
         else
             Debug.LogWarning($"{TreeButtonPath} が見つからないため、復讐のツリーのボタンを出せません。");
+
+        // 空のアジトの一文。照準や発射のじゃまをしないよう、クリックは受けない。
+        var empty = new GameObject("empty", typeof(RectTransform), typeof(TextMeshProUGUI));
+        empty.transform.SetParent(hudCanvas.transform, false);
+        var emptyRect = (RectTransform)empty.transform;
+        emptyRect.anchoredPosition = new Vector2(0f, 120f);
+        emptyRect.sizeDelta = new Vector2(1000f, 100f);
+        emptyLabel = empty.GetComponent<TextMeshProUGUI>();
+        emptyLabel.fontSize = 36f;
+        emptyLabel.alignment = TextAlignmentOptions.Center;
+        emptyLabel.color = new Color(1f, 1f, 1f, 0f);
+        emptyLabel.raycastTarget = false;
+        empty.SetActive(false);
 
         // 段 14 のにくしみの数。位置と見た目はプレハブで決める。
         var counterPrefab = Resources.Load<GameObject>(HateCounterPath);

@@ -177,6 +177,8 @@ public static class EndingRuntime
     public static bool RevengeOpen => Remembered;
     /// <summary>バッドエンドのあとの段 14：何も生成しない。</summary>
     public static bool RevengeEmpty => Remembered && revengeCleared;
+    /// <summary>空のアジトにいる。だれも出てこず、しばらくすると自動でもどる（EndingHud）。リザルトは出さない（GameWatcher）。</summary>
+    public static bool InEmptyRevengeStage => RevengeEmpty && InRevengeStage;
     /// <summary>この道の結末を見た（メインメニューに「選んだ日に戻る」を出す）。</summary>
     public static bool CanRestore => (route == EndingRoute.Forget && trueSeen) || (route == EndingRoute.Remember && revengeCleared);
 

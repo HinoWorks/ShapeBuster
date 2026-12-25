@@ -131,7 +131,8 @@ public class GameWatcher : MonoBehaviour
                 BeginIngameReady();
                 break;
             case GameStateType.InGame_End:
-                SetGameState(GameStateType.Result);
+                // 空のアジト（バッドエンドのあと）は、リザルトを出さずにもどる。
+                SetGameState(EndingRuntime.InEmptyRevengeStage ? GameStateType.ResultEnd_ToOutGame : GameStateType.Result);
                 break;
             case GameStateType.ResultEnd_ToOutGame:
                 SetGameState(GameStateType.OutGame);
