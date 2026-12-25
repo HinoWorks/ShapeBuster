@@ -44,6 +44,10 @@ public class StageTimeManager : MonoBehaviour
             case GameStateType.InGame_Ready:
                 // ステージが始まる前に終わっても、前のランの時間を記録しないようにする。
                 isEndlessMode = false;
+                // 場を作る処理（BlockSession.Begin）は StartStage より先に動くので、どの段かは準備の時点で決めておく。
+                // 遅れると、アジトかどうか（EndingRuntime.InRevengeStage）が前の段のまま判定される。
+                if (FindStageData(stageIndex) != null)
+                    activeStageIndex = stageIndex;
                 break;
             case GameStateType.InGame:
                 StartStage();
