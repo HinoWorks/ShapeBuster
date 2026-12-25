@@ -1,0 +1,19 @@
+"DepotBuild"
+{
+	// Windows 用の depot。Steamworks の「SteamPipe → Depots」の番号と合わせる
+	"DepotID" "5732401"
+
+	"FileMapping"
+	{
+		// 上げるビルドのフォルダ（ContentRoot から見た場所）。ビルドし直したらここを変える
+		"LocalPath" "DeadFriendly_win_ve003/*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+
+	// 上げないもの
+	"FileExclusion" "*BurstDebugInformation_DoNotShip*"
+	"FileExclusion" "*.DS_Store"
+	"FileExclusion" "*steam_appid.txt"
+	"FileExclusion" "*.pdb"
+}

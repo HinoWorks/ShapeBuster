@@ -1,0 +1,14 @@
+"AppBuild"
+{
+	"AppID" "5732400" // Dead Friendly
+	"Desc" "Windows 1.0 (ve003) テストプレイの直し" // Steamworks のビルド一覧に出る説明。上げるたびに変える
+	//"Preview" "1" // 1 にすると、何も上げずに中身の確認だけをする
+	"ContentRoot" "/Volumes/SSD1/works/builds/DeadFriendly/" // ビルドの置き場所
+	"BuildOutput" "/Volumes/SSD1/works/sdk/tools/ContentBuilder/build_output/DeadFriendly/" // ログとキャッシュ
+	"verbose" "0"
+	// "SetLive" は書かない。上げたあと、Steamworks の「ビルド」ページでブランチに出す
+	"Depots"
+	{
+		"5732401" "depot_build_5732401.vdf"
+	}
+}
