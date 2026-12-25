@@ -299,7 +299,7 @@ public static class EndingRuntime
 
     /// <summary>
     /// 段 14 の値。シート（Stage）には置かず、ここで持つ（シートの 13 段の読み込みと、キャンペーンの段数を変えないため）。
-    /// 値は仮。段 13（stageIndex 12）を元に、HP を高く、下りる速さを遅くした（にこにこしたまま、反撃しない）。
+    /// 値は仮。段 13（stageIndex 12）を元に、HP を高くした。下りる速さとボスが出る時間は段 13 と同じ（にこにこしたまま、反撃しない）。
     /// 敵は「大人たち」の 1 種類だけ（装甲・再生などの性質は持たせず、形の違いだけ）。見た目は BlockPiece.AdultMode。
     /// ボスも、反撃しない大ゾンビ（bossIndex 0、4×2）を、同じ大人の見た目で出す。HP は継ぎはぎの王（22）とほぼ同じ。
     /// </summary>
@@ -311,10 +311,10 @@ public static class EndingRuntime
             revengeStage = new StageData
             {
                 stageIndex = RevengeStageIndex,
-                stageTime = 90,
+                stageTime = 75,
                 blockColumns = 11,
                 blockHpRate = 150000f,
-                blockSpeedRate = 0.8f,
+                blockSpeedRate = 1.3f,
                 blockResourceRate = 0f,
                 bossIndex = 0,
                 bossHpRate = 3f,
