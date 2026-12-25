@@ -62,6 +62,7 @@ CBUFFER_START(UnityPerMaterial)
     float _Sweat;
     half4 _SweatColor;
     float _TurnAngle;
+    float _Cured;
 CBUFFER_END
 
 // 顔の位置と大きさを変える _FaceRect と、汗の _Sweat は、このシェーダーだけが使う（ボスは使わない）。

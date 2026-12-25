@@ -3,6 +3,7 @@
 
 // ゾンビの顔と腐敗。BlockLevelFill と BlockBossFill で共通。
 // 使う側の CBUFFER に次の値を宣言してから include する。
+// （_Cured は BLOCK_FACE_RECT を定義する BlockLevelFill だけが使う）
 // _DotScale, _Zombie, _Seed, _EyeColor, _MouthColor, _TeethColor, _RotColor, _RotAmount, _WoundColor,
 // _Regen, _PodColor, _PodDim, _VeinAmount, _RegenGlow, _RegenCharge, _HealPulse, _ArmorSide, _Bloat, _BoilColor, _Split, _StitchColor, _PatchTint, _SplitSide, _Ghost, _PodCrack, _Flinch, _Adult
 
@@ -162,6 +163,12 @@ ZombieMask BuildZombieSeeded(float2 cell, float2 total, float2 cells, float seed
     if (_Adult > 0.5)
         return BuildAdult(p, size, seed, inFace);
 
+    // ワクチンを撒いたあとの顔（_Cured）。ボスのシェーダーには無い。
+    float cured = 0.0;
+#ifdef BLOCK_FACE_RECT
+    cured = _Cured;
+#endif
+
     // 目：左右で高さや大きさをずらして虚ろにする。
     float eyeSize = max(1.0, floor(size / 7.0));
     float eyeRow = floor(size * 0.55);
@@ -188,7 +195,8 @@ ZombieMask BuildZombieSeeded(float2 cell, float2 total, float2 cells, float seed
     rightCol -= rightSize - eyeSize;
 
     // 当たったときのびくっ（_Flinch が 0 より大きい間）：目を 1 ドット大きく見開く。
-    float wide = step(0.001, _Flinch) * (size >= 6.0 ? 1.0 : 0.0);
+    // 撒いたあとは見開かない。
+    float wide = step(0.001, _Flinch) * (size >= 6.0 ? 1.0 : 0.0) * step(cured, 0.5);
     leftSize += wide;
     rightSize += wide;
     rightCol -= wide;
@@ -197,10 +205,11 @@ ZombieMask BuildZombieSeeded(float2 cell, float2 total, float2 cells, float seed
 
     // まばたき：ゾンビごとに間隔（ZOMBIE_BLINK_MIN〜MAX 秒）と始まりをずらし、ZOMBIE_BLINK_CLOSED 秒だけ目を閉じる。
     // 閉じた目は、目の真ん中の段を影の色の横線にする（1 ドットの目は、影の色の点になる）。
+    float blink;
     {
         float period = lerp(ZOMBIE_BLINK_MIN, ZOMBIE_BLINK_MAX, Hash21(float2(seed * 13.3, 4.4)));
         float phase = frac(_Time.y / period + Hash21(float2(seed * 3.7, 9.1)));
-        float blink = step(phase, ZOMBIE_BLINK_CLOSED / period) * step(_Flinch, 0.001);
+        blink = step(phase, ZOMBIE_BLINK_CLOSED / period) * step(_Flinch, 0.001);
         float lid = saturate(Box(p, leftCol, leftRow + floor(leftSize * 0.5), leftSize, 1.0)
             + Box(p, rightCol, rightRow + floor(rightSize * 0.5), rightSize, 1.0));
         shadow = lerp(shadow, saturate(shadow + lid), blink);
@@ -267,6 +276,16 @@ ZombieMask BuildZombieSeeded(float2 cell, float2 total, float2 cells, float seed
         open = max(open, step(0.001, _Flinch));   // びくっの間は、口を開けたままにする
         float jaw = step(1.0, mouthBottom) * Box(p, mx, mouthBottom - 1.0, mw, 1.0);
         mouth = saturate(mouth + jaw * open);
+    }
+
+    // ワクチンを撒いたあと：顔の形は元のまま、傷と目の下のくまを消し、腐敗を薄くして、口の両端を 1 ドットずつ上げる。
+    if (cured > 0.5)
+    {
+        m.wound = 0.0;
+        m.rot *= 0.4;
+        shadow *= blink;
+        if (mouthRow + 1.0 < eyeRow)
+            mouth = saturate(mouth + Box(p, mx - 1.0, mouthRow + 1.0, 1.0, 1.0) + Box(p, mx + mw, mouthRow + 1.0, 1.0, 1.0));
     }
 
     // 再生の種：額に埋まった、角を落とした 4×4 以上の塊。

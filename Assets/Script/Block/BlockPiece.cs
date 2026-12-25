@@ -48,6 +48,7 @@ public class BlockPiece : MonoBehaviour
     static readonly int GlassCrackId = Shader.PropertyToID("_GlassCrack");
     static readonly int ChestDamageId = Shader.PropertyToID("_ChestDamage");
     static readonly int AdultId = Shader.PropertyToID("_Adult");
+    static readonly int CuredId = Shader.PropertyToID("_Cured");
     static readonly int EyeColorId = Shader.PropertyToID("_EyeColor");
     static readonly int MouthColorId = Shader.PropertyToID("_MouthColor");
     static readonly int CorruptionId = Shader.PropertyToID("_Corruption");
@@ -216,6 +217,7 @@ public class BlockPiece : MonoBehaviour
     float pushedArmor = -1f;
     float pushedFlinch = -1f;
     int pushedAdult = -1;
+    bool pushedCured;
     /// <summary>当たったときのびくっの残り秒数（SO_BlockSession.hitFlinch）。0 以下なら、していない。</summary>
     float flinchLeft;
     /// <summary>びくっが終わってから、次にびくっとできるまでの残り秒数。</summary>
@@ -1026,7 +1028,8 @@ public class BlockPiece : MonoBehaviour
         bool liveOutline = ((regenDelay > 0f || Ghosts || Shelled || BossHeals || StepsDown || Spins) && IsAlive) || failTime >= 0f;
         if (!liveOutline && propertyBlock != null && width == pushedWidth && spanX == pushedX && spanY == pushedY
             && flash == pushedFlash && fillColor == pushedFill && underColor == pushedUnder && faceSeed == pushedSeed
-            && plateWhite == pushedPlate && ArmorSide() == pushedArmor && FlinchFace() == pushedFlinch && AdultMode == pushedAdult)
+            && plateWhite == pushedPlate && ArmorSide() == pushedArmor && FlinchFace() == pushedFlinch && AdultMode == pushedAdult
+            && CuredFace == pushedCured)
             return;
 
         pushedWidth = width;
@@ -1040,6 +1043,7 @@ public class BlockPiece : MonoBehaviour
         pushedArmor = ArmorSide();
         pushedFlinch = FlinchFace();
         pushedAdult = AdultMode;
+        pushedCured = CuredFace;
         propertyBlock.Clear();
         propertyBlock.SetFloat(OutlineWidthId, width);
         // 小さいゾンビは 1 マスより小さいので、ドットの格子もその大きさに合わせる。
@@ -1071,6 +1075,8 @@ public class BlockPiece : MonoBehaviour
             propertyBlock.SetFloat(VeinStrengthId, 0f);
             propertyBlock.SetColor(VeinColorId, human ? AdultHumanOutline : AdultBlackOutline);
         }
+        if (pushedCured)
+            propertyBlock.SetFloat(CuredId, 1f);
         if (armorBottom)
             propertyBlock.SetFloat(ArmorSideId, ArmorSide());
         if (Spins)
@@ -1221,8 +1227,32 @@ public class BlockPiece : MonoBehaviour
         }
     }
 
+    /// <summary>ワクチンを撒いたあとの顔（傷とくまが消え、口の端が上がる）にするか。アジトの大人とボスは変えない（撒いたあとの町にボスは出ない）。</summary>
+    bool CuredFace
+    {
+        get
+        {
+            if (AdultMode != 0 || BossIndex >= 0) return false;
+#if UNITY_EDITOR
+            if (previewCured) return true;
+#endif
+            return VaccineRuntime.Cleared;
+        }
+    }
+
 #if UNITY_EDITOR
     int previewAdult;
+    bool previewCured;
+
+    /// <summary>見た目の確認用に、撒く前と撒いたあとの顔を切り替える。flinch は当たったときの顔。</summary>
+    public void PreviewCured(bool cured, float seed, bool flinch)
+    {
+        previewCured = cured;
+        faceSeed = seed;
+        flinchLeft = flinch ? 1f : 0f;
+        InvalidateFill();
+        RefreshColor();
+    }
 
     /// <summary>絵の書き出し用に、段 14 の大人の見た目にする（BestiaryPortraitExport）。mode は AdultMode と同じ番号。seed で肌の色が決まる。</summary>
     public void PreviewAdult(int mode, float seed)
