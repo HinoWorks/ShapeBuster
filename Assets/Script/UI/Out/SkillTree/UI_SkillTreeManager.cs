@@ -71,6 +71,8 @@ public class UI_SkillTreeManager : MonoBehaviour
     [SerializeField] private float zoomSpeed = 0.1f;
     [SerializeField] private float minScale = 0.5f;
     [SerializeField] private float maxScale = 2.0f;
+    [Tooltip("アウトゲームに入ったときの倍率")]
+    [SerializeField] private float startScale = 0.5f;
 
     [Header("Pan")]
     [SerializeField] private float panSpeed = 1.0f;
@@ -293,7 +295,7 @@ public class UI_SkillTreeManager : MonoBehaviour
         if (scrollContent != null)
         {
             DOTween.Kill(scrollContent);
-            scrollContent.localScale = Vector3.one;
+            scrollContent.localScale = Vector3.one * Mathf.Clamp(startScale, minScale, maxScale);
             scrollContent.anchoredPosition = Vector2.zero;
         }
         bool flash = affordFlashRequested;

@@ -138,7 +138,6 @@ MonoBehaviour:
   bossHealStun: 2.5
   shieldPylon: {fileID: 0}
   shieldPylonCount: 2
-  shieldRespawnTime: 8
   shieldPylonPart: 0
   bossOrbiter: {fileID: 0}
   bossOrbitCount: 3

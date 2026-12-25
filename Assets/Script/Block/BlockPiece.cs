@@ -158,8 +158,6 @@ public class BlockPiece : MonoBehaviour
     [Tooltip("シールドボス：光ブロックの数。2 なら左右に 1 個ずつ、1 なら左右のどちらか（出るたびに選ぶ）")]
     [Range(1, 2)]
     [SerializeField] int shieldPylonCount = 2;
-    [Tooltip("シールドボス：光ブロックを全部壊してから、また出てくるまでの秒数")]
-    [SerializeField] float shieldRespawnTime = 8f;
     [Tooltip("光ブロック自身。顔を描かず、デッドラインで失敗にならず、図鑑に数えない（資源とマイルストーンは noDrop で止める）")]
     [SerializeField] bool shieldPylonPart;
     [Tooltip("おとものプレハブ。入れるとおともボス。おともがボスの周りの楕円をゆっくり回り、ボールを跳ね返す。倒しても bossOrbitRespawn 秒で同じ場所に戻る")]
@@ -885,7 +883,7 @@ public class BlockPiece : MonoBehaviour
                 EffectManager.Inst.Rent(EffectType.BloodStain, transform.position);
         }
         if (CameraManager.Inst != null)
-            CameraManager.Inst.Shake(CameraShakeLevel.Small);
+            CameraManager.Inst.Shake(CameraShakeLevel.Break);
         PlayReact(true);
     }
 
@@ -2226,10 +2224,9 @@ public class BlockPiece : MonoBehaviour
 
     // ---- シールドボス ----
     // 左右の壁ぎわに光ブロック（shieldPylon）を出し、光の線でつなぐ。光ブロックが残っている割合だけ、シールドがダメージを止める。
-    // 全部壊すと、シールドが消える。shieldRespawnTime 秒たつと、光ブロックとシールドが戻る。
+    // 全部壊すと、シールドが消える。壊した光ブロックとシールドは戻らない。
     readonly List<BlockPiece> pylons = new();
     bool pylonsSpawned;
-    float shieldDownClock;
     SpriteRenderer shieldBubble;
     // 光の線は、ドットの格子にそろえた四角の並び。線の上を明るいドットのかたまりが、光ブロックからボスへ流れる。
     readonly List<SpriteRenderer> shieldDots = new();
@@ -2280,7 +2277,6 @@ public class BlockPiece : MonoBehaviour
         pylons.Clear();
         pylons.AddRange(list);
         pylonsSpawned = true;
-        shieldDownClock = 0f;
     }
 
     void TickShield()
@@ -2298,18 +2294,7 @@ public class BlockPiece : MonoBehaviour
             session.SpawnShieldPylons(this);
         }
 
-        int alive = AlivePylons();
-        if (alive == 0 && session.FieldMoving)
-        {
-            shieldDownClock += Time.deltaTime;
-            if (shieldDownClock >= shieldRespawnTime)
-            {
-                shieldDownClock = 0f;
-                session.SpawnShieldPylons(this);
-                alive = AlivePylons();
-            }
-        }
-        UpdateShieldVisuals(alive);
+        UpdateShieldVisuals();
     }
 
     /// <summary>ゾンビの絵の 1 ドットの大きさ（場の座標）。</summary>
@@ -2322,7 +2307,7 @@ public class BlockPiece : MonoBehaviour
         return cell / Mathf.Max(1f, perCell);
     }
 
-    void UpdateShieldVisuals(int alive)
+    void UpdateShieldVisuals()
     {
         float pass = ShieldPass;
         float dot = ShieldDot();

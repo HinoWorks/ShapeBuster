@@ -118,10 +118,17 @@ public class UI_MileStoneUnit : MonoBehaviour
         tmp_target.SetText(FormatAmount(state.unit, state.nextThreshold));
         image_fill.fillAmount = state.ratioToNext;
         tmp_bonusName.SetText(Loc.Content(Loc.MilestoneBonus(state.id), state.bonusLabel));
+        // 単位の「個」「秒」「倍」は数字用のフォントに無いので、今の言語のフォントで出す。
         if (tmp_paramNow != null)
+        {
+            Loc.UseFont(tmp_paramNow);
             tmp_paramNow.SetText(state.FormatCurrent());
+        }
         if (tmp_delta != null)
+        {
+            Loc.UseFont(tmp_delta);
             tmp_delta.SetText(state.isComplete ? "MAX" : state.FormatPerTier());
+        }
         button_claim.Set_Interactable(state.canClaim);
         ApplyIcon(state.id);
     }

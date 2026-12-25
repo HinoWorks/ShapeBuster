@@ -24,6 +24,8 @@ public static class ConvertMine
     /// <summary>直前の保存に失敗した。毎フレーム書き直さないように、SaveInterval 秒待ってから書く。</summary>
     static bool saveFailed;
     static BigInteger deposited;
+    /// <summary>今の変換で預けた合計。ゲージの満タンの量。途中で足すと増え、全部変換し終わると 0 に戻る。</summary>
+    static BigInteger depositTotal;
     static long credit;
     static int speedLevel;
     static int unsavedWhole;
@@ -203,6 +205,7 @@ public static class ConvertMine
         if (SaveLoader.Inst == null) return false;
 
         var oldDeposited = deposited;
+        var oldTotal = depositTotal;
         long oldCredit = credit;
         int oldLevel = speedLevel;
         int grant = unsavedWhole;
@@ -212,6 +215,10 @@ public static class ConvertMine
         if (!delta.IsZero) changes.Add((type, delta));
 
         // 保存が終わると資源の通知が飛び、表示や購入判定がここの値を読む。D を二重に数えないよう、先に次の値にしておく。
+        if (nextDeposited <= 0)
+            depositTotal = BigInteger.Zero;
+        else if (nextDeposited > deposited)
+            depositTotal = (deposited > 0 ? depositTotal : BigInteger.Zero) + (nextDeposited - deposited);
         deposited = nextDeposited;
         credit = nextCredit;
         speedLevel = nextLevel;
@@ -226,6 +233,7 @@ public static class ConvertMine
         }
 
         deposited = oldDeposited;
+        depositTotal = oldTotal;
         credit = oldCredit;
         speedLevel = oldLevel;
         unsavedWhole = grant;
@@ -236,8 +244,15 @@ public static class ConvertMine
     /// <summary>変換中か（預けた AA が残っているか）。</summary>
     public static bool Converting => deposited > 0;
 
-    /// <summary>次の 1 D までの進み（0〜1）。</summary>
-    public static float UnitProgress => Mathf.Clamp01((float)((credit + bitCarry) / BitsPerUnit));
+    /// <summary>預けた分全体の進み（0〜1）。変換していないときは 0。</summary>
+    public static float TotalProgress
+    {
+        get
+        {
+            if (deposited <= 0 || depositTotal <= 0) return 0f;
+            return Mathf.Clamp01((float)(1d - ((double)deposited - bitCarry) / (double)depositTotal));
+        }
+    }
 
     /// <summary>所持Dに、まだ書いていない整数を足した数。1 未満の端数は入れない。</summary>
     public static BigInteger OwnedWhole
@@ -304,6 +319,10 @@ public static class ConvertMine
         }
 
         deposited = nextDeposited;
+        // 合計の無い古いセーブや、残りより小さい値のときは、今の残りを合計にする（ゲージは空から始まる）。
+        depositTotal = save != null && BigInteger.TryParse(save.total, out var savedTotal) && savedTotal > deposited && deposited > 0
+            ? savedTotal
+            : deposited;
         credit = save != null ? save.credit : 0;
         // 上限では切らない。シートで段を減らしたときや SO が読めないときに、上げた段を失わないため（速度は最大の段のものを使う）。
         speedLevel = save != null ? Mathf.Max(0, save.speedLevel) : 0;
@@ -313,7 +332,7 @@ public static class ConvertMine
 
     public static ConvertSave Capture()
     {
-        return new ConvertSave { deposited = deposited.ToString(), credit = credit, speedLevel = speedLevel };
+        return new ConvertSave { deposited = deposited.ToString(), total = depositTotal.ToString(), credit = credit, speedLevel = speedLevel };
     }
     #endregion
 
@@ -338,6 +357,7 @@ public static class ConvertMine
 public class ConvertSave
 {
     public string deposited; //預けている AA。大きくなるので文字列
+    public string total; //今の変換で預けた合計。古いセーブには無い
     public long credit; //1 D に満たない端数（AA の数）
     public int speedLevel; //速度の段
 }

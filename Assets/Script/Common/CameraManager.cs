@@ -5,6 +5,8 @@ public enum CameraShakeLevel
     Small,
     Medium,
     Large,
+    /// <summary>ゾンビを倒したとき。続けて何度も起きるので、Small より弱くする。</summary>
+    Break,
 }
 
 /// <summary>
@@ -27,6 +29,10 @@ public class CameraManager : MonoBehaviour
     [Header("Large")]
     [SerializeField] float amplitudeLarge = 0.28f;
     [SerializeField] float durationLarge = 0.28f;
+
+    [Header("Break（ゾンビを倒したとき）")]
+    [SerializeField] float amplitudeBreak = 0.1f;
+    [SerializeField] float durationBreak = 0.15f;
 
     [SerializeField] float frequency = 28f;
 
@@ -105,6 +111,8 @@ public class CameraManager : MonoBehaviour
                 return (amplitudeMedium, durationMedium);
             case CameraShakeLevel.Large:
                 return (amplitudeLarge, durationLarge);
+            case CameraShakeLevel.Break:
+                return (amplitudeBreak, durationBreak);
             default:
                 return (amplitudeSmall, durationSmall);
         }
